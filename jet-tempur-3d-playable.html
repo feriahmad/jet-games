@@ -666,14 +666,16 @@
        * Ubah parameter di sini untuk mengatur skala dunia, kepadatan pohon, & aksi.
        * ========================================================================= */
       const CONFIG = {
-        loopLength: 480,        // Panjang 1 siklus dunia (harus sama untuk jalur & noise)
-        riverHalfWidth: 21.5,   // Sungai lebar & penuh air
+        loopLength: 1920,       // Panjang 1 siklus penuh (4 zona x 480 unit agar tidak terasa berulang)
+        zoneCount: 4,           // 4 zona berbeda: Sungai Lurus, Ngarai Sempit, Kelokan Tajam, Sungai Lebar + Pulau
+        zoneLength: 480,        // Panjang tiap zona
+        riverHalfWidth: 21.5,   // Lebar sungai dasar
         waterLevel: 1.85,       // Tinggi muka air sungai (penuh sampai kaki pantai/tebing)
         terrainHalfWidth: 210,  // Lebar medan kiri & kanan dari pusat sungai
-        terrainSegmentsS: 120,  // Resolusi mesh sepanjang sungai
+        terrainSegmentsS: 96,   // Resolusi mesh sepanjang sungai per zona (96 x 64)
         terrainSegmentsX: 64,   // Resolusi mesh melintang sungai
-        treesPerSegment: 14000, // 14.000 x 3 segmen = 42.000 pohon (mudah dinaikkan hingga 100.000+ di GPU)
-        treeChunksPerSegment: 4,// Dibagi 4 chunk frustum-culled agar hanya pohon di depan kamera yang dirender
+        treesPerSegment: 6500,  // 6.500 pohon x 4 zona = 26.000 pohon (hanya 2-3 zona aktif di kamera)
+        treeChunksPerSegment: 2,// Dibagi 2 chunk frustum-culled per zona
         jetSpeed: 64,           // Kecepatan terbang jet (unit/detik)
         jetBaseAltitude: 17.5,  // Ketinggian terbang dasar di atas sungai
         enemyLeadDistance: 74,  // Jarak ideal pesawat musuh di depan jet
@@ -1260,44 +1262,99 @@
        * ========================================================================= */
       const FlightPath = (() => {
         const L = CONFIG.loopLength;
+        const ZL = CONFIG.zoneLength;
         const k = (Math.PI * 2) / L;
 
+        function wrapS(s) {
+          return ((s % L) + L) % L;
+        }
+
+        function smoothstep(e0, e1, x) {
+          const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+          return t * t * (3 - 2 * t);
+        }
+
+        // Amplop halus [0..1] untuk tiap zona di dalam [0, L)
+        function zoneEnvelope(sw, sStart, sEnd, fade) {
+          return smoothstep(sStart, sStart + fade, sw) * (1.0 - smoothstep(sEnd - fade, sEnd, sw));
+        }
+
+        // Info zona untuk medan, rintangan, & tampilan HUD
+        function getZoneInfo(s) {
+          const sw = wrapS(s);
+          const straight = zoneEnvelope(sw, 0, ZL, 55);
+          const narrows = zoneEnvelope(sw, ZL, ZL * 2, 65);
+          const sCurve = zoneEnvelope(sw, ZL * 2, ZL * 3, 70);
+          const split = zoneEnvelope(sw, ZL * 3, ZL * 4, 65);
+          const island = zoneEnvelope(sw, ZL * 3 + 75, ZL * 4 - 75, 55);
+
+          const index = Math.min(3, Math.floor(sw / ZL));
+          const names = [
+            "ZONA 1 • SUNGAI LURUS",
+            "ZONA 2 • NGARAI SEMPIT",
+            "ZONA 3 • KELOKAN TAJAM",
+            "ZONA 4 • PULAU BATU"
+          ];
+          return {
+            index,
+            name: names[index],
+            straight,
+            narrows,
+            sCurve,
+            split,
+            island
+          };
+        }
+
         // Posisi X pusat sungai sebagai fungsi jarak maju s (s = -z).
-        // Semua frekuensi kelipatan bulat dari k agar f(s + L) === f(s).
+        // Zona 0 (0..480): sungai lurus kecepatan tinggi; Zona 1: ngarai sempit berkelok halus;
+        // Zona 2: kelokan S tajam; Zona 3: sungai lebar bercabang mengitari pulau batu.
         function getRiverX(s) {
-          return (
-            28 * Math.sin(k * s) +
-            13 * Math.sin(2 * k * s + 1.15) +
-            5.5 * Math.cos(3 * k * s - 0.5)
-          );
+          const sw = wrapS(s);
+          const narrows = zoneEnvelope(sw, ZL, ZL * 2, 70);
+          const sCurve = zoneEnvelope(sw, ZL * 2, ZL * 3, 75);
+          const split = zoneEnvelope(sw, ZL * 3, ZL * 4, 70);
+
+          const narrowsX =
+            16.5 * Math.sin(((sw - ZL) / ZL) * Math.PI * 2) +
+            6.5 * Math.sin(((sw - ZL) / ZL) * Math.PI * 4 + 0.6);
+
+          const sCurveX =
+            38.0 * Math.sin(((sw - ZL * 2) / ZL) * Math.PI * 2) +
+            14.5 * Math.sin(((sw - ZL * 2) / ZL) * Math.PI * 4 + 0.85);
+
+          const splitX = 11.0 * Math.sin(((sw - ZL * 3) / ZL) * Math.PI * 2);
+
+          return narrows * narrowsX + sCurve * sCurveX + split * splitX;
         }
 
         function getRiverSlope(s) {
-          return (
-            28 * k * Math.cos(k * s) +
-            26 * k * Math.cos(2 * k * s + 1.15) -
-            16.5 * k * Math.sin(3 * k * s - 0.5)
-          );
+          const eps = 0.6;
+          return (getRiverX(s + eps) - getRiverX(s - eps)) / (2 * eps);
         }
 
         function getRiverCurvature(s) {
-          return (
-            -28 * k * k * Math.sin(k * s) -
-            52 * k * k * Math.sin(2 * k * s + 1.15) -
-            49.5 * k * k * Math.cos(3 * k * s - 0.5)
-          );
+          const eps = 1.2;
+          return (getRiverX(s + eps) - 2 * getRiverX(s) + getRiverX(s - eps)) / (eps * eps);
         }
 
+        // Lebar sungai berubah sesuai karakter zona:
+        // Lurus (lebar ~24.5), Ngarai Sempit (~15.5), Kelokan Tajam (~21.5), Pulau Batu (sangat lebar ~34.5)
         function getRiverHalfWidth(s) {
-          return CONFIG.riverHalfWidth + 2.2 * Math.sin(2 * k * s + 0.4);
+          const sw = wrapS(s);
+          const straight = zoneEnvelope(sw, 0, ZL, 55);
+          const narrows = zoneEnvelope(sw, ZL, ZL * 2, 65);
+          const split = zoneEnvelope(sw, ZL * 3, ZL * 4, 65);
+          const ripple = 1.5 * Math.sin(4 * k * sw + 0.4);
+          return CONFIG.riverHalfWidth + straight * 3.0 - narrows * 6.0 + split * 13.0 + ripple;
         }
 
         function getAltitude(s) {
-          return CONFIG.jetBaseAltitude + 1.8 * Math.sin(2 * k * s + 0.6);
+          return CONFIG.jetBaseAltitude + 1.6 * Math.sin(4 * k * s + 0.6);
         }
 
         function getAltitudeSlope(s) {
-          return 3.6 * k * Math.cos(2 * k * s + 0.6);
+          return 6.4 * k * Math.cos(4 * k * s + 0.6);
         }
 
         function getPose(s, lateralOffset = 0, altitudeOffset = 0) {
@@ -1326,6 +1383,9 @@
 
         return {
           loopLength: L,
+          zoneLength: ZL,
+          wrapS,
+          getZoneInfo,
           getRiverX,
           getRiverSlope,
           getRiverCurvature,
@@ -1441,17 +1501,32 @@
 
         // --- 2B. Fungsi Tinggi Tanah Prosedural ---
         // Profil penampang: sungai -> pantai landai -> tebing curam -> lereng landai berhutan -> gunung makin jauh makin tinggi
-        // Gabungan 3 skala noise: besar (gunung), sedang (punggungan), kecil (batu).
+        // Mendukung 4 zona: Sungai Lurus, Ngarai Sempit (tebing lebih tinggi), Kelokan Tajam, dan Pulau Batu di tengah sungai.
         function getTerrainHeight(x, s) {
           const cx = FlightPath.getRiverX(s);
           const hw = FlightPath.getRiverHalfWidth(s);
+          const zone = FlightPath.getZoneInfo(s);
           const distFromCenter = Math.abs(x - cx);
           const d = distFromCenter - hw; // Jarak dari tepi air
 
-          // 1. Dasar sungai dalam & penuh air (tenggelam jauh di bawah CONFIG.waterLevel)
+          // 1. Area sungai (termasuk Pulau Batu di tengah sungai pada Zona 4)
           if (d <= 0) {
             const depthRatio = 1 - Math.max(0, distFromCenter / hw);
-            return -3.6 * (0.25 + 0.75 * depthRatio) + 0.65 * (1 - depthRatio);
+            let bedH = -3.6 * (0.25 + 0.75 * depthRatio) + 0.65 * (1 - depthRatio);
+
+            if (zone.island > 0.01) {
+              const islandHalfW = 10.5 * zone.island;
+              if (distFromCenter < islandHalfW + 3.5) {
+                const nIslMid = samplePeriodicNoise(x, s, 0.032, 71.9);
+                const nIslSmall = samplePeriodicNoise(x, s, 0.085, 139.3);
+                const radT = 1.0 - smoothstep(0.0, islandHalfW + 2.8, distFromCenter);
+                const ridgeH = Math.pow(radT, 1.35) * (19.5 + (nIslMid * 0.5 + 0.5) * 9.5) * zone.island;
+                const rockDetail = radT * nIslSmall * 2.2 * zone.island;
+                const islandH = -1.2 + ridgeH + rockDetail;
+                if (islandH > bedH) bedH = islandH;
+              }
+            }
+            return bedH;
           }
 
           // 3 lapis noise periodik (nyambung di ujung peta)
@@ -1464,16 +1539,16 @@
           const ridgeSharp = ridge * ridge;
 
           // Tepian pantai sempit & basah karena air sungai penuh sampai mendekati kaki tebing
-          const beachWidth = 3.6 + (nMid * 0.5 + 0.5) * 2.0;
-          const cliffWidth = 6.8 + (nLarge * 0.5 + 0.5) * 3.0;
+          const beachWidth = (3.6 - zone.narrows * 1.4) + (nMid * 0.5 + 0.5) * 2.0;
+          const cliffWidth = (6.8 - zone.narrows * 1.5) + (nLarge * 0.5 + 0.5) * 3.0;
 
           // 2. Pantai landai rendah (bagian bawah terendam air y = 1.85, menyisakan bibir pantai basah alami)
           const beachT = smoothstep(0, beachWidth, d);
           let h = 0.65 + beachT * 2.15;
 
-          // 3. Tebing curam langsung naik di belakang bibir pantai
+          // 3. Tebing curam langsung naik di belakang bibir pantai (lebih tinggi & dramatis di Ngarai Sempit)
           const cliffT = smoothstep(beachWidth, beachWidth + cliffWidth, d);
-          const cliffHeight = 10.2 + (nLarge * 0.5 + 0.5) * 4.8 + ridgeSharp * 2.2;
+          const cliffHeight = 10.2 + zone.narrows * 8.5 + (nLarge * 0.5 + 0.5) * 4.8 + ridgeSharp * 2.2;
           h += cliffT * cliffHeight;
 
           // 4. Lereng landai berhutan di atas tebing, lalu makin jauh makin tinggi jadi pegunungan
@@ -1531,7 +1606,7 @@
 
         // Menentukan warna polos tiap vertex berdasarkan ketinggian & kemiringan
         function getVertexColor(h, slope, distFromEdge) {
-          if (distFromEdge <= 0.2 || h < 0.15) return PALETTE.riverBed;
+          if (h < 0.15) return PALETTE.riverBed;
           if (h < 2.1 && slope < 0.65) return PALETTE.beach;
           if (h >= 62 && slope < 1.05) return PALETTE.snow;
           if (slope > 0.72) return h > 40 ? PALETTE.highRock : PALETTE.cliffRock;
@@ -1539,8 +1614,8 @@
           return h > 26 ? PALETTE.grassMid : PALETTE.grassLow;
         }
 
-        // --- 2C. Membangun Mesh Medan Prosedural (1 Segmen) ---
-        function buildTerrainGeometry() {
+        // --- 2C. Membangun Mesh Medan Prosedural (Per Zona [sStart..sEnd]) ---
+        function buildTerrainGeometry(sStart, sEnd) {
           const segS = CONFIG.terrainSegmentsS;
           const segX = CONFIG.terrainSegmentsX;
           const halfW = CONFIG.terrainHalfWidth;
@@ -1552,13 +1627,13 @@
 
           let ptr = 0;
           for (let is = 0; is <= segS; is++) {
-            const s = (is / segS) * L;
+            const s = sStart + (is / segS) * (sEnd - sStart);
             const z = -s;
             const cx = FlightPath.getRiverX(s);
             const hw = FlightPath.getRiverHalfWidth(s);
 
             for (let ix = 0; ix <= segX; ix++) {
-              // Distribusi non-linear: rapat di area sungai/pantai/tebing, melebar di gunung jauh
+              // Distribusi non-linear: rapat di area sungai/pulau/pantai/tebing, melebar di gunung jauh
               const u = (ix / segX) * 2 - 1; // [-1, 1]
               const absU = Math.abs(u);
               const shaped = Math.sign(u) * (0.28 * absU + 0.72 * absU * absU);
@@ -1600,14 +1675,14 @@
           return geo;
         }
 
-        // Membuat pita air sungai datar dengan UV (u=0..1 dari tepi kiri ke kanan untuk buih pantai)
-        function buildRiverRibbon(slices, widthFn, yLevel) {
+        // Membuat pita air sungai datar per zona dengan UV (u=0..1 dari tepi kiri ke kanan untuk buih pantai)
+        function buildRiverRibbon(slices, sStart, sEnd, widthFn, yLevel) {
           const positions = [];
           const uvs = [];
           const indices = [];
           for (let i = 0; i <= slices; i++) {
             const frac = i / slices;
-            const s = frac * L;
+            const s = sStart + frac * (sEnd - sStart);
             const z = -s;
             const seg = widthFn(s);
             positions.push(seg.leftX, yLevel, z);
@@ -1972,12 +2047,13 @@
           return geo;
         }
 
-        // Sebar pohon hanya di lereng landai (bukan tebing) dan bagi ke beberapa chunk frustum-culled
-        function buildInstancedForestChunks(treeGeo, treeMat) {
+        // Sebar pohon hanya di lereng landai (bukan tebing) per zona [zoneStart..zoneEnd]
+        function buildInstancedForestChunks(treeGeo, treeMat, zoneStart, zoneEnd, seedOffset) {
           const chunkCount = CONFIG.treeChunksPerSegment;
-          const chunkLen = L / chunkCount;
+          const zoneLen = zoneEnd - zoneStart;
+          const chunkLen = zoneLen / chunkCount;
           const targetPerChunk = Math.floor(CONFIG.treesPerSegment / chunkCount);
-          const rng = createRng(20261228);
+          const rng = createRng(20261228 + seedOffset * 7919);
           const halfW = CONFIG.terrainHalfWidth - 6;
 
           const shadeTints = [
@@ -1991,7 +2067,7 @@
           let totalPlaced = 0;
 
           for (let ci = 0; ci < chunkCount; ci++) {
-            const sStart = ci * chunkLen;
+            const sStart = zoneStart + ci * chunkLen;
             const matrices = new Float32Array(targetPerChunk * 16);
             const colorIdx = new Uint8Array(targetPerChunk);
 
@@ -2055,6 +2131,7 @@
               inst.setColorAt(i, shadeTints[colorIdx[i]]);
             }
             if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
+            inst.receiveShadow = true;
             inst.frustumCulled = true;
 
             chunks.push(inst);
@@ -2064,28 +2141,14 @@
           return { chunks, count: totalPlaced };
         }
 
-        // Membangun 1 segmen dunia lengkap dan menduplikasinya ke 3 segmen (+L, 0, -L)
+        // Membangun 4 zona medan berbeda (total 1920 unit) & me-stream secara dinamis di sekitar kamera
         function create(scene, pbr) {
           const root = new THREE.Group();
 
-          // Geometri & material PBR bersama untuk 3 segmen
-          const terrainGeo = buildTerrainGeometry();
           const terrainMat = createTriplanarTerrainMaterial(pbr);
-
-          const riverGeo = buildRiverRibbon(
-            96,
-            (s) => {
-              const cx = FlightPath.getRiverX(s);
-              const hw = FlightPath.getRiverHalfWidth(s) + 5.5;
-              return { leftX: cx - hw, rightX: cx + hw };
-            },
-            CONFIG.waterLevel
-          );
           const riverMat = createWaterMaterial(pbr);
-
           const treeGeo = buildMergedTreeGeometry();
-          // Material PBR MeshStandardMaterial (linear energy-conserving) agar pohon terkena matahari senja
-          // tetap hijau pinus alami hangat & TIDAK pernah menyilaukan putih!
+
           const treeMat = new THREE.MeshStandardMaterial({
             vertexColors: true,
             flatShading: true,
@@ -2149,49 +2212,516 @@
               );
           };
 
-          const forest = buildInstancedForestChunks(treeGeo, treeMat);
+          const zones = [];
+          const ZL = CONFIG.zoneLength;
+          let totalTrees = 0;
 
-          // Pasang 3 segmen identik: belakang (+L), tengah (0), depan (-L)
-          // (Awan kotak lama dihapus dan digantikan oleh awan volumetrik ray-marched di FinalView)
-          [L, 0, -L].forEach((offsetZ) => {
-            const seg = new THREE.Group();
-            seg.position.z = offsetZ;
+          for (let zi = 0; zi < CONFIG.zoneCount; zi++) {
+            const sStart = zi * ZL;
+            const sEnd = (zi + 1) * ZL;
+            const group = new THREE.Group();
 
+            const terrainGeo = buildTerrainGeometry(sStart, sEnd);
             const terrainMesh = new THREE.Mesh(terrainGeo, terrainMat);
             terrainMesh.castShadow = true;
             terrainMesh.receiveShadow = true;
-            seg.add(terrainMesh);
+            group.add(terrainMesh);
 
-            seg.add(new THREE.Mesh(riverGeo, riverMat));
+            const riverGeo = buildRiverRibbon(
+              72,
+              sStart,
+              sEnd,
+              (s) => {
+                const cx = FlightPath.getRiverX(s);
+                const hw = FlightPath.getRiverHalfWidth(s) + 5.5;
+                return { leftX: cx - hw, rightX: cx + hw };
+              },
+              CONFIG.waterLevel
+            );
+            group.add(new THREE.Mesh(riverGeo, riverMat));
 
-            // Gunakan kembali buffer matriks & warna chunk pohon yang sama di 3 segmen
-            forest.chunks.forEach((srcChunk) => {
-              const chunkMesh = new THREE.InstancedMesh(srcChunk.geometry, treeMat, srcChunk.count);
-              chunkMesh.instanceMatrix = srcChunk.instanceMatrix;
-              chunkMesh.instanceColor = srcChunk.instanceColor;
-              chunkMesh.receiveShadow = true;
-              chunkMesh.frustumCulled = true;
-              seg.add(chunkMesh);
+            const forest = buildInstancedForestChunks(treeGeo, treeMat, sStart, sEnd, zi + 1);
+            forest.chunks.forEach((chunkMesh) => {
+              group.add(chunkMesh);
             });
+            totalTrees += forest.count;
 
-            root.add(seg);
-          });
+            root.add(group);
+            zones.push({
+              group,
+              nativeCenter: sStart + ZL * 0.5
+            });
+          }
 
           scene.add(root);
 
+          function update(playerS, elapsed) {
+            riverMat.uniforms.uTime.value = elapsed;
+            terrainMat.userData.customUniforms.uTime.value = elapsed;
+            treeMat.userData.customUniforms.uTime.value = elapsed;
+
+            // Streaming & wrap mulus: posisikan tiap zona terdekat ke playerS dan sembunyikan zona jauh
+            const pS = FlightPath.wrapS(playerS);
+            for (let i = 0; i < zones.length; i++) {
+              const zObj = zones[i];
+              let delta = zObj.nativeCenter - pS;
+              let offsetZ = 0;
+              if (delta < -L * 0.5) {
+                delta += L;
+                offsetZ = -L;
+              } else if (delta > L * 0.5) {
+                delta -= L;
+                offsetZ = L;
+              }
+              zObj.group.position.z = offsetZ;
+              zObj.group.visible = delta > -520 && delta < 840;
+            }
+          }
+
+          update(20, 0);
+
           return {
             root,
-            totalTrees: forest.count * 3,
+            totalTrees,
             getTerrainHeight,
-            update(playerS, elapsed) {
-              riverMat.uniforms.uTime.value = elapsed;
-              terrainMat.userData.customUniforms.uTime.value = elapsed;
-              treeMat.userData.customUniforms.uTime.value = elapsed;
-            }
+            update
           };
         }
 
         return { create, getTerrainHeight, getTerrainSlope };
+      })();
+
+      /* =========================================================================
+       * 2B. MODUL RINTANGAN PROSEDURAL (Obstacles)
+       * - Jembatan Ngarai (bisa lewat kolongnya untuk bonus skor atau lewat atas)
+       * - Lengkungan Batu Alami (terowongan batu melintasi ngarai)
+       * - Pilar Batu Tengah Sungai (memaksa manuver zig-zag + near-miss bonus)
+       * - Balon Penghalang Udara (aktif mulai Gelombang 2+ di ketinggian atas)
+       * - Mendukung deteksi tabrakan jet & rudal musuh (rudal bisa ditabrakkan ke rintangan!)
+       * ========================================================================= */
+      const Obstacles = (() => {
+        const L = CONFIG.loopLength;
+
+        function create(scene, pbr) {
+          const root = new THREE.Group();
+          scene.add(root);
+
+          const steelMat = new THREE.MeshStandardMaterial({
+            color: 0x3b4754,
+            roughness: 0.58,
+            metalness: 0.52,
+            envMapIntensity: 0.9
+          });
+          const concreteMat = new THREE.MeshStandardMaterial({
+            color: 0x7b838c,
+            roughness: 0.88,
+            metalness: 0.08,
+            envMapIntensity: 0.4
+          });
+          const rockMat = new THREE.MeshStandardMaterial({
+            color: 0x626b73,
+            map: pbr.rock.map,
+            normalMap: pbr.rock.normalMap,
+            normalScale: new THREE.Vector2(0.85, 0.85),
+            roughness: 0.92,
+            metalness: 0.04,
+            envMapIntensity: 0.35
+          });
+          const balloonMat = new THREE.MeshStandardMaterial({
+            color: 0x991b1b,
+            roughness: 0.52,
+            metalness: 0.14,
+            envMapIntensity: 0.7
+          });
+          const stripeMat = new THREE.MeshStandardMaterial({
+            color: 0xf59e0b,
+            roughness: 0.45,
+            metalness: 0.2
+          });
+          const beaconMat = new THREE.MeshBasicMaterial({
+            color: new THREE.Color(4.5, 1.4, 0.35)
+          });
+          const cableMat = new THREE.MeshBasicMaterial({
+            color: 0x1e293b
+          });
+
+          function buildBridgeMesh(spanWidth, deckY) {
+            const g = new THREE.Group();
+            const halfSpan = spanWidth * 0.5;
+            const pierH = deckY + 12.5;
+
+            // Dek jembatan + pagar baja
+            const deck = new THREE.Mesh(new THREE.BoxGeometry(spanWidth + 10, 2.1, 6.2), concreteMat);
+            deck.position.y = deckY;
+            deck.castShadow = true;
+            deck.receiveShadow = true;
+            g.add(deck);
+
+            // Rangka truss atas jembatan
+            const trussTop = new THREE.Mesh(new THREE.BoxGeometry(spanWidth + 6, 0.7, 5.2), steelMat);
+            trussTop.position.y = deckY + 4.4;
+            g.add(trussTop);
+
+            const strutCount = 6;
+            for (let i = -strutCount; i <= strutCount; i++) {
+              const sx = (i / strutCount) * (halfSpan + 1.5);
+              const post = new THREE.Mesh(new THREE.BoxGeometry(0.45, 4.4, 0.45), steelMat);
+              post.position.set(sx, deckY + 2.2, 2.4);
+              const postB = post.clone();
+              postB.position.z = -2.4;
+              g.add(post, postB);
+            }
+
+            // Menara penyangga kiri & kanan + lampu suar bahaya
+            const beacons = [];
+            [-halfSpan, halfSpan].forEach((px) => {
+              const pier = new THREE.Mesh(new THREE.BoxGeometry(3.6, pierH, 5.4), concreteMat);
+              pier.position.set(px, pierH * 0.5 - 1.5, 0);
+              pier.castShadow = true;
+              pier.receiveShadow = true;
+              g.add(pier);
+
+              const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.65, 8, 8), beaconMat);
+              beacon.position.set(px, deckY + 11.4, 0);
+              g.add(beacon);
+              beacons.push(beacon);
+            });
+
+            return { group: g, beacons };
+          }
+
+          function buildArchMesh(spanWidth, archY) {
+            const g = new THREE.Group();
+            const halfSpan = spanWidth * 0.5;
+
+            // Kolom batu kiri & kanan + lengkungan segmen batu alami di atas
+            [-halfSpan - 1.5, halfSpan + 1.5].forEach((px) => {
+              const col = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 5.2, archY + 5, 7), rockMat);
+              col.position.set(px, (archY + 5) * 0.5 - 2.0, 0);
+              col.castShadow = true;
+              col.receiveShadow = true;
+              g.add(col);
+            });
+
+            const segs = 7;
+            for (let i = 0; i < segs; i++) {
+              const t = (i + 0.5) / segs;
+              const angle = Math.PI * (1.0 - t);
+              const ax = Math.cos(angle) * (halfSpan + 0.8);
+              const ay = archY - 2.5 + Math.sin(angle) * 5.8;
+              const block = new THREE.Mesh(new THREE.DodecahedronGeometry(4.4, 0), rockMat);
+              block.scale.set(1.35, 0.85, 1.35);
+              block.position.set(ax, ay, (i % 2 === 0 ? 0.6 : -0.6));
+              block.rotation.set(i * 0.4, i * 0.7, angle - Math.PI * 0.5);
+              block.castShadow = true;
+              block.receiveShadow = true;
+              g.add(block);
+            }
+
+            return { group: g, beacons: [] };
+          }
+
+          function buildPillarMesh(radius, height) {
+            const g = new THREE.Group();
+            const mainSpire = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.42, radius * 1.18, height, 7), rockMat);
+            mainSpire.position.y = height * 0.5 - 1.5;
+            mainSpire.castShadow = true;
+            mainSpire.receiveShadow = true;
+            g.add(mainSpire);
+
+            const cap = new THREE.Mesh(new THREE.DodecahedronGeometry(radius * 0.62, 0), rockMat);
+            cap.position.y = height - 1.2;
+            g.add(cap);
+
+            const baseRock = new THREE.Mesh(new THREE.DodecahedronGeometry(radius * 1.15, 0), rockMat);
+            baseRock.scale.set(1.2, 0.65, 1.2);
+            baseRock.position.y = CONFIG.waterLevel + 0.4;
+            g.add(baseRock);
+
+            return { group: g, beacons: [] };
+          }
+
+          function buildBalloonMesh(baseY) {
+            const g = new THREE.Group();
+
+            // Kabel tambat dari permukaan air ke balon
+            const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, baseY, 5), cableMat);
+            cable.position.y = baseY * 0.5;
+            g.add(cable);
+
+            const hullGroup = new THREE.Group();
+            hullGroup.position.y = baseY;
+
+            const hull = new THREE.Mesh(new THREE.SphereGeometry(3.1, 12, 10), balloonMat);
+            hull.scale.set(1.0, 0.92, 1.72);
+            hull.castShadow = true;
+            hullGroup.add(hull);
+
+            const stripe = new THREE.Mesh(new THREE.CylinderGeometry(3.16, 3.16, 1.4, 12, 1, true), stripeMat);
+            stripe.rotation.x = Math.PI * 0.5;
+            hullGroup.add(stripe);
+
+            const finH = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.18, 2.2), stripeMat);
+            finH.position.z = 3.6;
+            const finV = new THREE.Mesh(new THREE.BoxGeometry(0.18, 5.2, 2.2), stripeMat);
+            finV.position.z = 3.6;
+            hullGroup.add(finH, finV);
+
+            const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.55, 8, 8), beaconMat);
+            beacon.position.set(0, -3.1, 0);
+            hullGroup.add(beacon);
+
+            g.add(hullGroup);
+            return { group: g, hullGroup, beacons: [beacon] };
+          }
+
+          // Tata letak rintangan lintas 4 zona (0..1920), kepadatan meningkat per gelombang
+          const blueprint = [
+            // Zona 1: Sungai Lurus (0..480)
+            { type: "bridge", s: 195, deckY: 16.5, minWave: 1 },
+            { type: "pillar", s: 335, offset: -9.5, radius: 4.5, height: 33, minWave: 1 },
+            { type: "balloon", s: 415, offset: 7.5, y: 26.5, minWave: 2 },
+            // Zona 2: Ngarai Sempit (480..960)
+            { type: "arch", s: 590, archY: 23.5, minWave: 1 },
+            { type: "pillar", s: 735, offset: 7.0, radius: 4.1, height: 35, minWave: 2 },
+            { type: "bridge", s: 850, deckY: 15.8, minWave: 1 },
+            // Zona 3: Kelokan Tajam (960..1440)
+            { type: "pillar", s: 1065, offset: 0.0, radius: 4.6, height: 34, minWave: 1 },
+            { type: "balloon", s: 1185, offset: -8.0, y: 28.0, minWave: 2 },
+            { type: "pillar", s: 1285, offset: -9.5, radius: 4.4, height: 35, minWave: 2 },
+            { type: "balloon", s: 1365, offset: 8.5, y: 25.0, minWave: 3 },
+            // Zona 4: Sungai Lebar + Pulau Batu (1440..1920)
+            { type: "arch", s: 1555, archY: 25.5, minWave: 2 },
+            { type: "balloon", s: 1675, offset: -18.5, y: 27.0, minWave: 2 },
+            { type: "balloon", s: 1715, offset: 18.5, y: 24.5, minWave: 3 },
+            { type: "bridge", s: 1840, deckY: 17.0, minWave: 2 }
+          ];
+
+          const items = blueprint.map((cfg, idx) => {
+            const cx = FlightPath.getRiverX(cfg.s);
+            const hw = FlightPath.getRiverHalfWidth(cfg.s);
+            const yaw = -Math.atan2(FlightPath.getRiverSlope(cfg.s), 1);
+
+            let built;
+            let x = cx;
+            let spanWidth = hw * 2 + 6;
+            if (cfg.type === "bridge") {
+              spanWidth = hw * 2 + 5.5;
+              built = buildBridgeMesh(spanWidth, cfg.deckY);
+            } else if (cfg.type === "arch") {
+              spanWidth = hw * 2 + 3.5;
+              built = buildArchMesh(spanWidth, cfg.archY);
+            } else if (cfg.type === "pillar") {
+              x = cx + cfg.offset;
+              built = buildPillarMesh(cfg.radius, cfg.height);
+            } else {
+              x = cx + cfg.offset;
+              built = buildBalloonMesh(cfg.y);
+            }
+
+            built.group.position.set(x, 0, -cfg.s);
+            if (cfg.type === "bridge" || cfg.type === "arch") {
+              built.group.rotation.y = yaw;
+            }
+            root.add(built.group);
+
+            return {
+              ...cfg,
+              idx,
+              cx,
+              hw,
+              x,
+              spanWidth,
+              pierOffset: spanWidth * 0.5,
+              group: built.group,
+              hullGroup: built.hullGroup || null,
+              beacons: built.beacons || [],
+              active: cfg.minWave <= 1,
+              offsetZ: 0,
+              worldZ: -cfg.s,
+              curY: cfg.y || 0,
+              bonusAwarded: false,
+              hitCooldown: 0
+            };
+          });
+
+          let prevPlayerZ = -20;
+
+          function configureForWave(waveNum) {
+            for (let i = 0; i < items.length; i++) {
+              items[i].active = items[i].minWave <= waveNum;
+              if (!items[i].active) items[i].group.visible = false;
+            }
+          }
+
+          function reset(waveNum = 1) {
+            prevPlayerZ = -20;
+            configureForWave(waveNum);
+            for (let i = 0; i < items.length; i++) {
+              items[i].bonusAwarded = false;
+              items[i].hitCooldown = 0;
+              items[i].offsetZ = 0;
+              items[i].worldZ = -items[i].s;
+              items[i].group.position.z = items[i].worldZ;
+            }
+          }
+
+          function checkPointHit(pos, radius) {
+            for (let i = 0; i < items.length; i++) {
+              const ob = items[i];
+              if (!ob.active || !ob.group.visible) continue;
+
+              const dz = Math.abs(pos.z - ob.worldZ);
+              if (dz > 14 + radius) continue;
+
+              if (ob.type === "bridge") {
+                const dx = Math.abs(pos.x - ob.cx);
+                // Dek jembatan horizontal
+                if (dz < 3.4 + radius && Math.abs(pos.y - ob.deckY) < 1.35 + radius && dx < ob.pierOffset + 5) {
+                  return ob;
+                }
+                // Tiang penyangga kiri & kanan
+                if (dz < 3.0 + radius && pos.y < ob.deckY + 12.2 && Math.abs(dx - ob.pierOffset) < 2.1 + radius) {
+                  return ob;
+                }
+              } else if (ob.type === "arch") {
+                const dx = Math.abs(pos.x - ob.cx);
+                // Lengkungan batu atas
+                if (dz < 4.8 + radius && pos.y > ob.archY - 1.4 - radius && pos.y < ob.archY + 7.2 + radius && dx < ob.pierOffset + 6) {
+                  return ob;
+                }
+                // Pilar kiri & kanan lengkungan
+                if (dz < 4.5 + radius && pos.y < ob.archY + 4 && Math.abs(dx - ob.pierOffset) < 3.6 + radius) {
+                  return ob;
+                }
+              } else if (ob.type === "pillar") {
+                if (pos.y < ob.height + radius) {
+                  const hRatio = THREE.MathUtils.clamp(pos.y / ob.height, 0, 1);
+                  const radAtY = ob.radius * (1.12 - 0.56 * hRatio);
+                  if (Math.hypot(pos.x - ob.x, pos.z - ob.worldZ) < radAtY + radius) {
+                    return ob;
+                  }
+                }
+              } else if (ob.type === "balloon") {
+                const bx = pos.x - ob.x;
+                const by = pos.y - ob.curY;
+                const bz = pos.z - ob.worldZ;
+                const rx = 3.1 + radius;
+                const ry = 2.8 + radius;
+                const rz = 5.2 + radius;
+                if ((bx * bx) / (rx * rx) + (by * by) / (ry * ry) + (bz * bz) / (rz * rz) < 1.0) {
+                  return ob;
+                }
+                // Kabel tambat di bawah balon
+                if (pos.y < ob.curY && Math.hypot(bx, bz) < 0.75 + radius * 0.45) {
+                  return ob;
+                }
+              }
+            }
+            return null;
+          }
+
+          function update(dt, elapsed, player, callbacks) {
+            const pS = FlightPath.wrapS(player.state.s);
+            const pPos = player.mesh.position;
+            const blink = 0.75 + 0.45 * Math.sin(elapsed * 7.5);
+
+            for (let i = 0; i < items.length; i++) {
+              const ob = items[i];
+              if (ob.hitCooldown > 0) ob.hitCooldown = Math.max(0, ob.hitCooldown - dt);
+              if (!ob.active) {
+                ob.group.visible = false;
+                continue;
+              }
+
+              let delta = ob.s - pS;
+              let nextOffsetZ = 0;
+              if (delta < -L * 0.5) {
+                delta += L;
+                nextOffsetZ = -L;
+              } else if (delta > L * 0.5) {
+                delta -= L;
+                nextOffsetZ = L;
+              }
+
+              // Saat rintangan berpindah siklus baru, reset flag bonus
+              if (nextOffsetZ !== ob.offsetZ) {
+                ob.offsetZ = nextOffsetZ;
+                ob.bonusAwarded = false;
+              }
+
+              ob.worldZ = -ob.s + ob.offsetZ;
+              ob.group.position.z = ob.worldZ;
+              ob.group.visible = delta > -140 && delta < 580;
+
+              if (!ob.group.visible) continue;
+
+              // Animasi halus balon udara & kedip lampu suar
+              if (ob.type === "balloon" && ob.hullGroup) {
+                const bob = Math.sin(elapsed * 1.45 + ob.idx * 1.7) * 1.35;
+                ob.curY = ob.y + bob;
+                ob.hullGroup.position.y = ob.curY;
+                ob.hullGroup.rotation.z = Math.sin(elapsed * 0.9 + ob.idx) * 0.08;
+              }
+              if (ob.beacons.length > 0) {
+                ob.beacons.forEach((b) => { b.scale.setScalar(blink); });
+              }
+
+              // Cek tabrakan jet pemain & bonus manuver
+              if (player.state.alive) {
+                if (ob.hitCooldown <= 0 && checkPointHit(pPos, 1.85) === ob) {
+                  ob.hitCooldown = 1.1;
+                  ob.bonusAwarded = true;
+                  // Dorong jet sedikit menjauh dari pusat rintangan
+                  const awayX = pPos.x >= ob.x ? 1 : -1;
+                  player.state.lateralVel = awayX * 22.0;
+                  player.state.lateralOffset += awayX * 2.4;
+                  if (ob.type === "bridge" && pPos.y > ob.deckY - 1.0) {
+                    player.state.verticalVel = Math.max(player.state.verticalVel, 10.0);
+                  }
+                  if (callbacks && callbacks.onObstacleHit) {
+                    callbacks.onObstacleHit(ob, pPos.clone());
+                  }
+                } else if (!ob.bonusAwarded && prevPlayerZ >= ob.worldZ && pPos.z < ob.worldZ) {
+                  // Jet baru saja melewati bidang Z rintangan tanpa menabrak!
+                  if (ob.type === "bridge" && pPos.y < ob.deckY - 1.5 && Math.abs(pPos.x - ob.cx) < ob.pierOffset - 1.8) {
+                    ob.bonusAwarded = true;
+                    if (callbacks && callbacks.onManeuverBonus) {
+                      callbacks.onManeuverBonus(100, "★ KOLONG JEMBATAN +100");
+                    }
+                  } else if (ob.type === "arch" && pPos.y < ob.archY - 1.5 && Math.abs(pPos.x - ob.cx) < ob.pierOffset - 2.2) {
+                    ob.bonusAwarded = true;
+                    if (callbacks && callbacks.onManeuverBonus) {
+                      callbacks.onManeuverBonus(75, "★ TEROBOS LENGKUNGAN +75");
+                    }
+                  } else if (ob.type === "pillar" && pPos.y < ob.height + 2.5 && Math.abs(pPos.x - ob.x) < ob.radius + 9.0) {
+                    ob.bonusAwarded = true;
+                    if (callbacks && callbacks.onManeuverBonus) {
+                      callbacks.onManeuverBonus(50, "★ MANUVER DEKAT +50");
+                    }
+                  }
+                }
+              }
+            }
+
+            prevPlayerZ = pPos.z;
+          }
+
+          function shiftLoop(loopLength) {
+            prevPlayerZ += loopLength;
+          }
+
+          return {
+            root,
+            configureForWave,
+            reset,
+            checkPointHit,
+            update,
+            shiftLoop
+          };
+        }
+
+        return { create };
       })();
 
       /* =========================================================================
@@ -4813,16 +5343,24 @@
                 );
               }
 
-              // Cek tabrak tanah / air atau habis bahan bakar
+              // Cek tabrak rintangan (jembatan/pilar/lengkungan/balon), tanah/air, atau habis bahan bakar
               const mS = (((-m.mesh.position.z) % L) + L) % L;
               const groundY = World.getTerrainHeight(m.mesh.position.x, mS);
+              const hitObstacle =
+                m.age > 0.2 && callbacks && callbacks.checkObstacleHit
+                  ? callbacks.checkObstacleHit(m.mesh.position, 2.2)
+                  : null;
               const hitWorld =
                 m.age > 0.25 &&
                 (m.mesh.position.y <= CONFIG.waterLevel + 0.2 || m.mesh.position.y <= groundY + 0.3);
               const tooFarBehind = m.passed && m.mesh.position.distanceTo(playerPos) > 130;
 
-              if (hitWorld || tooFarBehind || m.age >= m.maxAge) {
-                if (hitWorld) {
+              if (hitObstacle || hitWorld || tooFarBehind || m.age >= m.maxAge) {
+                if (hitObstacle) {
+                  const expPos = m.mesh.position.clone();
+                  spawnExplosion(expPos, 0.85);
+                  if (callbacks && callbacks.onMissileObstacleHit) callbacks.onMissileObstacleHit(expPos);
+                } else if (hitWorld) {
                   spawnExplosion(m.mesh.position.clone(), 0.6);
                 }
                 scene.remove(m.mesh);
@@ -6519,8 +7057,10 @@
 
         // Inisialisasi seluruh modul
         const world = World.create(scene, pbr);
+        const obstacles = Obstacles.create(scene, pbr);
         const player = Jets.createPlayer(scene, pbr);
         const effects = Effects.create(scene, pbr);
+        let lastZoneIndex = 0;
 
         // Pool musuh (hingga 3 pesawat musuh & 3 tank tepi sungai aktif bersamaan di gelombang tinggi)
         const enemyJets = [
@@ -6862,6 +7402,7 @@
         function spawnWave(waveNum) {
           wave = waveNum;
           AudioEngine.setWaveIntensity(waveNum);
+          obstacles.configureForWave(waveNum);
           const difficulty = waveNum - 1;
           const jetCount = Math.min(enemyJets.length, waveNum === 1 ? 1 : waveNum <= 3 ? 2 : 3);
           const tankCount = Math.min(enemyTanks.length, waveNum <= 2 ? 1 : waveNum <= 4 ? 2 : 3);
@@ -7128,6 +7669,8 @@
 
           player.reset();
           effects.reset();
+          obstacles.reset(1);
+          lastZoneIndex = 0;
           world.update(player.state.s, 0);
           spawnWave(1);
 
@@ -7523,6 +8066,7 @@
 
         // Mulai langsung di Gelombang 1
         spawnWave(1);
+        obstacles.update(0, 0, player, null);
         updateChaseCamera(0.0167);
         updateHUDReadouts();
 
@@ -7656,8 +8200,23 @@
             updateAutoWeapon(dt);
           }
 
+          // Update rintangan (jembatan, lengkungan batu, pilar, balon udara), tabrakan, & bonus manuver
+          obstacles.update(dt, elapsed, player, {
+            onObstacleHit: (ob, hitPos) => {
+              effects.spawnImpactSparks(hitPos, 1.25);
+              AudioEngine.playCliffHit(hitPos, camera);
+              applyDamage(DAMAGE_CLIFF, hitPos);
+            },
+            onManeuverBonus: (points, label) => {
+              score += points;
+              AudioEngine.playLockTone();
+              showWaveBanner(label, 1.6);
+            }
+          });
+
           // Update seluruh proyektil, flare, & GPU particles
           effects.update(dt, elapsed, player, {
+            checkObstacleHit: (pos, rad) => obstacles.checkPointHit(pos, rad),
             onEnemyHit: (target, hitPos) => {
               if (target && target.state.alive) {
                 target.destroy();
@@ -7678,6 +8237,12 @@
               effects.triggerProximityShake(pos, camera.position, 0.7);
               AudioEngine.playExplosion(pos, camera, 0.8);
               score += 25;
+            },
+            onMissileObstacleHit: (pos) => {
+              effects.triggerProximityShake(pos, camera.position, 0.85);
+              AudioEngine.playExplosion(pos, camera, 0.85);
+              score += 35;
+              showWaveBanner("★ RUDAL HANTAM RINTANGAN +35", 1.5);
             }
           });
 
@@ -7688,10 +8253,20 @@
             enemyJets.forEach((ej) => ej.shiftLoop(L));
             enemyTanks.forEach((tk) => tk.shiftLoop(L));
             effects.shiftLoop(L);
+            obstacles.shiftLoop(L);
             camPos.z += L;
             camLookAt.z += L;
             loopShiftMat.makeTranslation(0, 0, -L);
             prevViewProj.multiply(loopShiftMat);
+          }
+
+          // Notifikasi singkat saat memasuki zona jalur baru
+          const curZone = FlightPath.getZoneInfo(player.state.s);
+          if (curZone.index !== lastZoneIndex) {
+            lastZoneIndex = curZone.index;
+            if (player.state.alive && waveBannerTimer <= 0.2) {
+              showWaveBanner(curZone.name, 2.0);
+            }
           }
 
           world.update(player.state.s, elapsed);
