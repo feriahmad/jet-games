@@ -481,6 +481,234 @@
       display: flex;
       gap: 8px;
       justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* New Game Hangar: Input User, Pilih Jet & Pilih Pilot */
+    #start-overlay .modal-card {
+      width: min(92%, 340px);
+      max-height: 93%;
+      overflow-y: auto;
+      padding: 14px 15px 15px;
+      text-align: left;
+    }
+
+    .hangar-head {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .hangar-head h2 {
+      font-size: 16px;
+      margin-bottom: 2px;
+    }
+
+    .hangar-sub {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #94a3b8;
+      margin-bottom: 0 !important;
+    }
+
+    .hangar-section {
+      margin-bottom: 10px;
+    }
+
+    .hangar-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #7dd3fc;
+      margin-bottom: 5px;
+    }
+
+    .hangar-label small {
+      color: #94a3b8;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: none;
+    }
+
+    #player-name-input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      background: rgba(15, 23, 42, 0.85);
+      color: #f8fafc;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    #player-name-input:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.28);
+    }
+
+    .picker-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .pick-card {
+      appearance: none;
+      background: rgba(30, 41, 59, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 9px;
+      padding: 7px 5px 6px;
+      color: #e2e8f0;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .pick-card:hover {
+      border-color: rgba(125, 211, 252, 0.55);
+      background: rgba(30, 41, 59, 0.92);
+    }
+
+    .pick-card.selected {
+      border-color: #38bdf8;
+      background: linear-gradient(180deg, rgba(14, 116, 144, 0.42), rgba(15, 23, 42, 0.92));
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45), 0 6px 14px rgba(2, 132, 199, 0.25);
+      transform: translateY(-1px);
+    }
+
+    .pick-icon {
+      width: 38px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pick-icon svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .pick-title {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #f8fafc;
+      line-height: 1.15;
+    }
+
+    .pick-sub {
+      font-size: 8.5px;
+      font-weight: 700;
+      color: #93c5fd;
+      line-height: 1.15;
+    }
+
+    .mini-bars {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-top: 2px;
+    }
+
+    .mini-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 7px;
+      font-weight: 700;
+      color: #94a3b8;
+    }
+
+    .mini-bar-row span {
+      width: 18px;
+      text-align: left;
+    }
+
+    .mini-bar-track {
+      flex: 1;
+      height: 3.5px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+
+    .mini-bar-fill {
+      height: 100%;
+      border-radius: 2px;
+      background: #38bdf8;
+    }
+
+    .mini-bar-fill.armor {
+      background: #fbbf24;
+    }
+
+    .mini-bar-fill.agi {
+      background: #34d399;
+    }
+
+    #loadout-summary {
+      font-size: 10px;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(125, 211, 252, 0.22);
+      border-radius: 8px;
+      padding: 7px 9px;
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+
+    #loadout-summary strong {
+      color: #fde047;
+    }
+
+    #start-overlay .controls-mini {
+      font-size: 9.5px;
+      padding: 6px 8px;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    #hud-pilot-pill {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(10, 16, 28, 0.56);
+      border: 1px solid rgba(125, 211, 252, 0.24);
+      backdrop-filter: blur(4px);
+      font-size: 8.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #e0f2fe;
+      white-space: nowrap;
+      max-width: 44%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+    }
+
+    #go-pilot-info {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #7dd3fc;
+      margin-bottom: 8px !important;
+      letter-spacing: 0.04em;
     }
 
     #viewport:focus {
@@ -564,6 +792,7 @@
         </div>
       </div>
 
+      <div id="hud-pilot-pill">GARUDA-01 • FALCON</div>
       <div id="cliff-warning">⚠ AWAS TEBING!</div>
       <div id="wave-banner">GELOMBANG 1</div>
 
@@ -587,15 +816,127 @@
 
     <div id="start-overlay" class="visible">
       <div class="modal-card">
-        <h2>JET TEMPUR 3D</h2>
-        <p>Kendalikan jet menyusuri ngarai, hindari rudal &amp; tebing, dan arahkan hidung jet untuk mengunci musuh.</p>
+        <div class="hangar-head">
+          <h2>JET TEMPUR 3D</h2>
+          <p class="hangar-sub">NEW GAME • HANGAR SKUADRON</p>
+        </div>
+
+        <div class="hangar-section">
+          <label class="hangar-label" for="player-name-input">
+            <span>Nama User / Callsign</span>
+            <small>Maks 16 huruf</small>
+          </label>
+          <input id="player-name-input" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="GARUDA-01" value="GARUDA-01" />
+        </div>
+
+        <div class="hangar-section">
+          <div class="hangar-label"><span>Pilih Jet Tempur</span><small id="jet-role-tag">Seimbang</small></div>
+          <div id="jet-picker" class="picker-grid">
+            <button type="button" class="pick-card selected" data-jet="falcon">
+              <div class="pick-icon">
+                <svg viewBox="0 0 48 44" fill="none">
+                  <path d="M24 3L28 15L44 26L43 31L28 28L27 36L34 40V42L24 39L14 42V40L21 36L20 28L5 31L4 26L20 15L24 3Z" fill="#94a3b8" stroke="#f59e0b" stroke-width="1.6"/>
+                  <ellipse cx="24" cy="14" rx="2.3" ry="5" fill="#38bdf8"/>
+                </svg>
+              </div>
+              <div class="pick-title">F-22 FALCON</div>
+              <div class="pick-sub">Seimbang</div>
+              <div class="mini-bars">
+                <div class="mini-bar-row"><span>SPD</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:75%"></div></div></div>
+                <div class="mini-bar-row"><span>AGI</span><div class="mini-bar-track"><div class="mini-bar-fill agi" style="width:78%"></div></div></div>
+                <div class="mini-bar-row"><span>ARM</span><div class="mini-bar-track"><div class="mini-bar-fill armor" style="width:74%"></div></div></div>
+              </div>
+            </button>
+
+            <button type="button" class="pick-card" data-jet="phantom">
+              <div class="pick-icon">
+                <svg viewBox="0 0 48 44" fill="none">
+                  <path d="M24 2L27 13L33 17L32 19L27 18L28 24L44 16L45 21L29 31L27 37L34 41V43L24 39L14 43V41L21 37L19 31L3 21L4 16L20 24L21 18L16 19L15 17L21 13L24 2Z" fill="#475569" stroke="#22d3ee" stroke-width="1.6"/>
+                  <ellipse cx="24" cy="13" rx="2.1" ry="4.8" fill="#67e8f9"/>
+                </svg>
+              </div>
+              <div class="pick-title">X-02 PHANTOM</div>
+              <div class="pick-sub">Cepat &amp; Lincah</div>
+              <div class="mini-bars">
+                <div class="mini-bar-row"><span>SPD</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:96%"></div></div></div>
+                <div class="mini-bar-row"><span>AGI</span><div class="mini-bar-track"><div class="mini-bar-fill agi" style="width:95%"></div></div></div>
+                <div class="mini-bar-row"><span>ARM</span><div class="mini-bar-track"><div class="mini-bar-fill armor" style="width:60%"></div></div></div>
+              </div>
+            </button>
+
+            <button type="button" class="pick-card" data-jet="titan">
+              <div class="pick-icon">
+                <svg viewBox="0 0 48 44" fill="none">
+                  <path d="M24 4L29 14L46 19L45 26L29 27L28 34L36 37V41L24 38L12 41V37L20 34L19 27L3 26L2 19L19 14L24 4Z" fill="#7c8570" stroke="#f97316" stroke-width="1.6"/>
+                  <rect x="17" y="27" width="4" height="8" rx="2" fill="#cbd5e1"/>
+                  <rect x="27" y="27" width="4" height="8" rx="2" fill="#cbd5e1"/>
+                  <ellipse cx="24" cy="14" rx="2.5" ry="4.5" fill="#fbbf24"/>
+                </svg>
+              </div>
+              <div class="pick-title">A-10 TITAN</div>
+              <div class="pick-sub">Baja Berat</div>
+              <div class="mini-bars">
+                <div class="mini-bar-row"><span>SPD</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:62%"></div></div></div>
+                <div class="mini-bar-row"><span>AGI</span><div class="mini-bar-track"><div class="mini-bar-fill agi" style="width:68%"></div></div></div>
+                <div class="mini-bar-row"><span>ARM</span><div class="mini-bar-track"><div class="mini-bar-fill armor" style="width:100%"></div></div></div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <div class="hangar-section">
+          <div class="hangar-label"><span>Pilih Pengemudi / Pilot</span><small id="pilot-perk-tag">Kunci +30%</small></div>
+          <div id="pilot-picker" class="picker-grid">
+            <button type="button" class="pick-card selected" data-pilot="raka">
+              <div class="pick-icon">
+                <svg viewBox="0 0 44 44" fill="none">
+                  <path d="M10 38C11 31 15 28 22 28C29 28 33 31 34 38" fill="#1e293b" stroke="#60a5fa" stroke-width="1.5"/>
+                  <circle cx="22" cy="18" r="10.5" fill="#2563eb" stroke="#bfdbfe" stroke-width="1.5"/>
+                  <path d="M14 17C14 14 17.5 12.5 22 12.5C26.5 12.5 30 14 30 17C30 20 27 21.5 22 21.5C17 21.5 14 20 14 17Z" fill="#fbbf24"/>
+                  <rect x="18" y="23" width="8" height="4.5" rx="2" fill="#0f172a"/>
+                </svg>
+              </div>
+              <div class="pick-title">Kapt. Raka</div>
+              <div class="pick-sub">Kunci +30%</div>
+            </button>
+
+            <button type="button" class="pick-card" data-pilot="maya">
+              <div class="pick-icon">
+                <svg viewBox="0 0 44 44" fill="none">
+                  <path d="M10 38C11 31 15 28 22 28C29 28 33 31 34 38" fill="#18181b" stroke="#fb7185" stroke-width="1.5"/>
+                  <circle cx="22" cy="18" r="10.5" fill="#e11d48" stroke="#fecdd3" stroke-width="1.5"/>
+                  <path d="M14 17C14 14 17.5 12.5 22 12.5C26.5 12.5 30 14 30 17C30 20 27 21.5 22 21.5C17 21.5 14 20 14 17Z" fill="#22d3ee"/>
+                  <rect x="18" y="23" width="8" height="4.5" rx="2" fill="#0f172a"/>
+                </svg>
+              </div>
+              <div class="pick-title">Lettu. Maya</div>
+              <div class="pick-sub">Flare 3.8s</div>
+            </button>
+
+            <button type="button" class="pick-card" data-pilot="bima">
+              <div class="pick-icon">
+                <svg viewBox="0 0 44 44" fill="none">
+                  <path d="M10 38C11 31 15 28 22 28C29 28 33 31 34 38" fill="#292524" stroke="#a3e635" stroke-width="1.5"/>
+                  <circle cx="22" cy="18" r="10.5" fill="#4d7c0f" stroke="#d9f99d" stroke-width="1.5"/>
+                  <path d="M14 17C14 14 17.5 12.5 22 12.5C26.5 12.5 30 14 30 17C30 20 27 21.5 22 21.5C17 21.5 14 20 14 17Z" fill="#f97316"/>
+                  <rect x="18" y="23" width="8" height="4.5" rx="2" fill="#0f172a"/>
+                </svg>
+              </div>
+              <div class="pick-title">Mayor Bima</div>
+              <div class="pick-sub">Armor +20</div>
+            </button>
+          </div>
+        </div>
+
+        <div id="loadout-summary">
+          Armor <strong>100</strong> • Flare <strong>5</strong> • <strong>Kapt. Raka</strong>: Kunci target 30% lebih cepat.
+        </div>
+
         <div class="controls-mini">
-          <b>↑↓←→</b> / <b>WASD</b> / <b>Geser Layar</b> Terbang<br />
-          <b>F</b> (atau tap Flare) • <b>Shift</b> Turbo • <b>M</b> Suara<br />
-          <b>Spasi</b> Jeda • <b>R</b> Ulang
+          <b>↑↓←→</b> / <b>WASD</b> / <b>Geser</b> Terbang • <b>F</b> Flare • <b>Shift</b> Turbo • <b>Spasi</b> Jeda
         </div>
         <div class="modal-actions">
-          <button id="btn-start" class="hud-btn primary" type="button">Mulai</button>
+          <button id="btn-start" class="hud-btn primary" type="button">Mulai Terbang</button>
         </div>
       </div>
     </div>
@@ -611,6 +952,7 @@
         <div class="modal-actions">
           <button id="btn-resume-card" class="hud-btn primary" type="button">Lanjut (Spasi)</button>
           <button id="btn-restart-card" class="hud-btn" type="button">Ulang (R)</button>
+          <button id="btn-hangar-pause" class="hud-btn" type="button">Ganti Jet / Pilot</button>
         </div>
       </div>
     </div>
@@ -618,6 +960,7 @@
     <div id="gameover-overlay">
       <div class="modal-card">
         <h2>PESAWAT HANCUR</h2>
+        <p id="go-pilot-info">GARUDA-01 • F-22 FALCON • Kapt. Raka</p>
         <p id="go-wave-info">Bertahan hingga Gelombang 1</p>
         <div id="go-new-record">★ REKOR BARU! ★</div>
         <div class="score-grid">
@@ -626,12 +969,13 @@
             <strong id="go-score">0</strong>
           </div>
           <div class="score-box">
-            <span>REKOR</span>
+            <span id="go-best-label">REKOR</span>
             <strong id="go-best">0</strong>
           </div>
         </div>
         <div class="modal-actions">
           <button id="btn-play-again" class="hud-btn primary" type="button">Main Lagi</button>
+          <button id="btn-hangar-go" class="hud-btn" type="button">Ganti Jet / Pilot</button>
         </div>
       </div>
     </div>
@@ -2919,14 +3263,163 @@
           });
         }
 
-        // Membangun Jet Tempur Pemain: badan melengkung PBR, kokpit reflektif, dua sirip tegak, dua mesin logam + afterburner shader
-        function buildPlayerModel(pbr) {
+        // Katalog Karakter Jet Tempur (3 siluet 3D, livery, afterburner, dan karakter terbang berbeda)
+        const JET_ROSTER = [
+          {
+            id: "falcon",
+            name: "F-22 FALCON",
+            shortName: "FALCON",
+            role: "Seimbang",
+            desc: "Jet tempur serba bisa dengan kendali stabil.",
+            speedBonus: 0,
+            agilityMult: 1.0,
+            baseArmor: 100,
+            baseFlares: 5,
+            lockMult: 1.0,
+            statBars: { speed: 75, agility: 78, armor: 74 },
+            visual: {
+              style: "falcon",
+              bodyTint: 0xffffff,
+              wingTint: 0xffffff,
+              darkColor: 0x2c3849,
+              accentColor: 0xf59e0b,
+              canopyColor: 0x0ea5e9,
+              flameCore: [2.4, 3.2, 4.8],
+              flameMid: [0.55, 1.35, 3.6],
+              flameTip: [1.85, 0.55, 0.14],
+              nozzleX: 0.48,
+              nozzleY: 0.02
+            }
+          },
+          {
+            id: "phantom",
+            name: "X-02 PHANTOM",
+            shortName: "PHANTOM",
+            role: "Cepat & Lincah",
+            desc: "Sayap maju siluman, kecepatan tinggi & belokan tajam.",
+            speedBonus: 12,
+            agilityMult: 1.18,
+            baseArmor: 85,
+            baseFlares: 5,
+            lockMult: 1.08,
+            statBars: { speed: 96, agility: 95, armor: 60 },
+            visual: {
+              style: "phantom",
+              bodyTint: 0x4b5563,
+              wingTint: 0x374151,
+              darkColor: 0x111827,
+              accentColor: 0x22d3ee,
+              canopyColor: 0x38bdf8,
+              flameCore: [2.2, 3.8, 5.2],
+              flameMid: [0.35, 2.25, 4.4],
+              flameTip: [0.95, 0.25, 2.6],
+              nozzleX: 0.44,
+              nozzleY: 0.02
+            }
+          },
+          {
+            id: "titan",
+            name: "A-10 TITAN",
+            shortName: "TITAN",
+            role: "Baja Berat",
+            desc: "Lapisan baja tebal, 6 flare, dan dua mesin dorsal tangguh.",
+            speedBonus: -5,
+            agilityMult: 0.94,
+            baseArmor: 135,
+            baseFlares: 6,
+            lockMult: 1.12,
+            statBars: { speed: 62, agility: 68, armor: 100 },
+            visual: {
+              style: "titan",
+              bodyTint: 0xa3ab96,
+              wingTint: 0x808a74,
+              darkColor: 0x262b24,
+              accentColor: 0xf97316,
+              canopyColor: 0xf59e0b,
+              flameCore: [4.2, 3.0, 1.4],
+              flameMid: [3.2, 1.2, 0.28],
+              flameTip: [1.9, 0.35, 0.08],
+              nozzleX: 0.78,
+              nozzleY: 0.38
+            }
+          }
+        ];
+
+        // Katalog Karakter Pengemudi / Pilot (helm 3D di kokpit + kemampuan pasif unik)
+        const PILOT_ROSTER = [
+          {
+            id: "raka",
+            name: "Kapt. Raka",
+            callsign: "ELANG",
+            perkShort: "Kunci +30%",
+            perkDetail: "Kunci target 30% lebih cepat & tembak ulang lebih sigap.",
+            helmetColor: 0x2563eb,
+            visorColor: 0xfbbf24,
+            suitColor: 0x1e293b,
+            agilityMult: 1.0,
+            armorBonus: 0,
+            waveHeal: 15,
+            flareRechargeSec: 5.0,
+            lockMult: 1.3,
+            fireCooldownMult: 0.8
+          },
+          {
+            id: "maya",
+            name: "Lettu. Maya",
+            callsign: "VALKYRIE",
+            perkShort: "Flare 3.8s",
+            perkDetail: "Kelincahan +15% & isi ulang Flare lebih cepat (3.8 dtk).",
+            helmetColor: 0xe11d48,
+            visorColor: 0x22d3ee,
+            suitColor: 0x18181b,
+            agilityMult: 1.15,
+            armorBonus: 0,
+            waveHeal: 15,
+            flareRechargeSec: 3.8,
+            lockMult: 1.0,
+            fireCooldownMult: 1.0
+          },
+          {
+            id: "bima",
+            name: "Mayor Bima",
+            callsign: "GUNTUR",
+            perkShort: "Armor +20",
+            perkDetail: "Armor maksimal +20 & pulih +25 tiap gelombang selesai.",
+            helmetColor: 0x4d7c0f,
+            visorColor: 0xf97316,
+            suitColor: 0x292524,
+            agilityMult: 1.0,
+            armorBonus: 20,
+            waveHeal: 25,
+            flareRechargeSec: 5.0,
+            lockMult: 1.0,
+            fireCooldownMult: 1.0
+          }
+        ];
+
+        function getJetDef(id) {
+          return JET_ROSTER.find((j) => j.id === id) || JET_ROSTER[0];
+        }
+
+        function getPilotDef(id) {
+          return PILOT_ROSTER.find((p) => p.id === id) || PILOT_ROSTER[0];
+        }
+
+        // Membangun Jet Tempur Pemain sesuai varian Jet & Pilot (helm 3D terlihat di kokpit)
+        function buildPlayerModel(pbr, jetDef, pilotDef) {
+          const jDef = jetDef || JET_ROSTER[0];
+          const pDef = pilotDef || PILOT_ROSTER[0];
+          const vis = jDef.visual;
+          const style = vis.style;
+
           const group = new THREE.Group();
 
           const bodyMat = makeJetPaintMaterial(pbr.playerPaint);
+          bodyMat.color.setHex(vis.bodyTint);
           const wingMat = makeJetPaintMaterial(pbr.playerWingPaint);
+          wingMat.color.setHex(vis.wingTint);
           const darkMat = new THREE.MeshStandardMaterial({
-            color: 0x2c3849,
+            color: vis.darkColor,
             normalMap: pbr.playerPaint.normalMap,
             normalScale: new THREE.Vector2(0.55, 0.55),
             roughness: 0.45,
@@ -2934,87 +3427,197 @@
             envMapIntensity: 1.2
           });
           const accentMat = new THREE.MeshStandardMaterial({
-            color: 0xf59e0b,
-            roughness: 0.38,
-            metalness: 0.25,
-            envMapIntensity: 1.1
+            color: vis.accentColor,
+            roughness: 0.34,
+            metalness: 0.32,
+            envMapIntensity: 1.15
           });
           const canopyMat = new THREE.MeshStandardMaterial({
-            color: 0x0ea5e9,
+            color: vis.canopyColor,
             roughness: 0.08,
-            metalness: 0.28,
-            envMapIntensity: 1.9
+            metalness: 0.32,
+            transparent: true,
+            opacity: 0.56,
+            depthWrite: false,
+            envMapIntensity: 1.95
           });
-          const engineCasingMat = makeEngineMetalMaterial(pbr.engineMetal, 0xdbe4ee);
+          const engineCasingMat = makeEngineMetalMaterial(pbr.engineMetal, style === "phantom" ? 0x64748b : 0xdbe4ee);
           const nozzleMat = makeEngineMetalMaterial(pbr.engineMetal, 0x64748b);
           const afterburnerOuterMat = createAfterburnerMaterial(true);
+          afterburnerOuterMat.uniforms.uCoreCol.value.set(vis.flameCore[0], vis.flameCore[1], vis.flameCore[2]);
+          afterburnerOuterMat.uniforms.uMidCol.value.set(vis.flameMid[0], vis.flameMid[1], vis.flameMid[2]);
+          afterburnerOuterMat.uniforms.uTipCol.value.set(vis.flameTip[0], vis.flameTip[1], vis.flameTip[2]);
           const afterburnerInnerMat = createAfterburnerMaterial(true);
-          afterburnerInnerMat.uniforms.uCoreCol.value.set(2.4, 3.2, 4.8);
+          afterburnerInnerMat.uniforms.uCoreCol.value.set(
+            vis.flameCore[0] * 1.15,
+            vis.flameCore[1] * 1.15,
+            vis.flameCore[2] * 1.15
+          );
+          afterburnerInnerMat.uniforms.uMidCol.value.set(vis.flameMid[0], vis.flameMid[1], vis.flameMid[2]);
+          afterburnerInnerMat.uniforms.uTipCol.value.set(vis.flameTip[0], vis.flameTip[1], vis.flameTip[2]);
 
-          // 1. Badan melengkung (sculpted curved fuselage)
+          // 1. Badan melengkung (sculpted curved fuselage) sesuai varian
           const fuselage = new THREE.Mesh(buildCurvedFuselageGeometry(7.6, 16, 18), bodyMat);
+          if (style === "phantom") {
+            fuselage.scale.set(0.92, 0.88, 1.08);
+          } else if (style === "titan") {
+            fuselage.scale.set(1.16, 1.08, 0.98);
+          }
           group.add(fuselage);
 
-          // Radome ujung hidung warna gelap
-          const noseTip = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.35, 12), darkMat);
+          // Radome ujung hidung
+          const noseTip = new THREE.Mesh(
+            new THREE.ConeGeometry(style === "titan" ? 0.48 : 0.4, style === "phantom" ? 1.65 : 1.35, 12),
+            darkMat
+          );
           noseTip.rotation.x = -Math.PI / 2;
-          noseTip.position.set(0, 0.02, -4.45);
+          noseTip.position.set(0, 0.02, style === "phantom" ? -4.85 : -4.45);
           group.add(noseTip);
 
+          // Garis aksen hidung/punggung agar identitas jet langsung terbaca dari kamera belakang
+          const spineStripe = new THREE.Mesh(
+            new THREE.BoxGeometry(style === "titan" ? 0.34 : 0.22, 0.08, 2.7),
+            accentMat
+          );
+          spineStripe.position.set(0, style === "titan" ? 0.56 : 0.46, 0.65);
+          group.add(spineStripe);
+
           // Saluran udara samping kiri & kanan (intake)
-          const intakeGeo = new THREE.BoxGeometry(0.55, 0.44, 2.3);
-          [-0.88, 0.88].forEach((ox) => {
+          const intakeGeo = new THREE.BoxGeometry(style === "titan" ? 0.68 : 0.55, 0.44, 2.3);
+          const intakeX = style === "titan" ? 1.02 : 0.88;
+          [-intakeX, intakeX].forEach((ox) => {
             const intake = new THREE.Mesh(intakeGeo, darkMat);
             intake.position.set(ox, -0.02, -0.55);
             group.add(intake);
           });
 
-          // 2. Kokpit gelembung melengkung dengan pantulan langit
-          const canopyGroup = new THREE.Group();
-          const canopyGlass = new THREE.Mesh(new THREE.SphereGeometry(0.52, 16, 12), canopyMat);
-          canopyGlass.scale.set(0.82, 0.68, 2.55);
-          canopyGlass.position.set(0, 0.56, -1.35);
-          canopyGroup.add(canopyGlass);
+          // Canard depan khusus X-02 Phantom
+          if (style === "phantom") {
+            const canardGeo = buildExtrudedFin(
+              [
+                [0.0, -0.45],
+                [1.25, 0.25],
+                [1.15, 0.55],
+                [0.0, 0.38]
+              ],
+              0.07
+            );
+            canardGeo.rotateX(Math.PI / 2);
+            const rightCanard = new THREE.Mesh(canardGeo, accentMat);
+            rightCanard.position.set(0.54, 0.06, -2.45);
+            const leftCanard = new THREE.Mesh(canardGeo, accentMat);
+            leftCanard.scale.x = -1;
+            leftCanard.position.set(-0.54, 0.06, -2.45);
+            group.add(rightCanard, leftCanard);
+          }
 
+          // 2. Kokpit gelembung melengkung + Pilot 3D (helm, visor, bahu) di dalamnya
+          const canopyGroup = new THREE.Group();
+          const canopyY = style === "titan" ? 0.64 : 0.56;
           const canopyFrame = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.54, 0.16, 12), darkMat);
           canopyFrame.scale.set(0.84, 1.0, 2.65);
-          canopyFrame.position.set(0, 0.45, -1.35);
+          canopyFrame.position.set(0, canopyY - 0.11, -1.35);
           canopyGroup.add(canopyFrame);
+
+          // Karakter Pilot 3D di dalam kokpit
+          const pilotSuitMat = new THREE.MeshStandardMaterial({
+            color: pDef.suitColor,
+            roughness: 0.72,
+            metalness: 0.12
+          });
+          const pilotHelmetMat = new THREE.MeshStandardMaterial({
+            color: pDef.helmetColor,
+            roughness: 0.25,
+            metalness: 0.35,
+            envMapIntensity: 1.4
+          });
+          const pilotVisorMat = new THREE.MeshStandardMaterial({
+            color: pDef.visorColor,
+            roughness: 0.12,
+            metalness: 0.8,
+            emissive: new THREE.Color(pDef.visorColor),
+            emissiveIntensity: 0.22
+          });
+
+          const pilotShoulders = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.2, 0.26), pilotSuitMat);
+          pilotShoulders.position.set(0, canopyY - 0.04, -1.28);
+          const pilotHelmet = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 10), pilotHelmetMat);
+          pilotHelmet.position.set(0, canopyY + 0.12, -1.34);
+          const pilotVisor = new THREE.Mesh(new THREE.SphereGeometry(0.155, 10, 8), pilotVisorMat);
+          pilotVisor.scale.set(1.06, 0.62, 0.92);
+          pilotVisor.position.set(0, canopyY + 0.12, -1.42);
+          canopyGroup.add(pilotShoulders, pilotHelmet, pilotVisor);
+
+          const canopyGlass = new THREE.Mesh(new THREE.SphereGeometry(0.52, 16, 12), canopyMat);
+          canopyGlass.scale.set(0.82, 0.68, 2.55);
+          canopyGlass.position.set(0, canopyY, -1.35);
+          canopyGlass.renderOrder = 2;
+          canopyGroup.add(canopyGlass);
           group.add(canopyGroup);
 
-          // 3. Sayap Utama Swept Berartikulasi (bisa melentur/menyapu + aileron/flaperon bergerak)
-          const mainWingGeo = buildExtrudedFin(
-            [
+          // 3. Sayap Utama Berartikulasi sesuai varian Jet
+          let wingPts;
+          let tipX = 3.58;
+          let tipZ = 0.9;
+          let ailX = 1.95;
+          let ailZ = 1.26;
+          if (style === "phantom") {
+            // Sayap maju agresif (forward-swept)
+            wingPts = [
+              [0.0, -0.55],
+              [3.85, -1.45],
+              [3.7, -0.68],
+              [0.0, 1.35]
+            ];
+            tipX = 3.78;
+            tipZ = -1.08;
+            ailX = 1.9;
+            ailZ = 0.18;
+          } else if (style === "titan") {
+            // Sayap lebar lurus lapis baja
+            wingPts = [
+              [0.0, -1.15],
+              [4.2, -0.45],
+              [4.1, 0.65],
+              [0.0, 1.25]
+            ];
+            tipX = 4.14;
+            tipZ = 0.1;
+            ailX = 2.2;
+            ailZ = 0.85;
+          } else {
+            // F-22 Falcon swept wing
+            wingPts = [
               [0.0, -1.55],
               [3.65, 0.55],
               [3.55, 1.25],
               [0.0, 1.55]
-            ],
-            0.12
-          );
+            ];
+          }
+
+          const mainWingGeo = buildExtrudedFin(wingPts, style === "titan" ? 0.16 : 0.12);
           mainWingGeo.rotateX(Math.PI / 2);
 
-          // Geometri aileron / flaperon di tepi belakang sayap (jelas terlihat bergerak saat belok/menukik)
           const aileronGeo = new THREE.BoxGeometry(2.35, 0.11, 0.56);
-          aileronGeo.translate(0, 0, 0.28); // engsel di tepi depan aileron
+          aileronGeo.translate(0, 0, 0.28);
 
           const aileronTrimGeo = new THREE.BoxGeometry(2.38, 0.12, 0.12);
           aileronTrimGeo.translate(0, 0, 0.54);
 
-          const tipGeo = new THREE.BoxGeometry(0.28, 0.14, 0.85);
+          const tipGeo = new THREE.BoxGeometry(0.28, 0.14, style === "titan" ? 1.15 : 0.85);
 
           // Pivot Sayap Kanan
           const rightWingPivot = new THREE.Group();
-          rightWingPivot.position.set(0.62, 0.04, 0.25);
+          rightWingPivot.position.set(style === "titan" ? 0.72 : 0.62, 0.04, 0.25);
           const rightWing = new THREE.Mesh(mainWingGeo, wingMat);
           rightWingPivot.add(rightWing);
           const rightTip = new THREE.Mesh(tipGeo, accentMat);
-          rightTip.position.set(3.58, 0.0, 0.9);
+          rightTip.position.set(tipX, 0.0, tipZ);
           rightWingPivot.add(rightTip);
 
           const rightAileronPivot = new THREE.Group();
-          rightAileronPivot.position.set(1.95, 0.0, 1.26);
-          rightAileronPivot.rotation.y = 0.08;
+          rightAileronPivot.position.set(ailX, 0.0, ailZ);
+          rightAileronPivot.rotation.y = style === "phantom" ? -0.22 : 0.08;
           const rightAileron = new THREE.Mesh(aileronGeo, darkMat);
           const rightAileronTrim = new THREE.Mesh(aileronTrimGeo, accentMat);
           rightAileronPivot.add(rightAileron, rightAileronTrim);
@@ -3023,29 +3626,29 @@
 
           // Pivot Sayap Kiri
           const leftWingPivot = new THREE.Group();
-          leftWingPivot.position.set(-0.62, 0.04, 0.25);
+          leftWingPivot.position.set(style === "titan" ? -0.72 : -0.62, 0.04, 0.25);
           const leftWing = new THREE.Mesh(mainWingGeo, wingMat);
           leftWing.scale.x = -1;
           leftWingPivot.add(leftWing);
           const leftTip = new THREE.Mesh(tipGeo, accentMat);
-          leftTip.position.set(-3.58, 0.0, 0.9);
+          leftTip.position.set(-tipX, 0.0, tipZ);
           leftWingPivot.add(leftTip);
 
           const leftAileronPivot = new THREE.Group();
-          leftAileronPivot.position.set(-1.95, 0.0, 1.26);
-          leftAileronPivot.rotation.y = -0.08;
+          leftAileronPivot.position.set(-ailX, 0.0, ailZ);
+          leftAileronPivot.rotation.y = style === "phantom" ? 0.22 : -0.08;
           const leftAileron = new THREE.Mesh(aileronGeo, darkMat);
           const leftAileronTrim = new THREE.Mesh(aileronTrimGeo, accentMat);
           leftAileronPivot.add(leftAileron, leftAileronTrim);
           leftWingPivot.add(leftAileronPivot);
           group.add(leftWingPivot);
 
-          // Stabilizer ekor horizontal bergerak penuh (All-Moving Tailerons kiri & kanan)
+          // Stabilizer ekor horizontal bergerak penuh (All-Moving Tailerons)
           const tailPlaneGeo = buildExtrudedFin(
             [
               [0.0, -0.55],
-              [1.65, 0.35],
-              [1.55, 0.85],
+              [style === "titan" ? 1.95 : 1.65, 0.35],
+              [style === "titan" ? 1.85 : 1.55, 0.85],
               [0.0, 0.72]
             ],
             0.1
@@ -3065,24 +3668,27 @@
           leftTailPivot.add(leftTail);
           group.add(leftTailPivot);
 
-          // 4. Dua Sirip Tegak (Twin Canted Vertical Tail Fins) + Rudder bergerak di tepi belakang
+          // 4. Dua Sirip Tegak (Twin Vertical Tail Fins) + Rudder
           const vFinGeo = buildExtrudedFin(
             [
               [0.0, 0.0],
               [1.55, 0.0],
-              [1.85, 1.48],
-              [1.1, 1.48]
+              [1.85, style === "phantom" ? 1.62 : 1.48],
+              [1.1, style === "phantom" ? 1.62 : 1.48]
             ],
             0.11
           );
           vFinGeo.rotateY(-Math.PI / 2);
 
           const rudderGeo = new THREE.BoxGeometry(0.09, 1.22, 0.42);
-          rudderGeo.translate(0, 0.68, 0.21); // engsel di tepi depan rudder
+          rudderGeo.translate(0, 0.68, 0.21);
+
+          const finX = style === "titan" ? 1.45 : 0.74;
+          const finTilt = style === "phantom" ? 0.42 : style === "titan" ? 0.05 : 0.24;
 
           const leftFinGroup = new THREE.Group();
-          leftFinGroup.position.set(-0.74, 0.24, 1.55);
-          leftFinGroup.rotation.z = 0.24;
+          leftFinGroup.position.set(-finX, 0.24, style === "titan" ? 1.95 : 1.55);
+          leftFinGroup.rotation.z = finTilt;
           const leftFin = new THREE.Mesh(vFinGeo, darkMat);
           const leftRudderPivot = new THREE.Group();
           leftRudderPivot.position.set(0, 0.06, 1.56);
@@ -3091,8 +3697,8 @@
           group.add(leftFinGroup);
 
           const rightFinGroup = new THREE.Group();
-          rightFinGroup.position.set(0.74, 0.24, 1.55);
-          rightFinGroup.rotation.z = -0.24;
+          rightFinGroup.position.set(finX, 0.24, style === "titan" ? 1.95 : 1.55);
+          rightFinGroup.rotation.z = -finTilt;
           const rightFin = new THREE.Mesh(vFinGeo, darkMat);
           const rightRudderPivot = new THREE.Group();
           rightRudderPivot.position.set(0, 0.06, 1.56);
@@ -3100,40 +3706,43 @@
           rightFinGroup.add(rightFin, rightRudderPivot);
           group.add(rightFinGroup);
 
-          // 5. Dua Mesin dari Logam PBR + Api Afterburner Volumetrik HDR (Shock Diamonds)
-          const nacelleGeo = new THREE.CylinderGeometry(0.42, 0.38, 2.5, 14);
+          // 5. Dua Mesin dari Logam PBR + Api Afterburner Volumetrik HDR
+          const nacelleRadius = style === "titan" ? 0.48 : 0.42;
+          const nacelleGeo = new THREE.CylinderGeometry(nacelleRadius, nacelleRadius * 0.9, 2.55, 14);
           nacelleGeo.rotateX(Math.PI / 2);
 
-          const nozzleGeo = new THREE.CylinderGeometry(0.35, 0.27, 0.72, 14);
+          const nozzleGeo = new THREE.CylinderGeometry(nacelleRadius * 0.82, nacelleRadius * 0.64, 0.72, 14);
           nozzleGeo.rotateX(Math.PI / 2);
 
-          // Pangkal api di z = 0 (uv.y = 1), ujung belakang di z = +length (uv.y = 0)
-          const outerPlumeGeo = new THREE.CylinderGeometry(0.27, 0.04, 3.1, 14, 1, true);
+          const outerPlumeGeo = new THREE.CylinderGeometry(0.27, 0.04, style === "phantom" ? 3.55 : 3.1, 14, 1, true);
           outerPlumeGeo.rotateX(-Math.PI / 2);
-          outerPlumeGeo.translate(0, 0, 1.55);
+          outerPlumeGeo.translate(0, 0, style === "phantom" ? 1.78 : 1.55);
 
-          const innerPlumeGeo = new THREE.CylinderGeometry(0.16, 0.02, 2.0, 10, 1, true);
+          const innerPlumeGeo = new THREE.CylinderGeometry(0.16, 0.02, style === "phantom" ? 2.3 : 2.0, 10, 1, true);
           innerPlumeGeo.rotateX(-Math.PI / 2);
-          innerPlumeGeo.translate(0, 0, 1.0);
+          innerPlumeGeo.translate(0, 0, style === "phantom" ? 1.15 : 1.0);
 
           const flames = [];
+          const nx = vis.nozzleX;
+          const ny = vis.nozzleY;
+          const nz = style === "titan" ? 1.8 : 2.05;
 
-          [-0.48, 0.48].forEach((ox) => {
+          [-nx, nx].forEach((ox) => {
             const nacelle = new THREE.Mesh(nacelleGeo, engineCasingMat);
-            nacelle.position.set(ox, 0.02, 2.05);
+            nacelle.position.set(ox, ny, nz);
             group.add(nacelle);
 
             const nozzle = new THREE.Mesh(nozzleGeo, nozzleMat);
-            nozzle.position.set(ox, 0.02, 3.45);
+            nozzle.position.set(ox, ny, nz + 1.4);
             group.add(nozzle);
 
             const flameOuter = new THREE.Mesh(outerPlumeGeo, afterburnerOuterMat);
-            flameOuter.position.set(ox, 0.02, 3.75);
+            flameOuter.position.set(ox, ny, nz + 1.7);
             flameOuter.userData.isAfterburner = true;
             group.add(flameOuter);
 
             const flameInner = new THREE.Mesh(innerPlumeGeo, afterburnerInnerMat);
-            flameInner.position.set(ox, 0.02, 3.72);
+            flameInner.position.set(ox, ny, nz + 1.67);
             flameInner.userData.isAfterburner = true;
             group.add(flameInner);
 
@@ -3145,6 +3754,9 @@
             mesh: group,
             flames,
             flameMats: [afterburnerOuterMat, afterburnerInnerMat],
+            nozzleX: nx,
+            nozzleY: ny,
+            nozzleZ: nz + 1.8,
             controls: {
               leftWingPivot,
               rightWingPivot,
@@ -3247,9 +3859,18 @@
         // - Kendali panah (↑ naik, ↓ menukik, ←/→ belok + miring)
         // - Permukaan kendali sayap (aileron, sayap flex/sweep, taileron, rudder) bergerak nyata
         // - Deteksi jarak tebing berbasis World.getTerrainHeight + dorongan menjauh otomatis & peringatan
-        function createPlayer(scene, pbr) {
-          const { mesh, flames, flameMats, controls } = buildPlayerModel(pbr);
+        function createPlayer(scene, pbr, initialJetId, initialPilotId) {
+          const mesh = new THREE.Group();
+          mesh.rotation.order = "YXZ";
           scene.add(mesh);
+
+          let modelRoot = null;
+          let flames = [];
+          let flameMats = [];
+          let controls = null;
+          let nozzleX = 0.48;
+          let nozzleY = 0.02;
+          let nozzleZ = 3.85;
 
           const L = CONFIG.loopLength;
           function wrapS(v) {
@@ -3262,6 +3883,10 @@
             crashed: false,
             s: 20,
             speed: CONFIG.jetSpeed,
+            speedBonus: 0,
+            agilityMult: 1.0,
+            jetId: initialJetId || "falcon",
+            pilotId: initialPilotId || "raka",
             speedNorm: 0.55,
             boost: false,
             lateralOffset: 0,
@@ -3284,6 +3909,41 @@
             pose: FlightPath.getPose(20)
           };
 
+          function applyLoadout(jetId, pilotId) {
+            const jDef = getJetDef(jetId || state.jetId);
+            const pDef = getPilotDef(pilotId || state.pilotId);
+            state.jetId = jDef.id;
+            state.pilotId = pDef.id;
+            state.speedBonus = jDef.speedBonus;
+            state.agilityMult = jDef.agilityMult * pDef.agilityMult;
+
+            if (modelRoot) {
+              mesh.remove(modelRoot);
+            }
+            const built = buildPlayerModel(pbr, jDef, pDef);
+            modelRoot = built.mesh;
+            flames = built.flames;
+            flameMats = built.flameMats;
+            controls = built.controls;
+            nozzleX = built.nozzleX;
+            nozzleY = built.nozzleY;
+            nozzleZ = built.nozzleZ;
+
+            modelRoot.traverse((child) => {
+              if (child.isMesh && !child.userData.isAfterburner) {
+                child.castShadow = true;
+                child.receiveShadow = true;
+                child.layers.enable(1);
+              }
+            });
+            mesh.add(modelRoot);
+            if (!state.alive) {
+              flames.forEach((f) => { f.visible = false; });
+            }
+          }
+
+          applyLoadout(state.jetId, state.pilotId);
+
           function applyPoseToMesh() {
             mesh.position.copy(state.pose.position);
             mesh.rotation.set(state.pose.pitch, state.pose.yaw, state.pose.roll);
@@ -3294,7 +3954,7 @@
             state.crashing = false;
             state.crashed = false;
             state.s = 20;
-            state.speed = CONFIG.jetSpeed;
+            state.speed = CONFIG.jetSpeed + state.speedBonus;
             state.speedNorm = 0.55;
             state.boost = false;
             state.lateralOffset = 0;
@@ -3413,20 +4073,21 @@
 
             // Kecepatan dinamis: menukik sedikit lebih cepat, menanjak sedikit melambat, Turbo menambah dorongan besar
             const diveBonus = Math.max(0, -state.pitchSmooth) * 15.0 - Math.max(0, state.pitchSmooth) * 7.5;
-            const targetSpeed = CONFIG.jetSpeed + 8.0 + diveBonus + (state.boost ? 36.0 : 0.0);
+            const targetSpeed = CONFIG.jetSpeed + state.speedBonus + 8.0 + diveBonus + (state.boost ? 36.0 : 0.0);
             state.speed = THREE.MathUtils.lerp(state.speed, targetSpeed, Math.min(1, dt * 3.2));
             state.speedNorm = THREE.MathUtils.clamp((state.speed - 48.0) / 62.0, 0.25, 1.55);
 
             // Maju menyusuri ngarai
             state.s += state.speed * dt;
 
-            // Gerak lateral (kiri/kanan) & vertikal (naik/menukik)
-            const targetLatVel = state.steerSmooth * 44.0;
-            const latAccel = Math.abs(steerInput) > 0.05 ? 8.2 : 4.2;
+            // Gerak lateral (kiri/kanan) & vertikal (naik/menukik) sesuai kelincahan Jet & Pilot
+            const agi = state.agilityMult || 1.0;
+            const targetLatVel = state.steerSmooth * 44.0 * agi;
+            const latAccel = (Math.abs(steerInput) > 0.05 ? 8.2 : 4.2) * (0.7 + 0.3 * agi);
             state.lateralVel = THREE.MathUtils.lerp(state.lateralVel, targetLatVel, Math.min(1, dt * latAccel));
 
-            const targetVertVel = state.pitchSmooth * 29.0;
-            const vertAccel = Math.abs(pitchInput) > 0.05 ? 8.5 : 4.6;
+            const targetVertVel = state.pitchSmooth * 29.0 * agi;
+            const vertAccel = (Math.abs(pitchInput) > 0.05 ? 8.5 : 4.6) * (0.7 + 0.3 * agi);
             state.verticalVel = THREE.MathUtils.lerp(state.verticalVel, targetVertVel, Math.min(1, dt * vertAccel));
 
             state.lateralOffset += state.lateralVel * dt;
@@ -3708,8 +4369,8 @@
 
           function getEngineNozzles() {
             mesh.updateMatrixWorld(true);
-            const leftPos = new THREE.Vector3(-0.48, 0.02, 3.85).applyMatrix4(mesh.matrixWorld);
-            const rightPos = new THREE.Vector3(0.48, 0.02, 3.85).applyMatrix4(mesh.matrixWorld);
+            const leftPos = new THREE.Vector3(-nozzleX, nozzleY, nozzleZ).applyMatrix4(mesh.matrixWorld);
+            const rightPos = new THREE.Vector3(nozzleX, nozzleY, nozzleZ).applyMatrix4(mesh.matrixWorld);
             const backDir = new THREE.Vector3(0, 0, 1).transformDirection(mesh.matrixWorld).normalize();
             return { leftPos, rightPos, backDir };
           }
@@ -3725,7 +4386,7 @@
           return {
             mesh,
             state,
-            controls,
+            applyLoadout,
             update,
             reset,
             startCrash,
@@ -4097,7 +4758,7 @@
           return { mesh, state, spawnForWave, deactivate, destroy, update, shiftLoop };
         }
 
-        return { createPlayer, createEnemy, createTank };
+        return { createPlayer, createEnemy, createTank, JET_ROSTER, PILOT_ROSTER, getJetDef, getPilotDef };
       })();
 
       /* =========================================================================
@@ -7111,15 +7772,43 @@
         let camRoll = 0;
         let cameraInitialized = false;
 
-        // Aturan Main (Armor, Damage, Flare, Gelombang, Skor & Rekor)
-        const ARMOR_MAX = 100;
+        // Aturan Main Dinamis (menyesuaikan Karakter Jet & Pilot yang dipilih)
         const DAMAGE_MISSILE = 30;
         const DAMAGE_BULLET = 4;
         const DAMAGE_CLIFF = 34;
-        const WAVE_HEAL = 15;
-        const MAX_FLARES = 5;
-        const FLARE_RECHARGE_SEC = 5.0;
         const HIGH_SCORE_KEY = "jet_tempur_3d_best_score";
+        const HIGH_SCORE_HOLDER_KEY = "jet_tempur_3d_best_holder";
+        const PROFILE_KEY = "jet_tempur_3d_profile";
+
+        function sanitizePlayerName(raw) {
+          const cleaned = String(raw || "").replace(/[^a-zA-Z0-9 _\-]/g, "").trim().slice(0, 16);
+          return cleaned ? cleaned.toUpperCase() : "GARUDA-01";
+        }
+
+        function loadProfile() {
+          try {
+            const raw = localStorage.getItem(PROFILE_KEY);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              return {
+                name: sanitizePlayerName(parsed.name),
+                jetId: Jets.getJetDef(parsed.jetId).id,
+                pilotId: Jets.getPilotDef(parsed.pilotId).id
+              };
+            }
+          } catch (err) {
+            // Abaikan error storage
+          }
+          return { name: "GARUDA-01", jetId: "falcon", pilotId: "raka" };
+        }
+
+        function saveProfile(profile) {
+          try {
+            localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+          } catch (err) {
+            // Abaikan jika penyimpanan dibatasi
+          }
+        }
 
         function loadBestScore() {
           try {
@@ -7131,13 +7820,35 @@
           }
         }
 
-        function saveBestScore(val) {
+        function loadBestHolder() {
+          try {
+            const raw = localStorage.getItem(HIGH_SCORE_HOLDER_KEY);
+            return raw ? sanitizePlayerName(raw) : "";
+          } catch (err) {
+            return "";
+          }
+        }
+
+        function saveBestScore(val, holder) {
           try {
             localStorage.setItem(HIGH_SCORE_KEY, String(val));
+            if (holder) localStorage.setItem(HIGH_SCORE_HOLDER_KEY, holder);
           } catch (err) {
             // Abaikan jika penyimpanan dibatasi di lingkungan sandbox/file://
           }
         }
+
+        const initialProfile = loadProfile();
+        let playerName = initialProfile.name;
+        let selectedJetId = initialProfile.jetId;
+        let selectedPilotId = initialProfile.pilotId;
+
+        let maxArmor = 100;
+        let waveHeal = 15;
+        let maxFlares = 5;
+        let flareRechargeSec = 5.0;
+        let lockSpeedMult = 1.0;
+        let fireCooldownMult = 1.0;
 
         let started = false;
         let paused = false;
@@ -7146,10 +7857,11 @@
         let elapsed = 0;
         let score = 0;
         let bestScore = loadBestScore();
-        let armor = ARMOR_MAX;
+        let bestScoreHolder = loadBestHolder();
+        let armor = maxArmor;
         let wave = 1;
         let waveIntermission = 0;
-        let flaresLeft = MAX_FLARES;
+        let flaresLeft = maxFlares;
         let flareRechargeTimer = 0;
         let flareFireCooldown = 0;
         let hitFlash = 0;
@@ -7163,16 +7875,18 @@
         let lockTonePlayed = false;
         let playerFireCooldown = 0;
 
-        // Referensi elemen HUD minimal di 4 pinggir + overlay
+        // Referensi elemen HUD minimal di 4 pinggir + overlay Hangar
         const scoreValEl = document.getElementById("score-val");
         const waveTagEl = document.getElementById("wave-tag");
         const speedValEl = document.getElementById("speed-val");
         const muteIndicatorEl = document.getElementById("mute-indicator");
+        const hudPilotPillEl = document.getElementById("hud-pilot-pill");
         const armorValEl = document.getElementById("armor-val");
         const armorFillEl = document.getElementById("armor-fill");
         const flareStatEl = document.getElementById("flare-stat");
         const flareValEl = document.getElementById("flare-val");
-        const flarePipEls = Array.from(document.querySelectorAll("#flare-pips .flare-pip"));
+        const flarePipsContainerEl = document.getElementById("flare-pips");
+        let flarePipEls = Array.from(flarePipsContainerEl.querySelectorAll(".flare-pip"));
         const dragStickEl = document.getElementById("drag-stick");
         const dragKnobEl = document.getElementById("drag-knob");
         const cliffWarningEl = document.getElementById("cliff-warning");
@@ -7182,18 +7896,97 @@
         const lockReticleEl = document.getElementById("lock-reticle");
         const lockReticleLabel = lockReticleEl.querySelector("span");
         const startOverlayEl = document.getElementById("start-overlay");
+        const playerNameInputEl = document.getElementById("player-name-input");
+        const jetPickerEl = document.getElementById("jet-picker");
+        const pilotPickerEl = document.getElementById("pilot-picker");
+        const jetRoleTagEl = document.getElementById("jet-role-tag");
+        const pilotPerkTagEl = document.getElementById("pilot-perk-tag");
+        const loadoutSummaryEl = document.getElementById("loadout-summary");
         const btnStart = document.getElementById("btn-start");
         const pauseOverlayEl = document.getElementById("pause-overlay");
         const pauseTitleEl = document.getElementById("pause-title");
         const pauseDescEl = document.getElementById("pause-desc");
         const btnResumeCard = document.getElementById("btn-resume-card");
         const btnRestartCard = document.getElementById("btn-restart-card");
+        const btnHangarPause = document.getElementById("btn-hangar-pause");
         const gameoverOverlayEl = document.getElementById("gameover-overlay");
+        const goPilotInfoEl = document.getElementById("go-pilot-info");
         const goWaveInfoEl = document.getElementById("go-wave-info");
         const goNewRecordEl = document.getElementById("go-new-record");
         const goScoreEl = document.getElementById("go-score");
+        const goBestLabelEl = document.getElementById("go-best-label");
         const goBestEl = document.getElementById("go-best");
         const btnPlayAgain = document.getElementById("btn-play-again");
+        const btnHangarGo = document.getElementById("btn-hangar-go");
+
+        function syncFlarePips() {
+          if (flarePipEls.length === maxFlares) return;
+          flarePipsContainerEl.innerHTML = "";
+          flarePipEls = [];
+          for (let i = 0; i < maxFlares; i++) {
+            const pip = document.createElement("div");
+            pip.className = "flare-pip ready";
+            const fill = document.createElement("div");
+            fill.className = "flare-pip-fill";
+            pip.appendChild(fill);
+            flarePipsContainerEl.appendChild(pip);
+            flarePipEls.push(pip);
+          }
+        }
+
+        function refreshHangarUI() {
+          const jDef = Jets.getJetDef(selectedJetId);
+          const pDef = Jets.getPilotDef(selectedPilotId);
+          const totalArmor = jDef.baseArmor + pDef.armorBonus;
+          const totalFlares = jDef.baseFlares;
+          const baseKmh = Math.round((CONFIG.jetSpeed + jDef.speedBonus + 8.0) * 11.8);
+
+          jetPickerEl.querySelectorAll(".pick-card").forEach((btn) => {
+            btn.classList.toggle("selected", btn.dataset.jet === selectedJetId);
+          });
+          pilotPickerEl.querySelectorAll(".pick-card").forEach((btn) => {
+            btn.classList.toggle("selected", btn.dataset.pilot === selectedPilotId);
+          });
+
+          jetRoleTagEl.textContent = jDef.role;
+          pilotPerkTagEl.textContent = pDef.perkShort;
+          loadoutSummaryEl.innerHTML =
+            `Armor <strong>${totalArmor}</strong> • Flare <strong>${totalFlares}</strong> • Kecepatan <strong>${baseKmh} KM/J</strong><br/>` +
+            `<strong>${pDef.name} (${pDef.callsign})</strong>: ${pDef.perkDetail}`;
+          hudPilotPillEl.textContent = `${playerName} • ${jDef.shortName} • ${pDef.callsign}`;
+        }
+
+        function applyActiveLoadout(rebuildModel = true) {
+          const jDef = Jets.getJetDef(selectedJetId);
+          const pDef = Jets.getPilotDef(selectedPilotId);
+          maxArmor = jDef.baseArmor + pDef.armorBonus;
+          waveHeal = pDef.waveHeal;
+          maxFlares = jDef.baseFlares;
+          flareRechargeSec = pDef.flareRechargeSec;
+          lockSpeedMult = jDef.lockMult * pDef.lockMult;
+          fireCooldownMult = pDef.fireCooldownMult;
+
+          syncFlarePips();
+          if (rebuildModel) {
+            player.applyLoadout(selectedJetId, selectedPilotId);
+          }
+          if (!started) {
+            armor = maxArmor;
+            flaresLeft = maxFlares;
+            flareRechargeTimer = 0;
+            player.state.speed = CONFIG.jetSpeed + jDef.speedBonus;
+          }
+          refreshHangarUI();
+          saveProfile({ name: playerName, jetId: selectedJetId, pilotId: selectedPilotId });
+          if (typeof updateHUDReadouts === "function") {
+            updateHUDReadouts();
+          }
+          if (typeof lastStaticState !== "undefined") {
+            lastStaticState = false;
+          }
+        }
+
+        playerNameInputEl.value = playerName;
 
         // Pool elemen penanda rudal musuh agar nol alokasi DOM per frame
         const missileMarkerPool = [];
@@ -7260,9 +8053,10 @@
           speedValEl.textContent = kmh + " KM/J";
 
           const armorClamped = Math.max(0, Math.round(armor));
+          const armorPct = Math.min(100, Math.max(0, (armorClamped / Math.max(1, maxArmor)) * 100));
           armorValEl.textContent = String(armorClamped);
-          armorFillEl.style.width = armorClamped + "%";
-          armorFillEl.className = armorClamped <= 25 ? "low" : armorClamped <= 55 ? "mid" : "";
+          armorFillEl.style.width = armorPct.toFixed(1) + "%";
+          armorFillEl.className = armorPct <= 25 ? "low" : armorPct <= 55 ? "mid" : "";
 
           flareValEl.textContent = String(flaresLeft);
           for (let i = 0; i < flarePipEls.length; i++) {
@@ -7274,8 +8068,8 @@
             } else {
               pip.classList.remove("ready");
               if (fill) {
-                if (i === flaresLeft && flaresLeft < MAX_FLARES) {
-                  fill.style.width = Math.round((flareRechargeTimer / FLARE_RECHARGE_SEC) * 100) + "%";
+                if (i === flaresLeft && flaresLeft < maxFlares) {
+                  fill.style.width = Math.round((flareRechargeTimer / flareRechargeSec) * 100) + "%";
                 } else {
                   fill.style.width = "0%";
                 }
@@ -7491,11 +8285,16 @@
           const isNewRecord = score > bestScore;
           if (isNewRecord) {
             bestScore = score;
-            saveBestScore(bestScore);
+            bestScoreHolder = playerName;
+            saveBestScore(bestScore, bestScoreHolder);
           }
 
+          const jDef = Jets.getJetDef(selectedJetId);
+          const pDef = Jets.getPilotDef(selectedPilotId);
+          goPilotInfoEl.textContent = `${playerName} • ${jDef.name} • ${pDef.name}`;
           goScoreEl.textContent = String(score);
           goBestEl.textContent = String(bestScore);
+          goBestLabelEl.textContent = bestScoreHolder ? `REKOR (${bestScoreHolder})` : "REKOR";
           goWaveInfoEl.textContent = "Bertahan hingga Gelombang " + wave;
           if (isNewRecord && score > 0) {
             goNewRecordEl.classList.add("visible");
@@ -7519,18 +8318,26 @@
 
         function startGame() {
           if (started) return;
+          playerName = sanitizePlayerName(playerNameInputEl.value);
+          playerNameInputEl.value = playerName;
+          applyActiveLoadout(false);
+          armor = maxArmor;
+          flaresLeft = maxFlares;
+          flareRechargeTimer = 0;
+
           started = true;
           startOverlayEl.classList.remove("visible");
           AudioEngine.initAndStart();
           AudioEngine.setMusicLevel(0.34);
           AudioEngine.setPaused(false);
           AudioEngine.setWaveIntensity(wave);
-          showWaveBanner("GELOMBANG " + wave, 2.2);
+          showWaveBanner(`GELOMBANG ${wave} • ${playerName}`, 2.4);
+          updateHUDReadouts();
           focusViewport();
           lastTime = performance.now();
         }
 
-        // Lepas flare dengan tombol F atau tap kotak Flare (maks 5, terisi 1 tiap 5 detik)
+        // Lepas flare dengan tombol F atau tap kotak Flare
         function deployFlare() {
           if (!started || paused || gameOver || !player.state.alive) return;
           if (flaresLeft <= 0 || flareFireCooldown > 0) return;
@@ -7587,7 +8394,7 @@
               lockProgress = 0.05;
               lockTonePlayed = false;
             } else {
-              lockProgress = Math.min(1.0, lockProgress + dt * 1.25);
+              lockProgress = Math.min(1.0, lockProgress + dt * 1.25 * lockSpeedMult);
             }
 
             if (lockProgress >= 0.92 && !lockTonePlayed) {
@@ -7605,7 +8412,7 @@
               const spawnPos = player.getMissileSpawnPoint();
               effects.launchMissile(spawnPos, player.state.pose.forward, lockedTarget);
               AudioEngine.playMissileLaunch(spawnPos, camera, false);
-              playerFireCooldown = 1.25;
+              playerFireCooldown = 1.25 * fireCooldownMult;
               lockProgress = 0.25;
               lockTonePlayed = false;
             }
@@ -7634,21 +8441,17 @@
           }
         }
 
-        function restartGame() {
-          if (!started) {
-            startGame();
-            return;
-          }
+        function resetMatchState() {
           clearInput();
           paused = false;
           gameOver = false;
           gameOverDelay = 0;
           elapsed = 0;
           score = 0;
-          armor = ARMOR_MAX;
+          armor = maxArmor;
           wave = 1;
           waveIntermission = 0;
-          flaresLeft = MAX_FLARES;
+          flaresLeft = maxFlares;
           flareRechargeTimer = 0;
           flareFireCooldown = 0;
           hitFlash = 0;
@@ -7673,18 +8476,39 @@
           lastZoneIndex = 0;
           world.update(player.state.s, 0);
           spawnWave(1);
-
-          AudioEngine.setPaused(false);
-          AudioEngine.setMusicLevel(0.34);
-          AudioEngine.updateMissileAlarm(0, null);
+          obstacles.update(0, 0, player, null);
 
           cameraInitialized = false;
           prevCameraReady = false;
           camRoll = 0;
           updateChaseCamera(0.0167);
           updateHUDReadouts();
+        }
+
+        function restartGame() {
+          if (!started) {
+            startGame();
+            return;
+          }
+          resetMatchState();
+          AudioEngine.setPaused(false);
+          AudioEngine.setMusicLevel(0.34);
+          AudioEngine.updateMissileAlarm(0, null);
+          showWaveBanner(`GELOMBANG 1 • ${playerName}`, 2.1);
           focusViewport();
           lastTime = performance.now();
+        }
+
+        function openHangar() {
+          started = false;
+          resetMatchState();
+          AudioEngine.updateEngine(0, false, false);
+          AudioEngine.updateMissileAlarm(0, null);
+          AudioEngine.setPaused(true);
+          playerNameInputEl.value = playerName;
+          refreshHangarUI();
+          startOverlayEl.classList.add("visible");
+          lastStaticState = false;
         }
 
         function bindModalAction(el, fn) {
@@ -7706,6 +8530,44 @@
         bindModalAction(btnResumeCard, () => setPaused(false));
         bindModalAction(btnRestartCard, () => restartGame());
         bindModalAction(btnPlayAgain, () => restartGame());
+        bindModalAction(btnHangarPause, () => openHangar());
+        bindModalAction(btnHangarGo, () => openHangar());
+
+        // Pilih Jet Tempur secara langsung (langsung ubah model 3D di belakang layar)
+        jetPickerEl.querySelectorAll(".pick-card").forEach((btn) => {
+          bindModalAction(btn, () => {
+            selectedJetId = btn.dataset.jet || "falcon";
+            applyActiveLoadout(true);
+          });
+        });
+
+        // Pilih Pengemudi / Pilot (ubah helm 3D di kokpit + kemampuan pasif)
+        pilotPickerEl.querySelectorAll(".pick-card").forEach((btn) => {
+          bindModalAction(btn, () => {
+            selectedPilotId = btn.dataset.pilot || "raka";
+            applyActiveLoadout(true);
+          });
+        });
+
+        // Input Nama User / Callsign
+        playerNameInputEl.addEventListener("input", () => {
+          playerName = sanitizePlayerName(playerNameInputEl.value);
+          refreshHangarUI();
+        });
+        playerNameInputEl.addEventListener("blur", () => {
+          playerName = sanitizePlayerName(playerNameInputEl.value);
+          playerNameInputEl.value = playerName;
+          refreshHangarUI();
+          saveProfile({ name: playerName, jetId: selectedJetId, pilotId: selectedPilotId });
+        });
+        playerNameInputEl.addEventListener("keydown", (e) => {
+          if (e.code === "Enter") {
+            e.preventDefault();
+            playerNameInputEl.blur();
+            startGame();
+          }
+          e.stopPropagation();
+        });
 
         // Tap kotak Flare di kanan bawah untuk melepas flare lewat mouse/sentuh
         flareStatEl.addEventListener("pointerdown", (e) => {
@@ -7775,6 +8637,10 @@
         }
 
         window.addEventListener("keydown", (e) => {
+          if (document.activeElement === playerNameInputEl) {
+            return;
+          }
+
           if (e.code === "KeyM" || e.key === "m" || e.key === "M") {
             e.preventDefault();
             if (!e.repeat) {
@@ -8064,15 +8930,16 @@
           prevViewProj.copy(currViewProj);
         }
 
-        // Mulai langsung di Gelombang 1
+        // Terapkan profil & loadout awal (Jet + Pilot) lalu mulai di Gelombang 1
+        let lastTime = performance.now();
+        let lastDt = 0.0167;
+        let lastStaticState = false;
+
+        applyActiveLoadout(true);
         spawnWave(1);
         obstacles.update(0, 0, player, null);
         updateChaseCamera(0.0167);
         updateHUDReadouts();
-
-        let lastTime = performance.now();
-        let lastDt = 0.0167;
-        let lastStaticState = false;
 
         function animate(now) {
           requestAnimationFrame(animate);
@@ -8094,13 +8961,13 @@
 
           elapsed += dt;
 
-          // Isi ulang 1 flare setiap 5 detik jika belum penuh
+          // Isi ulang 1 flare sesuai jeda isi ulang Pilot jika belum penuh
           if (flareFireCooldown > 0) flareFireCooldown = Math.max(0, flareFireCooldown - dt);
-          if (player.state.alive && flaresLeft < MAX_FLARES) {
+          if (player.state.alive && flaresLeft < maxFlares) {
             flareRechargeTimer += dt;
-            if (flareRechargeTimer >= FLARE_RECHARGE_SEC) {
-              flareRechargeTimer -= FLARE_RECHARGE_SEC;
-              flaresLeft = Math.min(MAX_FLARES, flaresLeft + 1);
+            if (flareRechargeTimer >= flareRechargeSec) {
+              flareRechargeTimer -= flareRechargeSec;
+              flaresLeft = Math.min(maxFlares, flaresLeft + 1);
             }
           } else {
             flareRechargeTimer = 0;
@@ -8173,9 +9040,9 @@
             } else if (countAliveEnemies() === 0) {
               const waveBonus = 200 * wave;
               score += waveBonus;
-              armor = Math.min(ARMOR_MAX, armor + WAVE_HEAL);
+              armor = Math.min(maxArmor, armor + waveHeal);
               AudioEngine.playWaveClear();
-              showWaveBanner("GELOMBANG " + wave + " SELESAI • ARMOR +" + WAVE_HEAL, 2.3);
+              showWaveBanner("GELOMBANG " + wave + " SELESAI • ARMOR +" + waveHeal, 2.3);
               waveIntermission = 2.4;
             }
           }
