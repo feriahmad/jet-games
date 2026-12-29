@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#120c08" />
+  <title>Katana HP — TEBAS SAMURAI!</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      background: radial-gradient(circle at 50% 15%, #2c1a0e 0%, #0d0805 74%);
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+      overscroll-behavior: none;
+      position: fixed;
+      inset: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    #app {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+      gap: 10px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      flex-shrink: 0;
+    }
+
+    .conn-badge {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 850;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #f59e0b;
+      box-shadow: 0 0 8px #f59e0b;
+      flex-shrink: 0;
+    }
+    .dot.ok { background: #22c55e; box-shadow: 0 0 10px #22c55e; }
+    .dot.err { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+
+    .mini-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(30, 41, 59, 0.9);
+      color: #f8fafc;
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .mini-btn:active { transform: scale(0.96); }
+
+    .main {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel {
+      display: none;
+      width: 100%;
+      height: 100%;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      text-align: center;
+    }
+    .panel.visible { display: flex; }
+
+    /* JOIN CARD */
+    .card {
+      width: min(100%, 380px);
+      background: rgba(15, 23, 42, 0.92);
+      border: 1.5px solid rgba(56, 189, 248, 0.4);
+      border-radius: 22px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.5);
+    }
+
+    .card h1 {
+      font-size: 22px;
+      font-weight: 950;
+      color: #38bdf8;
+    }
+
+    .field-lbl {
+      text-align: left;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #94a3b8;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: -6px;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      background: rgba(9, 15, 26, 0.9);
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 900;
+      text-align: center;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      outline: none;
+    }
+    .text-input.name-input {
+      letter-spacing: 0.04em;
+      font-size: 16px;
+    }
+
+    .primary-btn {
+      appearance: none;
+      width: 100%;
+      padding: 15px 18px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      color: #ffffff;
+      font-size: 15.5px;
+      font-weight: 950;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(2, 132, 199, 0.4);
+    }
+    .primary-btn:active { transform: scale(0.97); }
+
+    /* PLAY KATANA PAD */
+    #panel-play {
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .score-strip {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 2px solid var(--pcolor, #38bdf8);
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    /* Interactive Katana / Aim Radar + Touchpad */
+    .katana-pad {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      border-radius: 24px;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.14) 0%, rgba(15, 23, 42, 0.88) 72%);
+      border: 2.5px solid var(--pcolor, #38bdf8);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55);
+      touch-action: none;
+    }
+
+    .katana-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+    }
+
+    .aim-dot {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 3px solid var(--pcolor, #38bdf8);
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 0 18px var(--pcolor, #38bdf8);
+      transform: translate(-50%, -50%);
+      left: 50%;
+      top: 50%;
+      pointer-events: none;
+      transition: width 0.08s ease, height 0.08s ease;
+    }
+    .aim-dot.slashing {
+      width: 40px;
+      height: 40px;
+      background: #fde047;
+      box-shadow: 0 0 28px #fde047;
+    }
+
+    .pad-label {
+      position: relative;
+      z-index: 2;
+      pointer-events: none;
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.72);
+      font-size: 13px;
+      font-weight: 800;
+      color: #e2e8f0;
+    }
+
+    .ctrl-bottom {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .cal-btn {
+      appearance: none;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 2px solid rgba(253, 224, 71, 0.55);
+      background: rgba(234, 179, 8, 0.22);
+      color: #fef08a;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .cal-btn:active { transform: scale(0.97); }
+
+    .flip-btn {
+      appearance: none;
+      padding: 14px 14px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      background: rgba(30, 41, 59, 0.9);
+      color: #e2e8f0;
+      font-size: 13px;
+      font-weight: 850;
+      cursor: pointer;
+    }
+    .flip-btn.on {
+      border-color: #38bdf8;
+      background: rgba(2, 132, 199, 0.45);
+      color: #ffffff;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(56, 189, 248, 0.6);
+      color: #e0f2fe;
+      font-size: 12px;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 40;
+      white-space: nowrap;
+    }
+    .toast.visible { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="top-bar">
+      <div class="conn-badge">
+        <span id="conn-dot" class="dot"></span>
+        <span id="conn-text">BELUM TERHUBUNG</span>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button id="btn-mode-toggle" class="mini-btn" type="button">⚔️ Gyro: ON</button>
+        <a class="mini-btn" href="./index.html">🏠</a>
+      </div>
+    </div>
+
+    <div class="main">
+      <!-- 1. JOIN -->
+      <section id="panel-join" class="panel visible">
+        <div class="card">
+          <h1>⚔️ TEBAS SAMURAI!</h1>
+          <div class="field-lbl">Kode Room di Layar TV</div>
+          <input id="input-room" class="text-input" maxlength="6" placeholder="ABCD" autocomplete="off" />
+
+          <div class="field-lbl">Nama Samurai</div>
+          <input id="input-name" class="text-input name-input" maxlength="12" placeholder="SAMURAI 1" autocomplete="off" />
+
+          <button id="btn-join" class="primary-btn" type="button">⚔️ AKTIFKAN KATANA &amp; MASUK</button>
+          <p style="font-size:11.5px;color:#94a3b8;line-height:1.45">
+            Pegang HP seperti gagang katana menghadap TV. Ayunkan untuk menebas buah — atau geser langsung di layar HP!
+          </p>
+        </div>
+      </section>
+
+      <!-- 2. LOBBY -->
+      <section id="panel-lobby" class="panel">
+        <div id="lobby-blade-icon" style="width:104px;height:104px;border-radius:26px;background:var(--pcolor,#38bdf8);display:grid;place-items:center;font-size:52px;box-shadow:0 0 36px var(--pcolor,#38bdf8)">⚔️</div>
+        <h2 id="lobby-name" style="font-size:24px;font-weight:950">SAMURAI 1</h2>
+        <div id="sensor-status" style="padding:7px 14px;border-radius:999px;background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.45);font-size:12.5px;font-weight:800;color:#bae6fd">
+          📡 Memeriksa sensor gyro...
+        </div>
+        <p id="lobby-hint" style="font-size:14px;color:#cbd5e1;max-width:300px;line-height:1.45">
+          Arahkan HP ke tengah layar TV, lalu tunggu Host memulai permainan!
+        </p>
+        <button id="btn-host-start" class="primary-btn" style="max-width:320px;display:none" type="button">
+          ⚔️ MULAI MENEBAS DI TV
+        </button>
+      </section>
+
+      <!-- 3. PLAY KATANA -->
+      <section id="panel-play" class="panel">
+        <div class="score-strip">
+          <span id="c-p-ident">⚔️ SAMURAI</span>
+          <span id="c-p-status">❤️❤️❤️</span>
+          <span id="c-p-score" style="color:#fde047">0</span>
+        </div>
+
+        <div id="katana-pad" class="katana-pad">
+          <div class="katana-grid"></div>
+          <div id="aim-dot" class="aim-dot"></div>
+          <div class="pad-label" id="pad-label">⚔️ AYUNKAN HP KE TV • ATAU GESER DI SINI</div>
+        </div>
+
+        <div class="ctrl-bottom">
+          <button id="btn-cal" class="cal-btn" type="button">🎯 KALIBRASI TENGAH TV</button>
+          <button id="btn-invert" class="flip-btn" type="button">🔄 Balik X</button>
+        </div>
+      </section>
+
+      <!-- 4. GAME OVER -->
+      <section id="panel-gameover" class="panel">
+        <div style="font-size:66px">🏯</div>
+        <h2 id="go-p-title" style="font-size:26px;font-weight:950;color:#fde047">PERTARUNGAN SELESAI!</h2>
+        <p id="go-p-score" style="font-size:17px;font-weight:800;color:#e2e8f0">Skor Akhir: 0</p>
+        <button id="btn-host-again" class="primary-btn" style="max-width:320px;display:none" type="button">
+          🔁 TEBAS LAGI DI TV
+        </button>
+        <button id="btn-host-lobby" class="mini-btn" style="padding:12px 20px;font-size:13px;display:none" type="button">
+          🏠 Kembali ke Lobi
+        </button>
+      </section>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">🎯 Arah tengah TV dikalibrasi!</div>
+
+  <script>
+    (() => {
+      const params = new URLSearchParams(location.search);
+      const RELAY_URL = params.get("relay") || "wss://relay.kangdeploy.web.id/ws";
+      const initialRoom = (params.get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+
+      let pid = sessionStorage.getItem("samurai_pid");
+      if (!pid) {
+        pid = "s_" + Math.random().toString(36).slice(2, 9);
+        sessionStorage.setItem("samurai_pid", pid);
+      }
+
+      // DOM
+      const connDot = document.getElementById("conn-dot");
+      const connText = document.getElementById("conn-text");
+      const btnModeToggle = document.getElementById("btn-mode-toggle");
+      const toastEl = document.getElementById("toast");
+
+      const panelJoin = document.getElementById("panel-join");
+      const panelLobby = document.getElementById("panel-lobby");
+      const panelPlay = document.getElementById("panel-play");
+      const panelGameover = document.getElementById("panel-gameover");
+
+      const inputRoom = document.getElementById("input-room");
+      const inputName = document.getElementById("input-name");
+      const btnJoin = document.getElementById("btn-join");
+
+      const lobbyBladeIcon = document.getElementById("lobby-blade-icon");
+      const lobbyName = document.getElementById("lobby-name");
+      const sensorStatus = document.getElementById("sensor-status");
+      const lobbyHint = document.getElementById("lobby-hint");
+      const btnHostStart = document.getElementById("btn-host-start");
+
+      const cPIdent = document.getElementById("c-p-ident");
+      const cPStatus = document.getElementById("c-p-status");
+      const cPScore = document.getElementById("c-p-score");
+      const katanaPad = document.getElementById("katana-pad");
+      const aimDot = document.getElementById("aim-dot");
+      const padLabel = document.getElementById("pad-label");
+      const btnCal = document.getElementById("btn-cal");
+      const btnInvert = document.getElementById("btn-invert");
+
+      const goPTitle = document.getElementById("go-p-title");
+      const goPScore = document.getElementById("go-p-score");
+      const btnHostAgain = document.getElementById("btn-host-again");
+      const btnHostLobby = document.getElementById("btn-host-lobby");
+
+      let roomCode = initialRoom;
+      if (roomCode) inputRoom.value = roomCode;
+      const savedName = localStorage.getItem("samurai_name") || "";
+      if (savedName) inputName.value = savedName;
+
+      let ws = null;
+      let reconnectTimer = null;
+      let currentPhase = "join";
+      let myState = null;
+      let wakeLockSentinel = null;
+      let toastTimer = null;
+
+      // Gyro & Pointer state (-1..1)
+      let gyroEnabled = true;
+      let invertX = false;
+      let hasGyro = false;
+      let zeroAlpha = null;
+      let zeroBeta = null;
+      let zeroGamma = null;
+      let lastAlpha = 0, lastBeta = 0, lastGamma = 0;
+
+      let bladeX = 0;
+      let bladeY = 0;
+      let slashLatchUntil = 0;
+      let touchDragging = false;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("visible");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("visible"), 2000);
+      }
+
+      function vibrate(pattern) {
+        try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (err) {}
+      }
+
+      async function requestWakeLock() {
+        try {
+          if ("wakeLock" in navigator && !wakeLockSentinel) {
+            wakeLockSentinel = await navigator.wakeLock.request("screen");
+            wakeLockSentinel.addEventListener("release", () => { wakeLockSentinel = null; });
+          }
+        } catch (err) {}
+      }
+
+      function showPanel(name) {
+        panelJoin.classList.toggle("visible", name === "join");
+        panelLobby.classList.toggle("visible", name === "lobby");
+        panelPlay.classList.toggle("visible", name === "play");
+        panelGameover.classList.toggle("visible", name === "gameover");
+      }
+
+      function setConn(state, text) {
+        connDot.className = "dot" + (state === "ok" ? " ok" : state === "err" ? " err" : "");
+        connText.textContent = text;
+      }
+
+      function angleDelta(cur, zero) {
+        return ((cur - zero + 540) % 360) - 180;
+      }
+
+      function calibrateCenter() {
+        zeroAlpha = lastAlpha;
+        zeroBeta = lastBeta;
+        zeroGamma = lastGamma;
+        bladeX = 0;
+        bladeY = 0;
+        vibrate(25);
+        showToast("🎯 Arah tengah TV dikalibrasi!");
+      }
+
+      btnCal.addEventListener("click", calibrateCenter);
+      btnInvert.addEventListener("click", () => {
+        invertX = !invertX;
+        btnInvert.classList.toggle("on", invertX);
+        showToast(invertX ? "🔄 Arah Kiri/Kanan dibalik" : "🔄 Arah Kiri/Kanan normal");
+      });
+      btnModeToggle.addEventListener("click", () => {
+        gyroEnabled = !gyroEnabled;
+        btnModeToggle.textContent = gyroEnabled ? "⚔️ Gyro: ON" : "👆 Mode Geser";
+        padLabel.textContent = gyroEnabled
+          ? "⚔️ AYUNKAN HP KE TV • ATAU GESER DI SINI"
+          : "👆 GESER JARI CEPAT DI LAYAR UNTUK MENEBAS";
+      });
+
+      // ================================================================
+      // 1. GYROSCOPE KATANA TRACKING
+      // ================================================================
+      function onOrientation(ev) {
+        if (ev.beta === null && ev.gamma === null && ev.alpha === null) return;
+        hasGyro = true;
+        sensorStatus.textContent = "✅ Sensor Katana Gyro AKTIF";
+        sensorStatus.style.borderColor = "rgba(74, 222, 128, 0.55)";
+        sensorStatus.style.color = "#bbf7d0";
+
+        const alpha = ev.alpha !== null ? ev.alpha : 0;
+        const beta = ev.beta !== null ? ev.beta : 0;
+        const gamma = ev.gamma !== null ? ev.gamma : 0;
+        lastAlpha = alpha;
+        lastBeta = beta;
+        lastGamma = gamma;
+
+        if (zeroAlpha === null) {
+          zeroAlpha = alpha;
+          zeroBeta = beta;
+          zeroGamma = gamma;
+        }
+
+        if (!gyroEnabled || touchDragging) return;
+
+        // Yaw (alpha) untuk kiri-kanan, pitch (beta) untuk atas-bawah
+        let rawX = ev.alpha !== null
+          ? -angleDelta(alpha, zeroAlpha) / 30
+          : (gamma - zeroGamma) / 30;
+        if (invertX) rawX = -rawX;
+        const rawY = (beta - zeroBeta) / 24;
+
+        const targetX = Math.max(-1, Math.min(1, rawX));
+        const targetY = Math.max(-1, Math.min(1, rawY));
+        const moveDist = Math.hypot(targetX - bladeX, targetY - bladeY);
+        bladeX = bladeX * 0.55 + targetX * 0.45;
+        bladeY = bladeY * 0.55 + targetY * 0.45;
+
+        if (moveDist > 0.08) {
+          slashLatchUntil = Math.max(slashLatchUntil, performance.now() + 160);
+        }
+      }
+
+      function onMotion(ev) {
+        const acc = ev.acceleration;
+        const rot = ev.rotationRate;
+        const linMag = acc ? Math.hypot(acc.x || 0, acc.y || 0, acc.z || 0) : 0;
+        const rotMag = rot ? Math.hypot(rot.alpha || 0, rot.beta || 0, rot.gamma || 0) : 0;
+        if (linMag > 6.5 || rotMag > 110) {
+          slashLatchUntil = Math.max(slashLatchUntil, performance.now() + 190);
+        }
+      }
+
+      async function enableSensors() {
+        try {
+          if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+            await DeviceOrientationEvent.requestPermission();
+          }
+        } catch (err) {}
+        try {
+          if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") {
+            await DeviceMotionEvent.requestPermission();
+          }
+        } catch (err) {}
+
+        window.addEventListener("deviceorientation", onOrientation);
+        window.addEventListener("devicemotion", onMotion);
+
+        setTimeout(() => {
+          if (!hasGyro) {
+            sensorStatus.textContent = "👆 Gyro tidak terdeteksi — geser jari di layar HP!";
+            sensorStatus.style.borderColor = "rgba(251, 191, 36, 0.55)";
+            sensorStatus.style.color = "#fde68a";
+          }
+        }, 1600);
+      }
+
+      // Direct Touchpad Swiping on Phone Screen (works anytime!)
+      function handlePadPointer(e) {
+        const rect = katanaPad.getBoundingClientRect();
+        const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        const ny = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
+        bladeX = Math.max(-1, Math.min(1, nx));
+        bladeY = Math.max(-1, Math.min(1, ny));
+        slashLatchUntil = performance.now() + 160;
+      }
+
+      katanaPad.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        touchDragging = true;
+        katanaPad.setPointerCapture?.(e.pointerId);
+        handlePadPointer(e);
+      });
+      katanaPad.addEventListener("pointermove", (e) => {
+        if (!touchDragging) return;
+        e.preventDefault();
+        handlePadPointer(e);
+      });
+      const stopTouchDrag = () => { touchDragging = false; };
+      katanaPad.addEventListener("pointerup", stopTouchDrag);
+      katanaPad.addEventListener("pointercancel", stopTouchDrag);
+
+      // ================================================================
+      // 2. WEBSOCKET RELAY
+      // ================================================================
+      function sendMsg(obj) {
+        if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(obj));
+      }
+
+      function sendJoin() {
+        const cleanName = (inputName.value || "").replace(/[^a-zA-Z0-9 _\-]/g, "").trim().slice(0, 12).toUpperCase() || "SAMURAI";
+        localStorage.setItem("samurai_name", cleanName);
+        lobbyName.textContent = cleanName;
+        sendMsg({ type: "join", pid, name: cleanName });
+      }
+
+      function connectRoom(code) {
+        roomCode = code.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+        if (roomCode.length < 3) {
+          showToast("Masukkan kode room 4 huruf dari TV!");
+          return;
+        }
+        if (reconnectTimer) clearTimeout(reconnectTimer);
+        if (ws) { try { ws.close(); } catch (err) {} }
+
+        setConn("wait", "MENYAMBUNG " + roomCode + "...");
+        const sep = RELAY_URL.includes("?") ? "&" : "?";
+        ws = new WebSocket(`${RELAY_URL}${sep}room=${encodeURIComponent(roomCode)}&role=phone&pid=${encodeURIComponent(pid)}`);
+
+        ws.addEventListener("open", () => {
+          setConn("wait", "MENUNGGU TV (" + roomCode + ")");
+          showPanel("lobby");
+          sendJoin();
+        });
+
+        ws.addEventListener("message", (ev) => {
+          let msg;
+          try { msg = JSON.parse(ev.data); } catch (err) { return; }
+
+          if (msg.type === "welcome") {
+            if (msg.peerConnected) {
+              setConn("ok", "TV • " + roomCode);
+              sendJoin();
+            }
+          } else if (msg.type === "peer" && msg.role === "tv") {
+            setConn(msg.connected ? "ok" : "wait", msg.connected ? "TV • " + roomCode : "TV TERPUTUS");
+            if (msg.connected) sendJoin();
+          } else if (msg.type === "tv_state") {
+            setConn("ok", "TV • " + roomCode);
+            handleTvState(msg);
+          } else if (msg.type === "haptic") {
+            if (msg.pattern === "slice") vibrate(22);
+            else if (msg.pattern === "combo") vibrate([30, 25, 55]);
+            else if (msg.pattern === "bomb") vibrate([140, 45, 140]);
+            else if (msg.pattern === "start") vibrate([30, 30, 40]);
+            else if (msg.pattern === "win") vibrate([50, 40, 50, 40, 120]);
+          }
+        });
+
+        ws.addEventListener("close", () => {
+          setConn("err", "RECONNECT...");
+          reconnectTimer = setTimeout(() => connectRoom(roomCode), 2000);
+        });
+      }
+
+      function handleTvState(msg) {
+        currentPhase = msg.phase || "lobby";
+        const list = Array.isArray(msg.players) ? msg.players : [];
+        myState = list.find((p) => p.pid === pid) || myState;
+
+        if (myState) {
+          document.documentElement.style.setProperty("--pcolor", myState.color || "#38bdf8");
+          lobbyBladeIcon.style.background = myState.color || "#38bdf8";
+          lobbyName.textContent = `P${myState.slot} • ${myState.name}`;
+        }
+
+        const isHost = Boolean(myState && myState.isHost);
+
+        if (currentPhase === "lobby") {
+          showPanel("lobby");
+          btnHostStart.style.display = isHost ? "block" : "none";
+          lobbyHint.textContent = isHost
+            ? `Kamu Host (👑)! Ada ${list.length} samurai di dojo. Arahkan HP ke TV lalu tekan tombol di bawah untuk mulai.`
+            : `Sudah masuk dojo (${list.length} samurai)! Menunggu Host memulai di TV...`;
+        } else if (currentPhase === "play") {
+          showPanel("play");
+          if (myState) {
+            cPIdent.textContent = `⚔️ ${myState.name}`;
+            cPScore.textContent = String(myState.score || 0);
+          }
+          cPStatus.textContent = msg.mode === "blitz"
+            ? `⏱️ ${msg.timeLeft || 0}s`
+            : "❤️".repeat(Math.max(0, msg.lives || 0));
+        } else if (currentPhase === "gameover") {
+          showPanel("gameover");
+          if (myState) {
+            goPTitle.textContent = `⚔️ ${myState.name}`;
+            goPScore.textContent = `Skor Akhir: ${myState.score} poin (Max Combo ${myState.maxCombo || 0}×)`;
+          }
+          btnHostAgain.style.display = isHost ? "block" : "none";
+          btnHostLobby.style.display = isHost ? "inline-block" : "none";
+        }
+      }
+
+      // Kirim posisi katana ~30 Hz (33ms) agar sangat mulus di TV
+      setInterval(() => {
+        const slashing = performance.now() < slashLatchUntil || touchDragging;
+        aimDot.style.left = `${(0.5 + bladeX * 0.46) * 100}%`;
+        aimDot.style.top = `${(0.5 - bladeY * 0.46) * 100}%`;
+        aimDot.classList.toggle("slashing", slashing);
+
+        if (!ws || ws.readyState !== WebSocket.OPEN) return;
+        if (currentPhase !== "play") return;
+
+        sendMsg({
+          type: "blade",
+          pid,
+          x: Math.round(bladeX * 1000) / 1000,
+          y: Math.round(bladeY * 1000) / 1000,
+          slashing
+        });
+      }, 33);
+
+      // UI Events
+      btnJoin.addEventListener("click", async () => {
+        vibrate(20);
+        await enableSensors();
+        requestWakeLock();
+        connectRoom(inputRoom.value);
+      });
+
+      btnHostStart.addEventListener("click", () => {
+        calibrateCenter();
+        sendMsg({ type: "cmd", pid, action: "start" });
+      });
+
+      btnHostAgain.addEventListener("click", () => {
+        calibrateCenter();
+        sendMsg({ type: "cmd", pid, action: "restart" });
+      });
+
+      btnHostLobby.addEventListener("click", () => {
+        vibrate(18);
+        sendMsg({ type: "cmd", pid, action: "lobby" });
+      });
+    })();
+  </script>
+</body>
+</html>

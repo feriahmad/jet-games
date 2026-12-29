@@ -106,8 +106,8 @@
     /* Grid Game */
     .games-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
-      gap: 24px;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+      gap: 22px;
       flex: 1;
       align-items: stretch;
     }
@@ -129,6 +129,11 @@
       transform: translateY(-6px);
       border-color: var(--card-accent, #38bdf8);
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 0 4px var(--card-glow, rgba(56, 189, 248, 0.24));
+    }
+
+    .game-card.samurai {
+      --card-accent: #22d3ee;
+      --card-glow: rgba(34, 211, 238, 0.3);
     }
 
     .game-card.gerak {
@@ -289,9 +294,17 @@
     .btn:active { transform: scale(0.97); }
     .btn:hover { filter: brightness(1.08); }
 
+    .btn-primary-samurai {
+      flex: 1;
+      min-width: 170px;
+      background: linear-gradient(135deg, #22d3ee, #0284c7);
+      color: #082f49;
+      box-shadow: 0 8px 24px rgba(34, 211, 238, 0.35);
+    }
+
     .btn-primary-gerak {
       flex: 1;
-      min-width: 190px;
+      min-width: 170px;
       background: linear-gradient(135deg, #fbbf24, #f97316);
       color: #1c1917;
       box-shadow: 0 8px 24px rgba(249, 115, 22, 0.35);
@@ -347,13 +360,43 @@
     </header>
 
     <main class="games-grid" id="games-grid">
-      <!-- Game 1: GERAK KILAT! -->
-      <article class="game-card gerak focused" data-href="./gerak-kilat.html" tabindex="0">
+      <!-- Game 1: TEBAS SAMURAI! -->
+      <article class="game-card samurai focused" data-href="./samurai-slice.html" tabindex="0">
+        <div class="card-banner">
+          <img class="banner-img" src="./assets/thumb-samurai-slice.jpg" alt="Thumbnail TEBAS SAMURAI! — HP jadi Pedang Katana" loading="eager" />
+          <div class="banner-scrim"></div>
+          <div class="badges">
+            <span class="badge new">BARU</span>
+            <span class="badge">1–4 Samurai</span>
+            <span class="badge">Pedang Katana Gyro</span>
+          </div>
+          <div class="banner-title">
+            <h2>TEBAS SAMURAI!</h2>
+            <span>Fruit Ninja / Samurai Slice TV</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <p class="card-desc">
+            Jadikan HP sebagai <strong>pedang katana virtual</strong>! Ayunkan HP ke layar TV untuk membelah semangka, nanas, jeruk, dan buah emas kombo — awas jangan menebas bom besi!
+          </p>
+          <div class="features">
+            <span class="feat">⚔️ Mode Klasik &amp; Blitz 60s</span>
+            <span class="feat">🍉 Buah Terbelah + Kombo</span>
+            <span class="feat">🖱️ Bisa Demo Mouse</span>
+          </div>
+          <div class="actions">
+            <a class="btn btn-primary-samurai" href="./samurai-slice.html">📺 Buka di Layar TV</a>
+            <a class="btn btn-ghost" href="./samurai-ctrl.html">⚔️ Katana HP</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Game 2: GERAK KILAT! -->
+      <article class="game-card gerak" data-href="./gerak-kilat.html" tabindex="0">
         <div class="card-banner">
           <img class="banner-img" src="./assets/thumb-gerak-kilat.jpg" alt="Thumbnail GERAK KILAT! — Minigame Cepat Gyroscope" loading="eager" />
           <div class="banner-scrim"></div>
           <div class="badges">
-            <span class="badge new">BARU</span>
             <span class="badge">1–6 Pemain</span>
             <span class="badge">Gyroscope + Gerak</span>
           </div>
