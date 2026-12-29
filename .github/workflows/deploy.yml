@@ -47,7 +47,7 @@ jobs:
       - name: Prepare static output directory
         run: |
           mkdir -p dist
-          cp index.html jet-tempur-3d-playable.html jet-tempur-3d.html dist/
+          cp index.html controller.html jet-tempur-3d-playable.html jet-tempur-3d.html dist/
 
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3

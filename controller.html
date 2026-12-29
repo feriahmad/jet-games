@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Remote Jet Tempur 3D — Kontrol HP</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      background: radial-gradient(circle at 50% 15%, #16233a 0%, #090f1a 70%);
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: none;
+    }
+
+    #app {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+      gap: 8px;
+    }
+
+    /* Bar status atas */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(125, 211, 252, 0.22);
+      flex-shrink: 0;
+    }
+
+    .conn-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #f59e0b;
+      box-shadow: 0 0 8px #f59e0b;
+    }
+    .dot.ok { background: #22c55e; box-shadow: 0 0 10px #22c55e; }
+    .dot.err { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+
+    .util-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .u-btn {
+      appearance: none;
+      height: 32px;
+      min-width: 34px;
+      padding: 0 9px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(30, 41, 59, 0.85);
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .u-btn:active, .u-btn.on {
+      background: rgba(2, 132, 199, 0.75);
+      border-color: #7dd3fc;
+      color: #fff;
+    }
+
+    /* Strip Telemetri TV -> HP */
+    .telemetry {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 1fr;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .tel-box {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 6px 9px;
+    }
+
+    .tel-label {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .tel-val {
+      font-size: 15px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: #f8fafc;
+      margin-top: 2px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    #tel-armor-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #22c55e);
+      transition: width 0.12s ease;
+    }
+    #tel-armor-fill.mid { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+    #tel-armor-fill.low { background: linear-gradient(90deg, #dc2626, #f87171); }
+
+    /* Area Utama */
+    .main-area {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel {
+      display: none;
+      width: 100%;
+      height: 100%;
+    }
+    .panel.visible { display: flex; }
+
+    /* 1. Panel Masukkan Kode Room */
+    #panel-join {
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .card {
+      width: min(100%, 340px);
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card h1 {
+      font-size: 18px;
+      letter-spacing: 0.08em;
+      color: #38bdf8;
+    }
+
+    .card p {
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    .room-input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      background: rgba(9, 15, 26, 0.85);
+      color: #f8fafc;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 0.25em;
+      text-align: center;
+      text-transform: uppercase;
+      outline: none;
+    }
+
+    .primary-btn {
+      appearance: none;
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(125, 211, 252, 0.55);
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(2, 132, 199, 0.35);
+    }
+    .primary-btn:active { transform: scale(0.97); }
+
+    /* 2. Panel Hangar Remote (Pilih Nama, Jet, Pilot dari HP) */
+    #panel-hangar {
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-y: auto;
+      padding: 4px 0;
+    }
+
+    .hangar-card {
+      width: min(100%, 420px);
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(125, 211, 252, 0.26);
+      border-radius: 15px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sec-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #7dd3fc;
+      margin-bottom: 4px;
+    }
+
+    .name-input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      background: rgba(9, 15, 26, 0.85);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      outline: none;
+    }
+
+    .pick-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .pick-btn {
+      appearance: none;
+      padding: 9px 6px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(30, 41, 59, 0.72);
+      color: #e2e8f0;
+      text-align: center;
+      cursor: pointer;
+    }
+    .pick-btn strong { display: block; font-size: 10.5px; color: #f8fafc; }
+    .pick-btn span { display: block; font-size: 9px; color: #93c5fd; margin-top: 2px; }
+    .pick-btn.selected {
+      border-color: #38bdf8;
+      background: linear-gradient(180deg, rgba(14, 116, 144, 0.45), rgba(15, 23, 42, 0.92));
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.5);
+    }
+
+    /* 3. Panel Kokpit Terbang (Stik Analog Kiri + Tombol Aksi Kanan) */
+    #panel-flight {
+      flex-direction: row;
+      gap: 10px;
+      align-items: stretch;
+      justify-content: space-between;
+    }
+
+    @media (orientation: portrait) {
+      #panel-flight {
+        flex-direction: column;
+      }
+      .stick-zone {
+        flex: 1.25;
+      }
+      .act-zone {
+        flex: 0.9;
+        flex-direction: row !important;
+      }
+      .act-zone .big-btn {
+        height: 100%;
+        min-height: 76px;
+      }
+    }
+
+    .stick-zone {
+      flex: 1.25;
+      position: relative;
+      border-radius: 18px;
+      background: radial-gradient(circle at center, rgba(14, 165, 233, 0.14), rgba(15, 23, 42, 0.72));
+      border: 1.5px solid rgba(125, 211, 252, 0.3);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stick-hint {
+      position: absolute;
+      bottom: 10px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: rgba(148, 163, 184, 0.8);
+      pointer-events: none;
+    }
+
+    #stick-base {
+      width: 136px;
+      height: 136px;
+      border-radius: 50%;
+      border: 2px solid rgba(125, 211, 252, 0.45);
+      background: rgba(15, 23, 42, 0.55);
+      position: relative;
+      pointer-events: none;
+      box-shadow: inset 0 0 24px rgba(56, 189, 248, 0.18);
+    }
+
+    #stick-knob {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #7dd3fc, #0284c7);
+      border: 2px solid #e0f2fe;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.75);
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .act-zone {
+      flex: 0.85;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .big-btn {
+      appearance: none;
+      flex: 1;
+      border-radius: 16px;
+      border: 1.5px solid rgba(255, 255, 255, 0.24);
+      background: rgba(15, 23, 42, 0.82);
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: transform 0.06s ease, box-shadow 0.1s ease, opacity 0.12s ease;
+    }
+
+    .big-btn .ico { font-size: 22px; line-height: 1; }
+
+    #c-btn-mega { border-color: rgba(249, 115, 22, 0.55); color: #fed7aa; }
+    #c-btn-mega.ready {
+      background: linear-gradient(135deg, rgba(234, 88, 12, 0.9), rgba(217, 119, 6, 0.9));
+      border-color: #fde047;
+      color: #fff;
+      box-shadow: 0 0 20px rgba(251, 146, 60, 0.75);
+    }
+    #c-btn-mega.empty { opacity: 0.42; }
+
+    #c-btn-turbo { border-color: rgba(56, 189, 248, 0.55); color: #bae6fd; }
+    #c-btn-turbo.pressed {
+      transform: scale(0.95);
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      border-color: #e0f2fe;
+      color: #fff;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.8);
+    }
+
+    #c-btn-flare { border-color: rgba(251, 191, 36, 0.55); color: #fde68a; }
+    #c-btn-flare:active, #c-btn-flare.pressed {
+      transform: scale(0.95);
+      background: linear-gradient(135deg, #d97706, #ea580c);
+      color: #fff;
+    }
+    #c-btn-flare.empty { opacity: 0.42; }
+
+    /* Overlay Game Over di HP */
+    #go-banner {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(9, 14, 24, 0.82);
+      backdrop-filter: blur(6px);
+      z-index: 20;
+      padding: 16px;
+    }
+    #go-banner.visible { display: flex; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="top-bar">
+      <div class="conn-badge">
+        <span id="conn-dot" class="dot"></span>
+        <span id="conn-text">SIAP HUBUNG</span>
+      </div>
+      <div class="util-btns">
+        <button id="c-btn-gyro" class="u-btn" type="button" title="Miringkan HP untuk belok">📱 GIRO</button>
+        <button id="c-btn-pause" class="u-btn" type="button" title="Jeda">⏸</button>
+        <button id="c-btn-mute" class="u-btn" type="button" title="Suara">🔊</button>
+        <button id="c-btn-hangar" class="u-btn" type="button" title="Ganti Jet / Pilot">✈</button>
+      </div>
+    </div>
+
+    <div class="telemetry">
+      <div class="tel-box">
+        <div class="tel-label"><span>ARMOR</span><span id="tel-armor-num">100</span></div>
+        <div class="bar-track"><div id="tel-armor-fill"></div></div>
+      </div>
+      <div class="tel-box">
+        <div class="tel-label"><span>SKOR</span><span id="tel-lv">LV1</span></div>
+        <div id="tel-score" class="tel-val">0</div>
+      </div>
+      <div class="tel-box">
+        <div class="tel-label"><span>KOIN</span><span id="tel-wlv">W1</span></div>
+        <div id="tel-coins" class="tel-val">🪙 0</div>
+      </div>
+    </div>
+
+    <div class="main-area">
+      <!-- 1. Join Room -->
+      <div id="panel-join" class="panel visible">
+        <div class="card">
+          <h1>REMOTE JET TEMPUR 3D</h1>
+          <p>Masukkan <b>Kode 4 Huruf</b> yang tampil di layar TV kamu untuk menghubungkan HP sebagai stik kendali.</p>
+          <input id="room-input" class="room-input" type="text" maxlength="6" placeholder="K7M2" autocomplete="off" spellcheck="false" />
+          <button id="btn-join" class="primary-btn" type="button">HUBUNGKAN KE TV</button>
+        </div>
+      </div>
+
+      <!-- 2. Hangar Remote -->
+      <div id="panel-hangar" class="panel">
+        <div class="hangar-card">
+          <div>
+            <div class="sec-label">Nama User / Callsign</div>
+            <input id="c-name-input" class="name-input" type="text" maxlength="16" value="GARUDA-01" autocomplete="off" spellcheck="false" />
+          </div>
+          <div>
+            <div class="sec-label">Pilih Jet Tempur (Langsung Tampil di TV)</div>
+            <div id="c-jet-row" class="pick-row">
+              <button type="button" class="pick-btn selected" data-jet="falcon"><strong>F-22 FALCON</strong><span>Seimbang</span></button>
+              <button type="button" class="pick-btn" data-jet="phantom"><strong>X-02 PHANTOM</strong><span>Cepat &amp; Lincah</span></button>
+              <button type="button" class="pick-btn" data-jet="titan"><strong>A-10 TITAN</strong><span>Baja Berat</span></button>
+            </div>
+          </div>
+          <div>
+            <div class="sec-label">Pilih Pengemudi / Pilot</div>
+            <div id="c-pilot-row" class="pick-row">
+              <button type="button" class="pick-btn selected" data-pilot="raka"><strong>Kapt. Raka</strong><span>Kunci +30%</span></button>
+              <button type="button" class="pick-btn" data-pilot="maya"><strong>Lettu. Maya</strong><span>Flare 3.8s</span></button>
+              <button type="button" class="pick-btn" data-pilot="bima"><strong>Mayor Bima</strong><span>Armor +20</span></button>
+            </div>
+          </div>
+          <button id="c-btn-start" class="primary-btn" type="button">🚀 MULAI TERBANG DI TV</button>
+        </div>
+      </div>
+
+      <!-- 3. Kokpit Terbang -->
+      <div id="panel-flight" class="panel">
+        <div id="stick-zone" class="stick-zone">
+          <div id="stick-base"><div id="stick-knob"></div></div>
+          <div id="stick-hint" class="stick-hint">GESER STIK UNTUK BELOK &amp; NAIK/TUKIK</div>
+        </div>
+        <div class="act-zone">
+          <button id="c-btn-mega" class="big-btn empty" type="button">
+            <span class="ico">🚀</span>
+            <span id="c-mega-lbl">ROKET (0)</span>
+          </button>
+          <button id="c-btn-turbo" class="big-btn" type="button">
+            <span class="ico">⚡</span>
+            <span>TURBO</span>
+          </button>
+          <button id="c-btn-flare" class="big-btn" type="button">
+            <span class="ico">✦</span>
+            <span id="c-flare-lbl">FLARE (5)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Overlay Game Over -->
+      <div id="go-banner">
+        <div class="card">
+          <h1 style="color:#fb7185">PESAWAT HANCUR</h1>
+          <p id="c-go-summary">Skor: 0 • Level 1</p>
+          <button id="c-btn-again" class="primary-btn" type="button">MAIN LAGI DI TV</button>
+          <button id="c-btn-go-hangar" class="u-btn" style="height:42px;width:100%" type="button">Ganti Jet / Pilot</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const RELAY_BASE = new URLSearchParams(location.search).get("relay") || "wss://relay.kangdeploy.web.id/ws";
+      const params = new URLSearchParams(location.search);
+      let roomCode = (params.get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+
+      const connDot = document.getElementById("conn-dot");
+      const connText = document.getElementById("conn-text");
+      const panelJoin = document.getElementById("panel-join");
+      const panelHangar = document.getElementById("panel-hangar");
+      const panelFlight = document.getElementById("panel-flight");
+      const goBanner = document.getElementById("go-banner");
+      const goSummary = document.getElementById("c-go-summary");
+
+      const roomInput = document.getElementById("room-input");
+      const btnJoin = document.getElementById("btn-join");
+      const nameInput = document.getElementById("c-name-input");
+      const jetRow = document.getElementById("c-jet-row");
+      const pilotRow = document.getElementById("c-pilot-row");
+      const btnStart = document.getElementById("c-btn-start");
+      const btnAgain = document.getElementById("c-btn-again");
+      const btnGoHangar = document.getElementById("c-btn-go-hangar");
+
+      const btnGyro = document.getElementById("c-btn-gyro");
+      const btnPause = document.getElementById("c-btn-pause");
+      const btnMute = document.getElementById("c-btn-mute");
+      const btnHangar = document.getElementById("c-btn-hangar");
+
+      const stickZone = document.getElementById("stick-zone");
+      const stickKnob = document.getElementById("stick-knob");
+      const stickHint = document.getElementById("stick-hint");
+      const btnMega = document.getElementById("c-btn-mega");
+      const megaLbl = document.getElementById("c-mega-lbl");
+      const btnTurbo = document.getElementById("c-btn-turbo");
+      const btnFlare = document.getElementById("c-btn-flare");
+      const flareLbl = document.getElementById("c-flare-lbl");
+
+      const telArmorNum = document.getElementById("tel-armor-num");
+      const telArmorFill = document.getElementById("tel-armor-fill");
+      const telLv = document.getElementById("tel-lv");
+      const telScore = document.getElementById("tel-score");
+      const telWlv = document.getElementById("tel-wlv");
+      const telCoins = document.getElementById("tel-coins");
+
+      let ws = null;
+      let reconnectTimer = null;
+      let tvConnected = false;
+      let selectedJet = "falcon";
+      let selectedPilot = "raka";
+
+      let ctrlX = 0;
+      let ctrlY = 0;
+      let ctrlBoost = false;
+      let gyroEnabled = false;
+      let gyroZeroBeta = null;
+      let gyroZeroGamma = null;
+
+      function vibrate(pattern) {
+        try {
+          if (navigator.vibrate) navigator.vibrate(pattern);
+        } catch (err) {}
+      }
+
+      function showPanel(which) {
+        panelJoin.classList.toggle("visible", which === "join");
+        panelHangar.classList.toggle("visible", which === "hangar");
+        panelFlight.classList.toggle("visible", which === "flight");
+      }
+
+      function sendMsg(obj) {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify(obj));
+        }
+      }
+
+      function sendLoadout() {
+        const cleanName = (nameInput.value || "").replace(/[^a-zA-Z0-9 _\-]/g, "").trim().slice(0, 16).toUpperCase() || "GARUDA-01";
+        sendMsg({ type: "loadout", name: cleanName, jetId: selectedJet, pilotId: selectedPilot });
+      }
+
+      function sendAction(name) {
+        vibrate(20);
+        sendMsg({ type: "action", name });
+      }
+
+      function updateConnBadge(state, text) {
+        connDot.className = "dot" + (state === "ok" ? " ok" : state === "err" ? " err" : "");
+        connText.textContent = text;
+      }
+
+      function connectRoom(code) {
+        roomCode = code.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+        if (roomCode.length < 3) return;
+        roomInput.value = roomCode;
+        if (reconnectTimer) clearTimeout(reconnectTimer);
+        if (ws) {
+          try { ws.close(); } catch (err) {}
+        }
+
+        updateConnBadge("wait", "MENYAMBUNG " + roomCode + "...");
+        const sep = RELAY_BASE.includes("?") ? "&" : "?";
+        const wsUrl = `${RELAY_BASE}${sep}room=${encodeURIComponent(roomCode)}&role=phone`;
+        ws = new WebSocket(wsUrl);
+
+        ws.addEventListener("open", () => {
+          updateConnBadge("wait", "MENUNGGU TV (" + roomCode + ")");
+          showPanel("hangar");
+        });
+
+        ws.addEventListener("message", (ev) => {
+          let msg;
+          try { msg = JSON.parse(ev.data); } catch (err) { return; }
+
+          if (msg.type === "welcome") {
+            tvConnected = Boolean(msg.peerConnected);
+            updateConnBadge(tvConnected ? "ok" : "wait", tvConnected ? "TERHUBUNG TV • " + roomCode : "MENUNGGU TV (" + roomCode + ")");
+            if (tvConnected) {
+              vibrate([25, 40, 25]);
+              sendLoadout();
+            }
+          } else if (msg.type === "peer" && msg.role === "tv") {
+            tvConnected = Boolean(msg.connected);
+            updateConnBadge(tvConnected ? "ok" : "wait", tvConnected ? "TERHUBUNG TV • " + roomCode : "TV TERPUTUS (" + roomCode + ")");
+            if (tvConnected) {
+              vibrate([25, 40, 25]);
+              sendLoadout();
+            }
+          } else if (msg.type === "state") {
+            tvConnected = true;
+            updateConnBadge("ok", "TERHUBUNG TV • " + roomCode);
+            const armorPct = Math.max(0, Math.min(100, Math.round((msg.armor / Math.max(1, msg.maxArmor || 100)) * 100)));
+            telArmorNum.textContent = String(Math.max(0, Math.round(msg.armor || 0)));
+            telArmorFill.style.width = armorPct + "%";
+            telArmorFill.className = armorPct <= 25 ? "low" : armorPct <= 55 ? "mid" : "";
+            telLv.textContent = "LV" + (msg.level || 1);
+            telScore.textContent = String(msg.score || 0);
+            telWlv.textContent = msg.weaponLevel >= 3 ? "W3×3" : msg.weaponLevel === 2 ? "W2×2" : "W1";
+            telCoins.textContent = "🪙 " + (msg.coins || 0);
+
+            const mega = msg.megaRockets || 0;
+            megaLbl.textContent = "ROKET (" + mega + ")";
+            btnMega.classList.toggle("ready", mega > 0);
+            btnMega.classList.toggle("empty", mega <= 0);
+
+            const fl = msg.flares || 0;
+            flareLbl.textContent = "FLARE (" + fl + ")";
+            btnFlare.classList.toggle("empty", fl <= 0);
+
+            if (msg.gameOver) {
+              goSummary.textContent = `Skor: ${msg.score || 0} • Level ${msg.level || 1} • 🪙 ${msg.coins || 0} Koin`;
+              goBanner.classList.add("visible");
+            } else {
+              goBanner.classList.remove("visible");
+              showPanel(msg.started ? "flight" : "hangar");
+            }
+          } else if (msg.type === "haptic") {
+            if (msg.pattern === "hit") vibrate([60, 40, 80]);
+            else if (msg.pattern === "mega") vibrate([45, 30, 70]);
+            else if (msg.pattern === "coin") vibrate(16);
+            else if (msg.pattern === "boss") vibrate([80, 60, 80, 60, 120]);
+          }
+        });
+
+        ws.addEventListener("close", () => {
+          tvConnected = false;
+          updateConnBadge("err", "TERPUTUS • RECONNECT...");
+          reconnectTimer = setTimeout(() => connectRoom(roomCode), 2000);
+        });
+      }
+
+      // Kirim paket kendali analog secara stabil (30 Hz) selama terhubung
+      let lastSentPayload = "";
+      setInterval(() => {
+        if (!ws || ws.readyState !== WebSocket.OPEN) return;
+        const payload = JSON.stringify({
+          type: "ctrl",
+          x: Math.round(ctrlX * 100) / 100,
+          y: Math.round(ctrlY * 100) / 100,
+          boost: ctrlBoost
+        });
+        if (payload !== lastSentPayload || ctrlX !== 0 || ctrlY !== 0 || ctrlBoost) {
+          lastSentPayload = payload;
+          ws.send(payload);
+        }
+      }, 33);
+
+      // Virtual Analog Flight Stick
+      let stickPointerId = null;
+      let stickCenterX = 0;
+      let stickCenterY = 0;
+      const MAX_R = 54;
+
+      function resetStick() {
+        stickPointerId = null;
+        if (!gyroEnabled) {
+          ctrlX = 0;
+          ctrlY = 0;
+        }
+        stickKnob.style.transform = "translate(-50%, -50%)";
+      }
+
+      stickZone.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        stickPointerId = e.pointerId;
+        const rect = stickZone.getBoundingClientRect();
+        stickCenterX = rect.left + rect.width * 0.5;
+        stickCenterY = rect.top + rect.height * 0.5;
+        if (stickZone.setPointerCapture) {
+          try { stickZone.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+      });
+
+      stickZone.addEventListener("pointermove", (e) => {
+        if (stickPointerId === null || e.pointerId !== stickPointerId) return;
+        let dx = e.clientX - stickCenterX;
+        let dy = e.clientY - stickCenterY;
+        const dist = Math.hypot(dx, dy);
+        if (dist > MAX_R) {
+          dx = (dx / dist) * MAX_R;
+          dy = (dy / dist) * MAX_R;
+        }
+        ctrlX = Math.max(-1, Math.min(1, dx / MAX_R));
+        ctrlY = Math.max(-1, Math.min(1, -dy / MAX_R));
+        stickKnob.style.transform = `translate(calc(-50% + ${dx.toFixed(1)}px), calc(-50% + ${dy.toFixed(1)}px))`;
+      });
+
+      stickZone.addEventListener("pointerup", (e) => {
+        if (stickPointerId !== null && e.pointerId === stickPointerId) resetStick();
+      });
+      stickZone.addEventListener("pointercancel", (e) => {
+        if (stickPointerId !== null && e.pointerId === stickPointerId) resetStick();
+      });
+
+      // Mode Giroskop (Miringkan HP untuk belok & menukik)
+      function handleOrientation(ev) {
+        if (!gyroEnabled || stickPointerId !== null) return;
+        const beta = ev.beta || 0;
+        const gamma = ev.gamma || 0;
+        if (gyroZeroBeta === null) {
+          gyroZeroBeta = beta;
+          gyroZeroGamma = gamma;
+        }
+        const isLandscape = window.innerWidth > window.innerHeight;
+        let nx = 0;
+        let ny = 0;
+        if (isLandscape) {
+          nx = Math.max(-1, Math.min(1, (beta - gyroZeroBeta) / 28));
+          ny = Math.max(-1, Math.min(1, -(gamma - gyroZeroGamma) / 25));
+        } else {
+          nx = Math.max(-1, Math.min(1, (gamma - gyroZeroGamma) / 28));
+          ny = Math.max(-1, Math.min(1, -(beta - gyroZeroBeta) / 25));
+        }
+        ctrlX = Math.abs(nx) < 0.08 ? 0 : nx;
+        ctrlY = Math.abs(ny) < 0.08 ? 0 : ny;
+        stickKnob.style.transform = `translate(calc(-50% + ${(ctrlX * MAX_R).toFixed(1)}px), calc(-50% + ${(-ctrlY * MAX_R).toFixed(1)}px))`;
+      }
+
+      btnGyro.addEventListener("click", async () => {
+        if (!gyroEnabled) {
+          if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+            try {
+              const perm = await DeviceOrientationEvent.requestPermission();
+              if (perm !== "granted") return;
+            } catch (err) { return; }
+          }
+          gyroEnabled = true;
+          gyroZeroBeta = null;
+          gyroZeroGamma = null;
+          window.addEventListener("deviceorientation", handleOrientation);
+          btnGyro.classList.add("on");
+          stickHint.textContent = "MODE GIROSKOP AKTIF • MIRINGKAN HP";
+        } else {
+          gyroEnabled = false;
+          window.removeEventListener("deviceorientation", handleOrientation);
+          btnGyro.classList.remove("on");
+          ctrlX = 0;
+          ctrlY = 0;
+          stickKnob.style.transform = "translate(-50%, -50%)";
+          stickHint.textContent = "GESER STIK UNTUK BELOK & NAIK/TUKIK";
+        }
+      });
+
+      // Tombol Aksi
+      btnTurbo.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        ctrlBoost = true;
+        btnTurbo.classList.add("pressed");
+        vibrate(15);
+      });
+      const stopTurbo = () => {
+        ctrlBoost = false;
+        btnTurbo.classList.remove("pressed");
+      };
+      btnTurbo.addEventListener("pointerup", stopTurbo);
+      btnTurbo.addEventListener("pointercancel", stopTurbo);
+
+      btnFlare.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        btnFlare.classList.add("pressed");
+        sendAction("flare");
+        setTimeout(() => btnFlare.classList.remove("pressed"), 140);
+      });
+
+      btnMega.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        sendAction("mega");
+      });
+
+      btnPause.addEventListener("click", () => sendAction("pause"));
+      btnMute.addEventListener("click", () => sendAction("mute"));
+      btnHangar.addEventListener("click", () => {
+        sendAction("hangar");
+        showPanel("hangar");
+      });
+
+      btnStart.addEventListener("click", () => {
+        sendLoadout();
+        sendAction("start");
+        showPanel("flight");
+      });
+      btnAgain.addEventListener("click", () => {
+        goBanner.classList.remove("visible");
+        sendAction("restart");
+        showPanel("flight");
+      });
+      btnGoHangar.addEventListener("click", () => {
+        goBanner.classList.remove("visible");
+        sendAction("hangar");
+        showPanel("hangar");
+      });
+
+      jetRow.querySelectorAll(".pick-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          selectedJet = b.dataset.jet;
+          jetRow.querySelectorAll(".pick-btn").forEach((x) => x.classList.toggle("selected", x === b));
+          sendLoadout();
+          vibrate(12);
+        });
+      });
+
+      pilotRow.querySelectorAll(".pick-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          selectedPilot = b.dataset.pilot;
+          pilotRow.querySelectorAll(".pick-btn").forEach((x) => x.classList.toggle("selected", x === b));
+          sendLoadout();
+          vibrate(12);
+        });
+      });
+
+      nameInput.addEventListener("input", () => sendLoadout());
+
+      btnJoin.addEventListener("click", () => connectRoom(roomInput.value));
+      roomInput.addEventListener("keydown", (e) => {
+        if (e.code === "Enter") connectRoom(roomInput.value);
+      });
+
+      if (roomCode.length >= 3) {
+        connectRoom(roomCode);
+      }
+    })();
+  </script>
+</body>
+</html>
