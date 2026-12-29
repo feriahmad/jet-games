@@ -25,6 +25,21 @@
       touch-action: none;
     }
 
+    .ic {
+      width: 18px;
+      height: 18px;
+      display: inline-block;
+      vertical-align: middle;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .ic.lg { width: 26px; height: 26px; }
+    .ic.xl { width: 48px; height: 48px; }
+    .ic.dark { filter: brightness(0) saturate(100%); }
+    .ic.gold { filter: brightness(0) saturate(100%) invert(88%) sepia(42%) saturate(1200%) hue-rotate(355deg) brightness(104%); }
+    .ic.red { filter: brightness(0) saturate(100%) invert(48%) sepia(88%) saturate(2200%) hue-rotate(332deg) brightness(102%); }
+    .ic.cyan { filter: brightness(0) saturate(100%) invert(76%) sepia(48%) saturate(1500%) hue-rotate(168deg) brightness(102%); }
+
     #app {
       width: 100%;
       height: 100%;
@@ -41,8 +56,8 @@
       gap: 8px;
       padding: 8px 12px;
       border-radius: 14px;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(56, 189, 248, 0.28);
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.3);
       flex-shrink: 0;
     }
 
@@ -67,8 +82,12 @@
 
     .mini-btn {
       appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
       border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(30, 41, 59, 0.9);
+      background: rgba(30, 41, 59, 0.92);
       color: #f8fafc;
       padding: 6px 10px;
       border-radius: 9px;
@@ -76,6 +95,10 @@
       font-weight: 800;
       cursor: pointer;
       text-decoration: none;
+    }
+    .mini-btn.active {
+      border-color: #38bdf8;
+      background: rgba(2, 132, 199, 0.45);
     }
     .mini-btn:active { transform: scale(0.96); }
 
@@ -111,7 +134,11 @@
       box-shadow: 0 18px 46px rgba(0, 0, 0, 0.5);
     }
 
-    .card h1 {
+    .card-title {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
       font-size: 22px;
       font-weight: 950;
       color: #38bdf8;
@@ -158,6 +185,10 @@
       font-weight: 950;
       letter-spacing: 0.04em;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
       box-shadow: 0 8px 24px rgba(2, 132, 199, 0.4);
     }
     .primary-btn:active { transform: scale(0.97); }
@@ -181,54 +212,36 @@
       font-weight: 900;
     }
 
-    /* Interactive Katana / Aim Radar + Touchpad */
+    .hearts-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Interactive Katana Touchpad (1:1 TV mirror) + Gyro Radar */
     .katana-pad {
       position: relative;
       flex: 1;
       width: 100%;
       border-radius: 24px;
       background:
-        radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.14) 0%, rgba(15, 23, 42, 0.88) 72%);
+        radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.14) 0%, rgba(15, 23, 42, 0.92) 74%);
       border: 2.5px solid var(--pcolor, #38bdf8);
       overflow: hidden;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 8px;
       box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55);
       touch-action: none;
     }
 
-    .katana-grid {
+    #pad-canvas {
       position: absolute;
       inset: 0;
-      background-image:
-        linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-      background-size: 32px 32px;
+      width: 100%;
+      height: 100%;
       pointer-events: none;
-    }
-
-    .aim-dot {
-      position: absolute;
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      border: 3px solid var(--pcolor, #38bdf8);
-      background: rgba(255, 255, 255, 0.9);
-      box-shadow: 0 0 18px var(--pcolor, #38bdf8);
-      transform: translate(-50%, -50%);
-      left: 50%;
-      top: 50%;
-      pointer-events: none;
-      transition: width 0.08s ease, height 0.08s ease;
-    }
-    .aim-dot.slashing {
-      width: 40px;
-      height: 40px;
-      background: #fde047;
-      box-shadow: 0 0 28px #fde047;
     }
 
     .pad-label {
@@ -238,57 +251,67 @@
       padding: 8px 14px;
       border-radius: 12px;
       background: rgba(15, 23, 42, 0.72);
-      font-size: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 12.5px;
       font-weight: 800;
-      color: #e2e8f0;
+      color: #cbd5e1;
+      max-width: 86%;
     }
 
     .ctrl-bottom {
       width: 100%;
-      display: grid;
-      grid-template-columns: 1fr auto;
+      display: flex;
       gap: 8px;
       flex-shrink: 0;
     }
 
-    .cal-btn {
+    .mode-pill {
       appearance: none;
-      padding: 14px 16px;
+      flex: 1;
+      padding: 13px 12px;
       border-radius: 14px;
-      border: 2px solid rgba(253, 224, 71, 0.55);
-      background: rgba(234, 179, 8, 0.22);
-      color: #fef08a;
-      font-size: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      background: rgba(30, 41, 59, 0.9);
+      color: #cbd5e1;
+      font-size: 13px;
       font-weight: 900;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
-    .cal-btn:active { transform: scale(0.97); }
-
-    .flip-btn {
-      appearance: none;
-      padding: 14px 14px;
-      border-radius: 14px;
-      border: 1.5px solid rgba(255, 255, 255, 0.22);
-      background: rgba(30, 41, 59, 0.9);
-      color: #e2e8f0;
-      font-size: 13px;
-      font-weight: 850;
-      cursor: pointer;
-    }
-    .flip-btn.on {
+    .mode-pill.active {
       border-color: #38bdf8;
-      background: rgba(2, 132, 199, 0.45);
+      background: rgba(2, 132, 199, 0.35);
       color: #ffffff;
     }
 
+    .cal-btn {
+      appearance: none;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 2px solid rgba(253, 224, 71, 0.55);
+      background: rgba(234, 179, 8, 0.2);
+      color: #fef08a;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .cal-btn:active { transform: scale(0.97); }
+
     .toast {
       position: fixed;
-      bottom: 80px;
+      bottom: 84px;
       left: 50%;
       transform: translateX(-50%);
       padding: 8px 16px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.95);
+      background: rgba(15, 23, 42, 0.96);
       border: 1px solid rgba(56, 189, 248, 0.6);
       color: #e0f2fe;
       font-size: 12px;
@@ -310,8 +333,9 @@
         <span id="conn-text">BELUM TERHUBUNG</span>
       </div>
       <div style="display:flex;gap:6px">
-        <button id="btn-mode-toggle" class="mini-btn" type="button">⚔️ Gyro: ON</button>
-        <a class="mini-btn" href="./index.html">🏠</a>
+        <a class="mini-btn" href="./index.html" title="Portal Games">
+          <img class="ic" src="./assets/ui/ic_system_home-ring.svg" alt="" />
+        </a>
       </div>
     </div>
 
@@ -319,71 +343,91 @@
       <!-- 1. JOIN -->
       <section id="panel-join" class="panel visible">
         <div class="card">
-          <h1>⚔️ TEBAS SAMURAI!</h1>
+          <div class="card-title">
+            <img class="ic lg cyan" src="./assets/ui/ic_status_katana-sharpen-buff.svg" alt="" />
+            <span>TEBAS SAMURAI!</span>
+          </div>
           <div class="field-lbl">Kode Room di Layar TV</div>
           <input id="input-room" class="text-input" maxlength="6" placeholder="ABCD" autocomplete="off" />
 
           <div class="field-lbl">Nama Samurai</div>
           <input id="input-name" class="text-input name-input" maxlength="12" placeholder="SAMURAI 1" autocomplete="off" />
 
-          <button id="btn-join" class="primary-btn" type="button">⚔️ AKTIFKAN KATANA &amp; MASUK</button>
-          <p style="font-size:11.5px;color:#94a3b8;line-height:1.45">
-            Pegang HP seperti gagang katana menghadap TV. Ayunkan untuk menebas buah — atau geser langsung di layar HP!
+          <button id="btn-join" class="primary-btn" type="button">
+            <img class="ic" src="./assets/ui/ic_status_katana-sharpen-buff.svg" alt="" />
+            <span>GABUNG DOJO</span>
+          </button>
+          <p style="font-size:12px;color:#94a3b8;line-height:1.45">
+            Default menggunakan <strong>Touchpad Katana 1:1</strong> (geser jari di layar HP untuk menebas di TV secara presisi). Mode <strong>Gyro Halus</strong> juga bisa diaktifkan kapan saja.
           </p>
         </div>
       </section>
 
       <!-- 2. LOBBY -->
       <section id="panel-lobby" class="panel">
-        <div id="lobby-blade-icon" style="width:104px;height:104px;border-radius:26px;background:var(--pcolor,#38bdf8);display:grid;place-items:center;font-size:52px;box-shadow:0 0 36px var(--pcolor,#38bdf8)">⚔️</div>
-        <h2 id="lobby-name" style="font-size:24px;font-weight:950">SAMURAI 1</h2>
-        <div id="sensor-status" style="padding:7px 14px;border-radius:999px;background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.45);font-size:12.5px;font-weight:800;color:#bae6fd">
-          📡 Memeriksa sensor gyro...
+        <div id="lobby-blade-icon" style="width:100px;height:100px;border-radius:26px;background:var(--pcolor,#38bdf8);display:grid;place-items:center;box-shadow:0 0 36px var(--pcolor,#38bdf8)">
+          <img class="ic xl" src="./assets/ui/ic_status_katana-sharpen-buff.svg" alt="" />
         </div>
+        <h2 id="lobby-name" style="font-size:24px;font-weight:950">SAMURAI 1</h2>
         <p id="lobby-hint" style="font-size:14px;color:#cbd5e1;max-width:300px;line-height:1.45">
-          Arahkan HP ke tengah layar TV, lalu tunggu Host memulai permainan!
+          Sudah siap di dojo! Menunggu Host memulai permainan di TV...
         </p>
         <button id="btn-host-start" class="primary-btn" style="max-width:320px;display:none" type="button">
-          ⚔️ MULAI MENEBAS DI TV
+          <img class="ic" src="./assets/ui/ic_status_katana-sharpen-buff.svg" alt="" />
+          <span>MULAI MENEBAS DI TV</span>
         </button>
       </section>
 
       <!-- 3. PLAY KATANA -->
       <section id="panel-play" class="panel">
         <div class="score-strip">
-          <span id="c-p-ident">⚔️ SAMURAI</span>
-          <span id="c-p-status">❤️❤️❤️</span>
-          <span id="c-p-score" style="color:#fde047">0</span>
+          <span id="c-p-ident" style="display:inline-flex;align-items:center;gap:6px">
+            <img class="ic cyan" src="./assets/ui/ic_status_katana-sharpen-buff.svg" alt="" />
+            <span id="c-p-name">SAMURAI</span>
+          </span>
+          <span id="c-p-status" class="hearts-row"></span>
+          <span id="c-p-score" style="color:#fde047;font-size:18px">0</span>
         </div>
 
         <div id="katana-pad" class="katana-pad">
-          <div class="katana-grid"></div>
-          <div id="aim-dot" class="aim-dot"></div>
-          <div class="pad-label" id="pad-label">⚔️ AYUNKAN HP KE TV • ATAU GESER DI SINI</div>
+          <canvas id="pad-canvas"></canvas>
+          <div class="pad-label" id="pad-label">GESER JARI DI AREA INI UNTUK MENEBAS DI TV</div>
         </div>
 
         <div class="ctrl-bottom">
-          <button id="btn-cal" class="cal-btn" type="button">🎯 KALIBRASI TENGAH TV</button>
-          <button id="btn-invert" class="flip-btn" type="button">🔄 Balik X</button>
+          <button id="btn-mode-touch" class="mode-pill active" type="button">
+            <img class="ic" src="./assets/ui/ic_input_mouse-left_01.svg" alt="" />
+            <span>Touchpad 1:1</span>
+          </button>
+          <button id="btn-mode-gyro" class="mode-pill" type="button">
+            <img class="ic" src="./assets/ui/ic_item_smartphone-notch-front.svg" alt="" />
+            <span>Gyro Halus</span>
+          </button>
+          <button id="btn-cal" class="cal-btn" type="button" style="display:none" title="Reset Tengah">
+            <img class="ic gold" src="./assets/ui/ic_item_crosshair_01.svg" alt="" />
+            <span>Center</span>
+          </button>
         </div>
       </section>
 
       <!-- 4. GAME OVER -->
       <section id="panel-gameover" class="panel">
-        <div style="font-size:66px">🏯</div>
+        <img class="ic xl gold" src="./assets/ui/ic_achievement_trophy-bronze-cup_01.svg" alt="" />
         <h2 id="go-p-title" style="font-size:26px;font-weight:950;color:#fde047">PERTARUNGAN SELESAI!</h2>
         <p id="go-p-score" style="font-size:17px;font-weight:800;color:#e2e8f0">Skor Akhir: 0</p>
         <button id="btn-host-again" class="primary-btn" style="max-width:320px;display:none" type="button">
-          🔁 TEBAS LAGI DI TV
+          <img class="ic" src="./assets/ui/ic_system_retry-plus-loop.svg" alt="" />
+          <span>TEBAS LAGI DI TV</span>
         </button>
         <button id="btn-host-lobby" class="mini-btn" style="padding:12px 20px;font-size:13px;display:none" type="button">
-          🏠 Kembali ke Lobi
+          <img class="ic" src="./assets/ui/ic_system_home-ring.svg" alt="" />
+          <span>Kembali ke Lobi</span>
         </button>
       </section>
     </div>
   </div>
 
-  <div id="toast" class="toast">🎯 Arah tengah TV dikalibrasi!</div>
+  <div id="toast" class="toast">Posisi tengah dikalibrasi!</div>
 
   <script>
     (() => {
@@ -400,7 +444,6 @@
       // DOM
       const connDot = document.getElementById("conn-dot");
       const connText = document.getElementById("conn-text");
-      const btnModeToggle = document.getElementById("btn-mode-toggle");
       const toastEl = document.getElementById("toast");
 
       const panelJoin = document.getElementById("panel-join");
@@ -414,18 +457,20 @@
 
       const lobbyBladeIcon = document.getElementById("lobby-blade-icon");
       const lobbyName = document.getElementById("lobby-name");
-      const sensorStatus = document.getElementById("sensor-status");
       const lobbyHint = document.getElementById("lobby-hint");
       const btnHostStart = document.getElementById("btn-host-start");
 
-      const cPIdent = document.getElementById("c-p-ident");
+      const cPName = document.getElementById("c-p-name");
       const cPStatus = document.getElementById("c-p-status");
       const cPScore = document.getElementById("c-p-score");
       const katanaPad = document.getElementById("katana-pad");
-      const aimDot = document.getElementById("aim-dot");
+      const padCanvas = document.getElementById("pad-canvas");
+      const pCtx = padCanvas.getContext("2d");
       const padLabel = document.getElementById("pad-label");
+
+      const btnModeTouch = document.getElementById("btn-mode-touch");
+      const btnModeGyro = document.getElementById("btn-mode-gyro");
       const btnCal = document.getElementById("btn-cal");
-      const btnInvert = document.getElementById("btn-invert");
 
       const goPTitle = document.getElementById("go-p-title");
       const goPScore = document.getElementById("go-p-score");
@@ -441,22 +486,19 @@
       let reconnectTimer = null;
       let currentPhase = "join";
       let myState = null;
+      let myColor = "#38bdf8";
       let wakeLockSentinel = null;
       let toastTimer = null;
 
-      // Gyro & Pointer state (-1..1)
-      let gyroEnabled = true;
-      let invertX = false;
-      let hasGyro = false;
-      let zeroAlpha = null;
-      let zeroBeta = null;
-      let zeroGamma = null;
-      let lastAlpha = 0, lastBeta = 0, lastGamma = 0;
-
-      let bladeX = 0;
-      let bladeY = 0;
-      let slashLatchUntil = 0;
+      // Control mode: "touch" (default, super accurate!) or "gyro" (smooth angular velocity, NO compass alpha jump!)
+      let ctrlMode = "touch";
+      let sensorsAttached = false;
+      let bladeX = 0; // -1..1
+      let bladeY = 0; // -1..1
       let touchDragging = false;
+      let slashLatchUntil = 0;
+      let lastMotionMs = 0;
+      let localTrail = [];
 
       function showToast(msg) {
         toastEl.textContent = msg;
@@ -483,6 +525,7 @@
         panelLobby.classList.toggle("visible", name === "lobby");
         panelPlay.classList.toggle("visible", name === "play");
         panelGameover.classList.toggle("visible", name === "gameover");
+        if (name === "play") resizePadCanvas();
       }
 
       function setConn(state, text) {
@@ -490,138 +533,160 @@
         connText.textContent = text;
       }
 
-      function angleDelta(cur, zero) {
-        return ((cur - zero + 540) % 360) - 180;
+      function resizePadCanvas() {
+        const rect = katanaPad.getBoundingClientRect();
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        padCanvas.width = Math.max(200, Math.floor(rect.width * dpr));
+        padCanvas.height = Math.max(200, Math.floor(rect.height * dpr));
+      }
+      window.addEventListener("resize", resizePadCanvas);
+
+      // ================================================================
+      // 1. SMOOTH GYRO (Angular Velocity rotationRate — NO compass jump!)
+      // ================================================================
+      function onMotion(ev) {
+        if (ctrlMode !== "gyro" || touchDragging) return;
+        const rot = ev.rotationRate;
+        if (!rot) return;
+        const now = performance.now();
+        const dt = lastMotionMs ? Math.min(0.06, (now - lastMotionMs) / 1000) : 0.016;
+        lastMotionMs = now;
+
+        // rot.alpha (yaw) & rot.beta (pitch) dalam deg/s, bebas gimbal-lock & kompas!
+        const yawRate = rot.alpha || 0;
+        const pitchRate = rot.beta || 0;
+
+        // Deadzone kecil agar tangan diam tidak gemetar
+        const dz = 10;
+        const dx = Math.abs(yawRate) > dz ? -yawRate * dt * 0.022 : 0;
+        const dy = Math.abs(pitchRate) > dz ? pitchRate * dt * 0.022 : 0;
+
+        bladeX = Math.max(-1, Math.min(1, bladeX + dx));
+        bladeY = Math.max(-1, Math.min(1, bladeY + dy));
+
+        const spd = Math.hypot(yawRate, pitchRate);
+        if (spd > 45) {
+          slashLatchUntil = Math.max(slashLatchUntil, now + 180);
+        }
       }
 
-      function calibrateCenter() {
-        zeroAlpha = lastAlpha;
-        zeroBeta = lastBeta;
-        zeroGamma = lastGamma;
+      async function enableGyroMode() {
+        if (!sensorsAttached) {
+          try {
+            if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") {
+              await DeviceMotionEvent.requestPermission();
+            }
+          } catch (err) {}
+          window.addEventListener("devicemotion", onMotion);
+          sensorsAttached = true;
+        }
+        ctrlMode = "gyro";
         bladeX = 0;
         bladeY = 0;
-        vibrate(25);
-        showToast("🎯 Arah tengah TV dikalibrasi!");
+        lastMotionMs = 0;
+        btnModeGyro.classList.add("active");
+        btnModeTouch.classList.remove("active");
+        btnCal.style.display = "inline-flex";
+        padLabel.textContent = "AYUNKAN HP HALUS KE KIRI / KANAN / ATAS";
+        showToast("Mode Gyro Halus aktif — tekan Center jika melenceng");
       }
 
-      btnCal.addEventListener("click", calibrateCenter);
-      btnInvert.addEventListener("click", () => {
-        invertX = !invertX;
-        btnInvert.classList.toggle("on", invertX);
-        showToast(invertX ? "🔄 Arah Kiri/Kanan dibalik" : "🔄 Arah Kiri/Kanan normal");
-      });
-      btnModeToggle.addEventListener("click", () => {
-        gyroEnabled = !gyroEnabled;
-        btnModeToggle.textContent = gyroEnabled ? "⚔️ Gyro: ON" : "👆 Mode Geser";
-        padLabel.textContent = gyroEnabled
-          ? "⚔️ AYUNKAN HP KE TV • ATAU GESER DI SINI"
-          : "👆 GESER JARI CEPAT DI LAYAR UNTUK MENEBAS";
+      function enableTouchMode() {
+        ctrlMode = "touch";
+        btnModeTouch.classList.add("active");
+        btnModeGyro.classList.remove("active");
+        btnCal.style.display = "none";
+        padLabel.textContent = "GESER JARI DI AREA INI UNTUK MENEBAS DI TV";
+        showToast("Mode Touchpad 1:1 aktif (paling akurat!)");
+      }
+
+      btnModeTouch.addEventListener("click", enableTouchMode);
+      btnModeGyro.addEventListener("click", enableGyroMode);
+      btnCal.addEventListener("click", () => {
+        bladeX = 0;
+        bladeY = 0;
+        vibrate(20);
+        showToast("Kursor katana dikembalikan ke tengah TV!");
       });
 
       // ================================================================
-      // 1. GYROSCOPE KATANA TRACKING
+      // 2. TOUCHPAD 1:1 SWIPE (Instantly mirrors finger onto TV!)
       // ================================================================
-      function onOrientation(ev) {
-        if (ev.beta === null && ev.gamma === null && ev.alpha === null) return;
-        hasGyro = true;
-        sensorStatus.textContent = "✅ Sensor Katana Gyro AKTIF";
-        sensorStatus.style.borderColor = "rgba(74, 222, 128, 0.55)";
-        sensorStatus.style.color = "#bbf7d0";
-
-        const alpha = ev.alpha !== null ? ev.alpha : 0;
-        const beta = ev.beta !== null ? ev.beta : 0;
-        const gamma = ev.gamma !== null ? ev.gamma : 0;
-        lastAlpha = alpha;
-        lastBeta = beta;
-        lastGamma = gamma;
-
-        if (zeroAlpha === null) {
-          zeroAlpha = alpha;
-          zeroBeta = beta;
-          zeroGamma = gamma;
-        }
-
-        if (!gyroEnabled || touchDragging) return;
-
-        // Yaw (alpha) untuk kiri-kanan, pitch (beta) untuk atas-bawah
-        let rawX = ev.alpha !== null
-          ? -angleDelta(alpha, zeroAlpha) / 30
-          : (gamma - zeroGamma) / 30;
-        if (invertX) rawX = -rawX;
-        const rawY = (beta - zeroBeta) / 24;
-
-        const targetX = Math.max(-1, Math.min(1, rawX));
-        const targetY = Math.max(-1, Math.min(1, rawY));
-        const moveDist = Math.hypot(targetX - bladeX, targetY - bladeY);
-        bladeX = bladeX * 0.55 + targetX * 0.45;
-        bladeY = bladeY * 0.55 + targetY * 0.45;
-
-        if (moveDist > 0.08) {
-          slashLatchUntil = Math.max(slashLatchUntil, performance.now() + 160);
-        }
-      }
-
-      function onMotion(ev) {
-        const acc = ev.acceleration;
-        const rot = ev.rotationRate;
-        const linMag = acc ? Math.hypot(acc.x || 0, acc.y || 0, acc.z || 0) : 0;
-        const rotMag = rot ? Math.hypot(rot.alpha || 0, rot.beta || 0, rot.gamma || 0) : 0;
-        if (linMag > 6.5 || rotMag > 110) {
-          slashLatchUntil = Math.max(slashLatchUntil, performance.now() + 190);
-        }
-      }
-
-      async function enableSensors() {
-        try {
-          if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
-            await DeviceOrientationEvent.requestPermission();
-          }
-        } catch (err) {}
-        try {
-          if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") {
-            await DeviceMotionEvent.requestPermission();
-          }
-        } catch (err) {}
-
-        window.addEventListener("deviceorientation", onOrientation);
-        window.addEventListener("devicemotion", onMotion);
-
-        setTimeout(() => {
-          if (!hasGyro) {
-            sensorStatus.textContent = "👆 Gyro tidak terdeteksi — geser jari di layar HP!";
-            sensorStatus.style.borderColor = "rgba(251, 191, 36, 0.55)";
-            sensorStatus.style.color = "#fde68a";
-          }
-        }, 1600);
-      }
-
-      // Direct Touchpad Swiping on Phone Screen (works anytime!)
-      function handlePadPointer(e) {
+      function updateTouchPos(e) {
         const rect = katanaPad.getBoundingClientRect();
         const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
         const ny = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
         bladeX = Math.max(-1, Math.min(1, nx));
         bladeY = Math.max(-1, Math.min(1, ny));
-        slashLatchUntil = performance.now() + 160;
+        slashLatchUntil = performance.now() + 140;
       }
 
       katanaPad.addEventListener("pointerdown", (e) => {
         e.preventDefault();
         touchDragging = true;
         katanaPad.setPointerCapture?.(e.pointerId);
-        handlePadPointer(e);
+        updateTouchPos(e);
       });
       katanaPad.addEventListener("pointermove", (e) => {
         if (!touchDragging) return;
         e.preventDefault();
-        handlePadPointer(e);
+        updateTouchPos(e);
       });
-      const stopTouchDrag = () => { touchDragging = false; };
-      katanaPad.addEventListener("pointerup", stopTouchDrag);
-      katanaPad.addEventListener("pointercancel", stopTouchDrag);
+      const endTouch = () => { touchDragging = false; };
+      katanaPad.addEventListener("pointerup", endTouch);
+      katanaPad.addEventListener("pointercancel", endTouch);
+
+      // Draw crisp glowing trail on phone pad so player sees exact blade feel
+      function drawPad() {
+        const w = padCanvas.width;
+        const h = padCanvas.height;
+        const now = performance.now();
+        pCtx.clearRect(0, 0, w, h);
+
+        // Subtle grid
+        pCtx.strokeStyle = "rgba(255,255,255,0.05)";
+        pCtx.lineWidth = 1;
+        const step = Math.max(32, Math.floor(w / 10));
+        for (let x = step; x < w; x += step) {
+          pCtx.beginPath(); pCtx.moveTo(x, 0); pCtx.lineTo(x, h); pCtx.stroke();
+        }
+        for (let y = step; y < h; y += step) {
+          pCtx.beginPath(); pCtx.moveTo(0, y); pCtx.lineTo(w, y); pCtx.stroke();
+        }
+
+        const px = (0.5 + bladeX * 0.48) * w;
+        const py = (0.5 - bladeY * 0.48) * h;
+        const slashing = now < slashLatchUntil || touchDragging;
+        localTrail.push({ x: px, y: py, t: now, slashing });
+        localTrail = localTrail.filter((pt) => now - pt.t < 180);
+
+        if (localTrail.length >= 2) {
+          pCtx.lineCap = "round";
+          for (let i = 1; i < localTrail.length; i++) {
+            const a = localTrail[i - 1], b = localTrail[i];
+            const r = i / localTrail.length;
+            pCtx.strokeStyle = myColor;
+            pCtx.lineWidth = r * (b.slashing ? 16 : 6);
+            pCtx.beginPath(); pCtx.moveTo(a.x, a.y); pCtx.lineTo(b.x, b.y); pCtx.stroke();
+            pCtx.strokeStyle = "#ffffff";
+            pCtx.lineWidth = r * (b.slashing ? 6 : 2);
+            pCtx.beginPath(); pCtx.moveTo(a.x, a.y); pCtx.lineTo(b.x, b.y); pCtx.stroke();
+          }
+        }
+
+        // Aim dot
+        pCtx.strokeStyle = myColor;
+        pCtx.lineWidth = 3;
+        pCtx.beginPath(); pCtx.arc(px, py, slashing ? 18 : 13, 0, Math.PI * 2); pCtx.stroke();
+        pCtx.fillStyle = "#ffffff";
+        pCtx.beginPath(); pCtx.arc(px, py, 4, 0, Math.PI * 2); pCtx.fill();
+
+        requestAnimationFrame(drawPad);
+      }
+      requestAnimationFrame(drawPad);
 
       // ================================================================
-      // 2. WEBSOCKET RELAY
+      // 3. WEBSOCKET RELAY
       // ================================================================
       function sendMsg(obj) {
         if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(obj));
@@ -669,8 +734,8 @@
             setConn("ok", "TV • " + roomCode);
             handleTvState(msg);
           } else if (msg.type === "haptic") {
-            if (msg.pattern === "slice") vibrate(22);
-            else if (msg.pattern === "combo") vibrate([30, 25, 55]);
+            if (msg.pattern === "slice") vibrate(20);
+            else if (msg.pattern === "combo") vibrate([28, 24, 50]);
             else if (msg.pattern === "bomb") vibrate([140, 45, 140]);
             else if (msg.pattern === "start") vibrate([30, 30, 40]);
             else if (msg.pattern === "win") vibrate([50, 40, 50, 40, 120]);
@@ -683,14 +748,23 @@
         });
       }
 
+      function renderHeartsHtml(count) {
+        let html = "";
+        for (let i = 0; i < 3; i++) {
+          html += `<img class="ic ${i < count ? "red" : ""}" style="opacity:${i < count ? 1 : 0.25}" src="./assets/ui/ic_status_affection-up.svg" alt="" />`;
+        }
+        return html;
+      }
+
       function handleTvState(msg) {
         currentPhase = msg.phase || "lobby";
         const list = Array.isArray(msg.players) ? msg.players : [];
         myState = list.find((p) => p.pid === pid) || myState;
 
         if (myState) {
-          document.documentElement.style.setProperty("--pcolor", myState.color || "#38bdf8");
-          lobbyBladeIcon.style.background = myState.color || "#38bdf8";
+          myColor = myState.color || "#38bdf8";
+          document.documentElement.style.setProperty("--pcolor", myColor);
+          lobbyBladeIcon.style.background = myColor;
           lobbyName.textContent = `P${myState.slot} • ${myState.name}`;
         }
 
@@ -698,40 +772,37 @@
 
         if (currentPhase === "lobby") {
           showPanel("lobby");
-          btnHostStart.style.display = isHost ? "block" : "none";
+          btnHostStart.style.display = isHost ? "inline-flex" : "none";
           lobbyHint.textContent = isHost
-            ? `Kamu Host (👑)! Ada ${list.length} samurai di dojo. Arahkan HP ke TV lalu tekan tombol di bawah untuk mulai.`
+            ? `Kamu Host! Ada ${list.length} samurai di dojo. Tekan tombol di bawah jika sudah siap.`
             : `Sudah masuk dojo (${list.length} samurai)! Menunggu Host memulai di TV...`;
         } else if (currentPhase === "play") {
           showPanel("play");
           if (myState) {
-            cPIdent.textContent = `⚔️ ${myState.name}`;
+            cPName.textContent = myState.name;
             cPScore.textContent = String(myState.score || 0);
           }
-          cPStatus.textContent = msg.mode === "blitz"
-            ? `⏱️ ${msg.timeLeft || 0}s`
-            : "❤️".repeat(Math.max(0, msg.lives || 0));
+          if (msg.mode === "blitz") {
+            cPStatus.innerHTML = `<img class="ic gold" src="./assets/ui/ic_item_alarm-clock-twinbell.svg" alt="" /> <span>${msg.timeLeft || 0}s</span>`;
+          } else {
+            cPStatus.innerHTML = renderHeartsHtml(msg.lives || 0);
+          }
         } else if (currentPhase === "gameover") {
           showPanel("gameover");
           if (myState) {
-            goPTitle.textContent = `⚔️ ${myState.name}`;
-            goPScore.textContent = `Skor Akhir: ${myState.score} poin (Max Combo ${myState.maxCombo || 0}×)`;
+            goPTitle.textContent = myState.name;
+            goPScore.textContent = `Skor Akhir: ${myState.score} poin (Max Combo ${myState.maxCombo || 0}x)`;
           }
-          btnHostAgain.style.display = isHost ? "block" : "none";
-          btnHostLobby.style.display = isHost ? "inline-block" : "none";
+          btnHostAgain.style.display = isHost ? "inline-flex" : "none";
+          btnHostLobby.style.display = isHost ? "inline-flex" : "none";
         }
       }
 
-      // Kirim posisi katana ~30 Hz (33ms) agar sangat mulus di TV
+      // Kirim paket katana 33 Hz (~30ms) agar sangat mulus & responsif
       setInterval(() => {
-        const slashing = performance.now() < slashLatchUntil || touchDragging;
-        aimDot.style.left = `${(0.5 + bladeX * 0.46) * 100}%`;
-        aimDot.style.top = `${(0.5 - bladeY * 0.46) * 100}%`;
-        aimDot.classList.toggle("slashing", slashing);
-
         if (!ws || ws.readyState !== WebSocket.OPEN) return;
         if (currentPhase !== "play") return;
-
+        const slashing = performance.now() < slashLatchUntil || touchDragging;
         sendMsg({
           type: "blade",
           pid,
@@ -739,23 +810,23 @@
           y: Math.round(bladeY * 1000) / 1000,
           slashing
         });
-      }, 33);
+      }, 30);
 
-      // UI Events
-      btnJoin.addEventListener("click", async () => {
+      btnJoin.addEventListener("click", () => {
         vibrate(20);
-        await enableSensors();
         requestWakeLock();
         connectRoom(inputRoom.value);
       });
 
       btnHostStart.addEventListener("click", () => {
-        calibrateCenter();
+        bladeX = 0; bladeY = 0;
+        vibrate(25);
         sendMsg({ type: "cmd", pid, action: "start" });
       });
 
       btnHostAgain.addEventListener("click", () => {
-        calibrateCenter();
+        bladeX = 0; bladeY = 0;
+        vibrate(25);
         sendMsg({ type: "cmd", pid, action: "restart" });
       });
 

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none">
+  <!-- Face buttons: 4 ring circles in diamond pattern (top/right/bottom/left) -->
+  <path fill-rule="evenodd" fill="white" d="
+    M 42 29 A 22 22 0 0 1 86 29 A 22 22 0 0 1 42 29 Z
+    M 47 29 A 17 17 0 0 0 81 29 A 17 17 0 0 0 47 29 Z
+    M 77 64 A 22 22 0 0 1 121 64 A 22 22 0 0 1 77 64 Z
+    M 82 64 A 17 17 0 0 0 116 64 A 17 17 0 0 0 82 64 Z
+    M 42 99 A 22 22 0 0 1 86 99 A 22 22 0 0 1 42 99 Z
+    M 47 99 A 17 17 0 0 0 81 99 A 17 17 0 0 0 47 99 Z
+    M 7 64 A 22 22 0 0 1 51 64 A 22 22 0 0 1 7 64 Z
+    M 12 64 A 17 17 0 0 0 46 64 A 17 17 0 0 0 12 64 Z
+  "/>
+</svg>

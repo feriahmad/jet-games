@@ -339,6 +339,22 @@
 
     footer strong { color: #e2e8f0; }
 
+    .ic {
+      width: 16px;
+      height: 16px;
+      display: inline-block;
+      vertical-align: middle;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .ic.lg { width: 28px; height: 28px; }
+    .ic.dark { filter: brightness(0) saturate(100%); }
+    .feat {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     @media (max-width: 640px) {
       .tv-hint { display: none; }
     }
@@ -348,7 +364,9 @@
   <div class="wrap">
     <header>
       <div class="brand">
-        <div class="brand-logo" aria-hidden="true">🎮</div>
+        <div class="brand-logo" aria-hidden="true">
+          <img class="ic lg" src="./assets/ui/ic_input_button-face_01.svg" alt="" />
+        </div>
         <div>
           <h1>Portal Games</h1>
           <p>Koleksi Game Interaktif TV + HP sebagai Controller &amp; Gyroscope</p>
@@ -368,7 +386,7 @@
           <div class="badges">
             <span class="badge new">BARU</span>
             <span class="badge">1–4 Samurai</span>
-            <span class="badge">Pedang Katana Gyro</span>
+            <span class="badge">Touchpad + Gyro</span>
           </div>
           <div class="banner-title">
             <h2>TEBAS SAMURAI!</h2>
@@ -377,16 +395,22 @@
         </div>
         <div class="card-body">
           <p class="card-desc">
-            Jadikan HP sebagai <strong>pedang katana virtual</strong>! Ayunkan HP ke layar TV untuk membelah semangka, nanas, jeruk, dan buah emas kombo — awas jangan menebas bom besi!
+            Jadikan HP sebagai <strong>pedang katana virtual</strong>! Geser jari 1:1 di layar HP atau ayunkan dengan mode Gyro Halus untuk membelah buah dan bintang emas kombo di layar TV.
           </p>
           <div class="features">
-            <span class="feat">⚔️ Mode Klasik &amp; Blitz 60s</span>
-            <span class="feat">🍉 Buah Terbelah + Kombo</span>
-            <span class="feat">🖱️ Bisa Demo Mouse</span>
+            <span class="feat"><img class="ic" src="./assets/ui/ic_item_alarm-clock-twinbell.svg" alt="" /> Klasik &amp; Blitz 60s</span>
+            <span class="feat"><img class="ic" src="./assets/ui/ic_status_katana-sharpen-buff.svg" alt="" /> Buah Vektor + Kombo</span>
+            <span class="feat"><img class="ic" src="./assets/ui/ic_input_mouse-left_01.svg" alt="" /> Demo Mouse</span>
           </div>
           <div class="actions">
-            <a class="btn btn-primary-samurai" href="./samurai-slice.html">📺 Buka di Layar TV</a>
-            <a class="btn btn-ghost" href="./samurai-ctrl.html">⚔️ Katana HP</a>
+            <a class="btn btn-primary-samurai" href="./samurai-slice.html">
+              <img class="ic dark" src="./assets/ui/ic_system_computer_01.svg" alt="" />
+              <span>Buka di Layar TV</span>
+            </a>
+            <a class="btn btn-ghost" href="./samurai-ctrl.html">
+              <img class="ic" src="./assets/ui/ic_status_katana-sharpen-buff.svg" alt="" />
+              <span>Katana HP</span>
+            </a>
           </div>
         </div>
       </article>
@@ -407,22 +431,27 @@
         </div>
         <div class="card-body">
           <p class="card-desc">
-            Kocok soda, tahan patung jangan gerak, jaga nampan, balik HP, sampai tebas buah dalam <strong>5 detik</strong>! Makin lama tempo makin ngebut — cocok buat main solo atau heboh bareng keluarga di ruang tamu.
+            Kocok soda, tahan patung jangan gerak, jaga nampan, balik HP, sampai tebas buah dalam <strong>5 detik</strong>! Makin lama tempo makin ngebut — seru buat solo atau ramai-ramai di ruang tamu.
           </p>
           <div class="features">
-            <span class="feat">🥤 7 Microgame Gyro</span>
-            <span class="feat">📷 Join via QR Code</span>
-            <span class="feat">🔥 Mode Speed Up</span>
-            <span class="feat">⌨️ Bisa Demo Keyboard</span>
+            <span class="feat"><img class="ic" src="./assets/ui/ic_achievement_chain-combo_01.svg" alt="" /> 7 Microgame Gyro</span>
+            <span class="feat"><img class="ic" src="./assets/ui/ic_item_smartphone-notch-front.svg" alt="" /> Join QR Code</span>
+            <span class="feat"><img class="ic" src="./assets/ui/ic_system_nav-keycap_01.svg" alt="" /> Demo Keyboard</span>
           </div>
           <div class="actions">
-            <a class="btn btn-primary-gerak" href="./gerak-kilat.html">📺 Buka di Layar TV</a>
-            <a class="btn btn-ghost" href="./gerak-ctrl.html">📱 Controller HP</a>
+            <a class="btn btn-primary-gerak" href="./gerak-kilat.html">
+              <img class="ic dark" src="./assets/ui/ic_system_computer_01.svg" alt="" />
+              <span>Buka di Layar TV</span>
+            </a>
+            <a class="btn btn-ghost" href="./gerak-ctrl.html">
+              <img class="ic" src="./assets/ui/ic_item_smartphone-notch-front.svg" alt="" />
+              <span>Controller HP</span>
+            </a>
           </div>
         </div>
       </article>
 
-      <!-- Game 2: JET TEMPUR 3D -->
+      <!-- Game 3: JET TEMPUR 3D -->
       <article class="game-card jet" data-href="./jet-tempur-3d-playable.html?mode=tv" tabindex="0">
         <div class="card-banner">
           <img class="banner-img" src="./assets/thumb-jet-tempur.jpg" alt="Thumbnail JET TEMPUR 3D — Dogfight Ngarai &amp; Bos Udara" loading="eager" />
@@ -442,23 +471,26 @@
             Terbangkan jet tempur 3D menyusuri ngarai sungai, hindari rudal SAM, lepas flare, dan kalahkan gelombang musuh. Bisa dimainkan langsung di browser atau di TV dengan HP sebagai flight stick &amp; gyroscope.
           </p>
           <div class="features">
-            <span class="feat">🕹️ Flight Stick &amp; Gyro</span>
-            <span class="feat">🔊 Audio Prosedural</span>
-            <span class="feat">🚀 Upgrade Senjata</span>
+            <span class="feat"><img class="ic" src="./assets/ui/ic_input_button-face_01.svg" alt="" /> Flight Stick &amp; Gyro</span>
+            <span class="feat"><img class="ic" src="./assets/ui/ic_media_volume-step-plus.svg" alt="" /> Audio Prosedural</span>
+            <span class="feat"><img class="ic" src="./assets/ui/ic_achievement_first-orbit-rocket-ring.svg" alt="" /> Upgrade Senjata</span>
           </div>
           <div class="actions">
-            <a class="btn btn-primary-jet" href="./jet-tempur-3d-playable.html?mode=tv">📺 Main Mode TV + HP</a>
-            <a class="btn btn-ghost" href="./jet-tempur-3d-playable.html">📱 Mode 9:16</a>
-            <a class="btn btn-ghost" href="./jet-tempur-3d.html">🎬 Demo</a>
-            <a class="btn btn-ghost" href="./controller.html">🎮 Remote</a>
+            <a class="btn btn-primary-jet" href="./jet-tempur-3d-playable.html?mode=tv">
+              <img class="ic" src="./assets/ui/ic_system_computer_01.svg" alt="" />
+              <span>Main Mode TV + HP</span>
+            </a>
+            <a class="btn btn-ghost" href="./jet-tempur-3d-playable.html">Mode 9:16</a>
+            <a class="btn btn-ghost" href="./jet-tempur-3d.html">Demo</a>
+            <a class="btn btn-ghost" href="./controller.html">Remote</a>
           </div>
         </div>
       </article>
     </main>
 
     <footer>
-      <div>💡 <strong>Cara Main di TV:</strong> Buka halaman ini di browser TV, pilih game, lalu scan QR Code pakai kamera HP.</div>
-      <div>Relay aktif: <strong>relay.kangdeploy.web.id</strong></div>
+      <div><strong>Cara Main di TV:</strong> Buka halaman ini di browser TV, pilih game, lalu scan QR Code pakai kamera HP.</div>
+      <div>UI Icons: <strong>freegameui.net (CC0)</strong> &bull; Relay: <strong>relay.kangdeploy.web.id</strong></div>
     </footer>
   </div>
 

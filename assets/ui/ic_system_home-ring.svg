@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none">
+  <!-- 外リング: 外円r=50 (BBox:14-114), 内円r=36 (BBox:28-100), リング幅14px -->
+  <!-- 家カットアウト(evenodd): 屋根三角形+壁+扉アーチ を内円内に配置 -->
+  <path fill-rule="evenodd" fill="white"
+    d="M 64 14 A 50 50 0 1 0 64 114 A 50 50 0 1 0 64 14 Z
+       M 64 28 A 36 36 0 1 0 64 100 A 36 36 0 1 0 64 28 Z
+       M 64 36 L 88 58 L 81 58 L 81 84 L 47 84 L 47 58 L 40 58 Z
+       M 58 66 Q 58 58 64 58 Q 70 58 70 66 L 70 84 L 58 84 Z"/>
+</svg>

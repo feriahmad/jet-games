@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none">
+  <!-- Monitor body with screen hole (evenodd) - physical opening -->
+  <path fill-rule="evenodd" d="M18 14 C14.686 14 12 16.686 12 20 L12 82 C12 85.314 14.686 88 18 88 L110 88 C113.314 88 116 85.314 116 82 L116 20 C116 16.686 113.314 14 110 14 Z M22 22 L106 22 L106 80 L22 80 Z" fill="white"/>
+  <!-- Stand neck (trapezoid) -->
+  <path d="M54 88 L58 102 L70 102 L74 88 Z" fill="white"/>
+  <!-- Base -->
+  <rect x="40" y="102" width="48" height="10" rx="4" ry="4" fill="white"/>
+</svg>

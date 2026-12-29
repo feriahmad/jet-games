@@ -7,6 +7,20 @@
   <title>TEBAS SAMURAI! — Game Katana Gyroscope TV + HP</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    .ic {
+      width: 18px;
+      height: 18px;
+      display: inline-block;
+      vertical-align: middle;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .ic.md { width: 22px; height: 22px; }
+    .ic.lg { width: 28px; height: 28px; }
+    .ic.xl { width: 56px; height: 56px; }
+    .ic.gold { filter: brightness(0) saturate(100%) invert(88%) sepia(42%) saturate(1200%) hue-rotate(355deg) brightness(104%); }
+    .ic.red { filter: brightness(0) saturate(100%) invert(48%) sepia(88%) saturate(2200%) hue-rotate(332deg) brightness(102%); }
+    .ic.cyan { filter: brightness(0) saturate(100%) invert(76%) sepia(48%) saturate(1500%) hue-rotate(168deg) brightness(102%); }
     html, body {
       width: 100%;
       height: 100%;
@@ -445,8 +459,14 @@
   <div id="app">
     <header class="top-bar">
       <div class="bar-left">
-        <a class="back-link" href="./index.html">← Portal</a>
-        <div class="logo">⚔️ TEBAS SAMURAI!</div>
+        <a class="back-link" href="./index.html">
+          <img class="ic" src="./assets/ui/ic_system_home-ring.svg" alt="" />
+          <span>Portal</span>
+        </a>
+        <div class="logo" style="display:inline-flex;align-items:center;gap:8px">
+          <img class="ic md cyan" src="./assets/ui/ic_status_katana-sharpen-buff.svg" alt="" />
+          <span>TEBAS SAMURAI!</span>
+        </div>
         <div class="room-pill">
           <span id="ws-dot" class="ws-dot"></span>
           <span>ROOM</span>
@@ -454,9 +474,18 @@
         </div>
       </div>
       <div class="bar-right">
-        <button id="btn-mute" class="hud-btn" type="button">🔊 Suara: ON</button>
-        <button id="btn-fs" class="hud-btn" type="button">⛶ Fullscreen</button>
-        <button id="btn-lobby-top" class="hud-btn" type="button" style="display:none">🏠 Lobi</button>
+        <button id="btn-mute" class="hud-btn" type="button">
+          <img class="ic" id="mute-ic" src="./assets/ui/ic_media_volume-step-plus.svg" alt="" />
+          <span id="mute-lbl">Suara: ON</span>
+        </button>
+        <button id="btn-fs" class="hud-btn" type="button">
+          <img class="ic" src="./assets/ui/ic_system_maximize_01.svg" alt="" />
+          <span>Fullscreen</span>
+        </button>
+        <button id="btn-lobby-top" class="hud-btn" type="button" style="display:none">
+          <img class="ic" src="./assets/ui/ic_system_home-ring.svg" alt="" />
+          <span>Lobi</span>
+        </button>
       </div>
     </header>
 
@@ -464,14 +493,17 @@
       <!-- 1. LOBBY -->
       <section id="screen-lobby" class="screen visible">
         <div class="lobby-left">
-          <h2>📱 SCAN JADI PEDANG KATANA</h2>
+          <h2 style="display:inline-flex;align-items:center;gap:8px">
+            <img class="ic md cyan" src="./assets/ui/ic_item_smartphone-notch-front.svg" alt="" />
+            <span>SCAN JADI KATANA</span>
+          </h2>
           <div class="qr-frame">
             <canvas id="qr-canvas" width="220" height="220"></canvas>
           </div>
           <div id="room-code-big" class="room-big">----</div>
           <div id="ctrl-url-text" class="ctrl-url">samurai-ctrl.html</div>
           <div style="font-size:12px;color:#cbd5e1;line-height:1.45">
-            Scan pakai HP (1–4 samurai), arahkan HP ke tengah TV, tekan <strong>Kalibrasi</strong> lalu ayunkan seperti katana!
+            Scan pakai HP (1–4 samurai). Default <strong>Touchpad 1:1</strong> (geser layar HP dengan presisi), atau ganti ke <strong>Gyro Halus</strong>.
           </div>
         </div>
 
@@ -479,17 +511,23 @@
           <div class="lobby-hero">
             <h1>HP JADI <span>PEDANG KATANA</span><br />TEBAS SEMUA BUAH!</h1>
             <p>
-              Ayunkan HP ke layar TV untuk membelah semangka, jeruk, nanas, hingga buah emas kombo! Hati-hati jangan menebas <strong>Bom Besi</strong>.
+              Geser atau ayunkan HP untuk membelah semangka, jeruk, nanas, hingga bintang emas kombo di layar TV! Hindari <strong>Bom Besi</strong>.
             </p>
           </div>
 
           <div class="mode-row">
             <button id="mode-classic" class="mode-btn selected" type="button">
-              <strong>⚔️ Mode Klasik (3 Nyawa)</strong>
+              <strong style="display:inline-flex;align-items:center;gap:7px">
+                <img class="ic red" src="./assets/ui/ic_status_affection-up.svg" alt="" />
+                <span>Mode Klasik (3 Nyawa)</span>
+              </strong>
               <small>Jangan lewatkan buah &amp; hindari bom!</small>
             </button>
             <button id="mode-blitz" class="mode-btn" type="button">
-              <strong>⏱️ Mode Blitz (60 Detik)</strong>
+              <strong style="display:inline-flex;align-items:center;gap:7px">
+                <img class="ic gold" src="./assets/ui/ic_item_alarm-clock-twinbell.svg" alt="" />
+                <span>Mode Blitz (60 Detik)</span>
+              </strong>
               <small>Tebas sebanyak-banyaknya! Bom -15 poin.</small>
             </button>
           </div>
@@ -498,10 +536,12 @@
 
           <div class="lobby-actions">
             <button id="btn-start" class="btn-big btn-start" type="button" disabled>
-              ⚔️ MULAI MENEBAS!
+              <img class="ic md" src="./assets/ui/ic_status_katana-sharpen-buff.svg" alt="" />
+              <span>MULAI MENEBAS!</span>
             </button>
             <button id="btn-add-demo" class="btn-big btn-demo" type="button">
-              🖱️ + Pemain Mouse (Demo)
+              <img class="ic md gold" src="./assets/ui/ic_input_mouse-left_01.svg" alt="" />
+              <span id="demo-btn-lbl">+ Pemain Mouse (Demo)</span>
             </button>
           </div>
         </div>
@@ -512,20 +552,26 @@
         <canvas id="dojo-canvas"></canvas>
         <div class="play-hud-overlay">
           <div id="scores-strip" class="scores-strip"></div>
-          <div id="match-pill" class="match-pill">❤️❤️❤️</div>
+          <div id="match-pill" class="match-pill" style="display:inline-flex;align-items:center;gap:6px"></div>
         </div>
-        <div id="frenzy-banner" class="frenzy-banner">🌟 FRENZY BUAH EMAS! 🌟</div>
+        <div id="frenzy-banner" class="frenzy-banner">FRENZY BINTANG EMAS!</div>
       </section>
 
       <!-- 3. GAME OVER -->
       <section id="screen-gameover" class="screen">
-        <div style="font-size:66px">🏯</div>
+        <img class="ic xl gold" src="./assets/ui/ic_achievement_trophy-bronze-cup_01.svg" alt="" />
         <h1 id="go-title" style="font-size:clamp(32px,5vw,54px);font-weight:950;color:#fde047">MASTER SAMURAI!</h1>
         <p id="go-sub" style="font-size:17px;color:#e7e5e4;font-weight:700">Pertarungan dojo selesai!</p>
         <div id="podium-list" class="podium-list"></div>
         <div class="lobby-actions" style="justify-content:center">
-          <button id="btn-play-again" class="btn-big btn-start" type="button">🔁 TEBAS LAGI</button>
-          <button id="btn-back-lobby" class="btn-big btn-demo" type="button">🏠 KEMBALI KE LOBI</button>
+          <button id="btn-play-again" class="btn-big btn-start" type="button">
+            <img class="ic md" src="./assets/ui/ic_system_retry-plus-loop.svg" alt="" />
+            <span>TEBAS LAGI</span>
+          </button>
+          <button id="btn-back-lobby" class="btn-big btn-demo" type="button">
+            <img class="ic md gold" src="./assets/ui/ic_system_home-ring.svg" alt="" />
+            <span>KEMBALI KE LOBI</span>
+          </button>
         </div>
       </section>
     </main>
@@ -782,13 +828,13 @@
       // 3. FRUITS CATALOG & ROOM SETUP
       // ================================================================
       const FRUIT_TYPES = [
-        { emoji: "🍉", r: 44, outer: "#15803d", inner: "#ef4444", juice: "#f87171", pts: 10 },
-        { emoji: "🍊", r: 36, outer: "#ea580c", inner: "#fb923c", juice: "#fdba74", pts: 10 },
-        { emoji: "🍍", r: 42, outer: "#ca8a04", inner: "#fde047", juice: "#fef08a", pts: 15 },
-        { emoji: "🥝", r: 33, outer: "#78350f", inner: "#84cc16", juice: "#bef264", pts: 12 },
-        { emoji: "🍎", r: 35, outer: "#b91c1c", inner: "#fef2f2", juice: "#fca5a5", pts: 10 },
-        { emoji: "🍓", r: 31, outer: "#e11d48", inner: "#fb7185", juice: "#fda4af", pts: 15 },
-        { emoji: "🥥", r: 37, outer: "#713f12", inner: "#f8fafc", juice: "#e2e8f0", pts: 12 }
+        { kind: "watermelon", r: 44, outer: "#15803d", inner: "#ef4444", juice: "#f87171", pts: 10 },
+        { kind: "orange", r: 36, outer: "#ea580c", inner: "#fb923c", juice: "#fdba74", pts: 10 },
+        { kind: "pineapple", r: 42, outer: "#ca8a04", inner: "#fde047", juice: "#fef08a", pts: 15 },
+        { kind: "kiwi", r: 33, outer: "#78350f", inner: "#84cc16", juice: "#bef264", pts: 12 },
+        { kind: "apple", r: 35, outer: "#b91c1c", inner: "#fef2f2", juice: "#fca5a5", pts: 10 },
+        { kind: "strawberry", r: 32, outer: "#e11d48", inner: "#fb7185", juice: "#fda4af", pts: 15 },
+        { kind: "coconut", r: 37, outer: "#713f12", inner: "#f8fafc", juice: "#e2e8f0", pts: 12 }
       ];
 
       function generateRoomCode() {
@@ -909,10 +955,10 @@
         for (let s = 1; s <= MAX_PLAYERS; s++) {
           const p = bySlot.get(s);
           if (p) {
-            const sub = p.isDemo ? "🖱️ Mouse Demo" : p.isHost ? `👑 Host • ${p.bladeName}` : p.bladeName;
+            const sub = p.isDemo ? "Mouse Demo" : p.isHost ? `Host • ${p.bladeName}` : p.bladeName;
             html += `
               <div class="slot-card filled" style="--pcolor:${p.color}">
-                <div class="slot-blade">⚔️</div>
+                <div class="slot-blade"><img class="ic md" src="./assets/ui/ic_status_katana-sharpen-buff.svg" alt="" /></div>
                 <div>
                   <div class="slot-name">${escapeHtml(p.name)}</div>
                   <div class="slot-sub">P${p.slot} • ${sub}</div>
@@ -921,7 +967,7 @@
           } else {
             html += `
               <div class="slot-card">
-                <div class="slot-blade">➕</div>
+                <div class="slot-blade" style="color:#78716c;font-weight:900">+</div>
                 <div>
                   <div class="slot-name" style="color:#78716c">Slot Samurai ${s}</div>
                   <div class="slot-sub">Menunggu HP scan QR...</div>
@@ -936,15 +982,22 @@
       function renderHudScores() {
         scoresStrip.innerHTML = getOrderedPlayers().map((p) => `
           <div class="s-chip" style="--pcolor:${p.color}">
-            <div class="who">⚔️ ${escapeHtml(p.name)}</div>
+            <div class="who" style="display:inline-flex;align-items:center;gap:6px">
+              <img class="ic" src="./assets/ui/ic_status_katana-sharpen-buff.svg" alt="" />
+              <span>${escapeHtml(p.name)}</span>
+            </div>
             <div class="pts">${p.score}</div>
           </div>
         `).join("");
 
         if (gameMode === "classic") {
-          matchPill.textContent = "❤️".repeat(Math.max(0, sharedLives)) + "🖤".repeat(Math.max(0, 3 - sharedLives));
+          let hHtml = "";
+          for (let i = 0; i < 3; i++) {
+            hHtml += `<img class="ic md ${i < sharedLives ? "red" : ""}" style="opacity:${i < sharedLives ? 1 : 0.24}" src="./assets/ui/ic_status_affection-up.svg" alt="" />`;
+          }
+          matchPill.innerHTML = hHtml;
         } else {
-          matchPill.textContent = `⏱️ ${Math.max(0, Math.ceil(blitzTimeLeft))}s`;
+          matchPill.innerHTML = `<img class="ic md gold" src="./assets/ui/ic_item_alarm-clock-twinbell.svg" alt="" /><span>${Math.max(0, Math.ceil(blitzTimeLeft))}s</span>`;
         }
       }
 
@@ -1096,18 +1149,18 @@
 
         const ranked = getOrderedPlayers().sort((a, b) => b.score - a.score);
         const top = ranked[0];
-        goTitle.textContent = top ? `⚔️ ${top.name} MASTER DOJO!` : "PERTARUNGAN SELESAI!";
+        goTitle.textContent = top ? `${top.name} — MASTER DOJO!` : "PERTARUNGAN SELESAI!";
         goSub.textContent = gameMode === "classic"
           ? `Mode Klasik • Total tebasan tertinggi: ${top ? top.slicedCount : 0} buah`
           : `Mode Blitz 60 Detik • Skor tertinggi: ${top ? top.score : 0} poin`;
 
-        const medals = ["🥇", "🥈", "🥉", "4️⃣"];
         podiumList.innerHTML = ranked.map((p, i) => `
           <div class="podium-row ${i === 0 ? "rank-1" : ""}" style="--pcolor:${p.color}">
             <div style="display:flex;align-items:center;gap:12px">
-              <span style="font-size:24px">${medals[i] || "•"}</span>
-              <span>⚔️ ${escapeHtml(p.name)}</span>
-              <span style="font-size:13px;color:#94a3b8">(${p.slicedCount} buah • Max Combo ${p.maxCombo}×)</span>
+              <span style="min-width:28px;color:#fde047">#${i + 1}</span>
+              <img class="ic md" src="./assets/ui/${i === 0 ? "ic_achievement_crown-bronze_01.svg" : "ic_status_katana-sharpen-buff.svg"}" alt="" />
+              <span>${escapeHtml(p.name)}</span>
+              <span style="font-size:13px;color:#94a3b8">(${p.slicedCount} buah • Max Combo ${p.maxCombo}x)</span>
             </div>
             <div style="color:#fde047">${p.score} POIN</div>
           </div>
@@ -1145,7 +1198,7 @@
             r: (isBomb ? 38 : isGolden ? 40 : ft.r) * scale,
             isBomb,
             isGolden,
-            emoji: isBomb ? "💣" : isGolden ? "🌟" : ft.emoji,
+            kind: isBomb ? "bomb" : isGolden ? "golden" : ft.kind,
             outer: isBomb ? "#1f2937" : isGolden ? "#f59e0b" : ft.outer,
             inner: isBomb ? "#ef4444" : isGolden ? "#fef08a" : ft.inner,
             juice: isBomb ? "#f97316" : isGolden ? "#fde047" : ft.juice,
@@ -1367,26 +1420,27 @@
               if (p.comboTimer <= 0) p.comboCount = 0;
             }
 
-            // Smooth cursor interpolation
+            // Smooth cursor interpolation (responsive for both Touchpad 1:1 & Gyro Halus)
             const prevX = p.nx * w;
             const prevY = p.ny * h;
-            const lerp = p.isDemo ? 0.65 : 0.42;
+            const lerp = p.isDemo ? 0.72 : 0.62;
             p.nx += (p.targetNx - p.nx) * lerp;
             p.ny += (p.targetNy - p.ny) * lerp;
             const curX = p.nx * w;
             const curY = p.ny * h;
 
             const speedPx = Math.hypot(curX - prevX, curY - prevY) / Math.max(0.008, dt);
-            const activeSlice = p.slashing || speedPx > Math.min(w, h) * 0.42;
-            if (speedPx > Math.min(w, h) * 1.15) sfxWhoosh();
+            const activeSlice = p.slashing || speedPx > Math.min(w, h) * 0.14;
+            if (speedPx > Math.min(w, h) * 0.95) sfxWhoosh();
 
             p.trail.push({ x: curX, y: curY, t: now, sharp: activeSlice });
             p.trail = p.trail.filter((pt) => now - pt.t < 200);
 
-            if (activeSlice && Math.hypot(curX - prevX, curY - prevY) > 4) {
+            if (activeSlice && Math.hypot(curX - prevX, curY - prevY) > 2.5) {
               const ang = Math.atan2(curY - prevY, curX - prevX);
               for (const f of fruits) {
-                if (!f.sliced && segCircleHit(prevX, prevY, curX, curY, f.x, f.y, f.r * 1.15)) {
+                const hitMul = f.isBomb ? 0.85 : 1.32;
+                if (!f.sliced && segCircleHit(prevX, prevY, curX, curY, f.x, f.y, f.r * hitMul)) {
                   sliceFruit(f, p, ang);
                 }
               }
@@ -1410,7 +1464,7 @@
                 sharedLives = Math.max(0, sharedLives - 1);
                 flashColor = "#ef4444";
                 flashAlpha = 0.25;
-                popups.push({ x: Math.max(80, Math.min(w - 80, f.x)), y: h - 50, text: "✕ LEWAT!", color: "#f87171", life: 0.9, scale: 1.1 });
+                popups.push({ x: Math.max(80, Math.min(w - 80, f.x)), y: h - 50, text: "LEWAT!", color: "#f87171", life: 0.9, scale: 1.1 });
                 renderHudScores();
                 if (sharedLives <= 0) {
                   endGame();
@@ -1479,31 +1533,106 @@
             ctx.restore();
           }
 
-          // Draw intact fruits & bombs
+          // Draw intact fruits & bombs with crisp custom vector art (no emojis!)
           for (const f of fruits) {
             ctx.save();
             ctx.translate(f.x, f.y);
             ctx.rotate(f.rot);
+            const r = f.r;
 
-            if (f.isGolden) {
-              ctx.shadowColor = "#fde047";
-              ctx.shadowBlur = 24;
-            } else if (f.isBomb) {
+            if (f.kind === "bomb") {
               ctx.shadowColor = "#ef4444";
               ctx.shadowBlur = 18;
-            }
-
-            ctx.font = `${Math.round(f.r * 2.05)}px system-ui`;
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-            ctx.fillText(f.emoji, 0, 0);
-
-            // Animated spark on bomb
-            if (f.isBomb) {
-              ctx.fillStyle = Math.random() > 0.5 ? "#fde047" : "#f97316";
+              const bg = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, 0, r);
+              bg.addColorStop(0, "#4b5563");
+              bg.addColorStop(0.6, "#1f2937");
+              bg.addColorStop(1, "#090d16");
+              ctx.fillStyle = bg;
+              ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+              ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 3; ctx.stroke();
+              // Danger X emblem
+              ctx.strokeStyle = "#f87171"; ctx.lineWidth = Math.max(3, r * 0.14); ctx.lineCap = "round";
               ctx.beginPath();
-              ctx.arc(f.r * 0.45, -f.r * 0.72, 5 + Math.random() * 6, 0, Math.PI * 2);
-              ctx.fill();
+              ctx.moveTo(-r * 0.32, -r * 0.32); ctx.lineTo(r * 0.32, r * 0.32);
+              ctx.moveTo(r * 0.32, -r * 0.32); ctx.lineTo(-r * 0.32, r * 0.32);
+              ctx.stroke();
+              // Cap & fuse
+              ctx.fillStyle = "#374151";
+              ctx.fillRect(-r * 0.24, -r * 1.12, r * 0.48, r * 0.24);
+              ctx.strokeStyle = "#d97706"; ctx.lineWidth = 4;
+              ctx.beginPath(); ctx.moveTo(0, -r * 1.12); ctx.quadraticCurveTo(r * 0.35, -r * 1.45, r * 0.55, -r * 1.2); ctx.stroke();
+              ctx.fillStyle = Math.random() > 0.5 ? "#fde047" : "#f97316";
+              ctx.beginPath(); ctx.arc(r * 0.55, -r * 1.2, 5 + Math.random() * 6, 0, Math.PI * 2); ctx.fill();
+            } else if (f.kind === "golden") {
+              ctx.shadowColor = "#fde047";
+              ctx.shadowBlur = 26;
+              ctx.fillStyle = "#fde047";
+              ctx.strokeStyle = "#b45309";
+              ctx.lineWidth = 3;
+              ctx.beginPath();
+              for (let s = 0; s < 10; s++) {
+                const rad = s % 2 === 0 ? r * 1.05 : r * 0.48;
+                const a = (s * Math.PI) / 5 - Math.PI / 2;
+                if (s === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+                else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+              }
+              ctx.closePath(); ctx.fill(); ctx.stroke();
+            } else {
+              // Fruit body with glossy highlight
+              ctx.shadowColor = "rgba(0,0,0,0.45)";
+              ctx.shadowBlur = 12;
+              const fg = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.12, 0, 0, r);
+              if (f.kind === "watermelon") {
+                fg.addColorStop(0, "#4ade80"); fg.addColorStop(0.55, "#16a34a"); fg.addColorStop(1, "#14532d");
+              } else if (f.kind === "orange") {
+                fg.addColorStop(0, "#fdba74"); fg.addColorStop(0.55, "#f97316"); fg.addColorStop(1, "#c2410c");
+              } else if (f.kind === "pineapple") {
+                fg.addColorStop(0, "#fef08a"); fg.addColorStop(0.6, "#eab308"); fg.addColorStop(1, "#a16207");
+              } else if (f.kind === "kiwi") {
+                fg.addColorStop(0, "#a3e635"); fg.addColorStop(0.65, "#65a30d"); fg.addColorStop(1, "#713f12");
+              } else if (f.kind === "apple") {
+                fg.addColorStop(0, "#f87171"); fg.addColorStop(0.55, "#dc2626"); fg.addColorStop(1, "#7f1d1d");
+              } else if (f.kind === "strawberry") {
+                fg.addColorStop(0, "#fb7185"); fg.addColorStop(0.55, "#e11d48"); fg.addColorStop(1, "#881337");
+              } else {
+                fg.addColorStop(0, "#a16207"); fg.addColorStop(0.6, "#78350f"); fg.addColorStop(1, "#451a03");
+              }
+              ctx.fillStyle = fg;
+              ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+              ctx.shadowBlur = 0;
+
+              // Detail stripes / seeds / leaves
+              if (f.kind === "watermelon") {
+                ctx.strokeStyle = "#14532d"; ctx.lineWidth = r * 0.14;
+                for (const ox of [-0.45, 0, 0.45]) {
+                  ctx.beginPath(); ctx.arc(ox * r, 0, r * 0.85, -1.1, 1.1); ctx.stroke();
+                }
+              } else if (f.kind === "pineapple") {
+                // Green spiky crown
+                ctx.fillStyle = "#16a34a";
+                for (const dx of [-0.35, 0, 0.35]) {
+                  ctx.beginPath();
+                  ctx.moveTo(dx * r - r * 0.18, -r * 0.8);
+                  ctx.lineTo(dx * r, -r * 1.45);
+                  ctx.lineTo(dx * r + r * 0.18, -r * 0.8);
+                  ctx.closePath(); ctx.fill();
+                }
+              } else if (f.kind === "apple" || f.kind === "orange") {
+                ctx.fillStyle = "#22c55e";
+                ctx.beginPath(); ctx.ellipse(r * 0.25, -r * 0.92, r * 0.3, r * 0.14, -0.45, 0, Math.PI * 2); ctx.fill();
+              } else if (f.kind === "strawberry") {
+                ctx.fillStyle = "#fef08a";
+                for (let k = 0; k < 6; k++) {
+                  const a = (k / 6) * Math.PI * 2;
+                  ctx.beginPath(); ctx.arc(Math.cos(a) * r * 0.45, Math.sin(a) * r * 0.45, 2.5, 0, Math.PI * 2); ctx.fill();
+                }
+                ctx.fillStyle = "#22c55e";
+                ctx.beginPath(); ctx.ellipse(0, -r * 0.85, r * 0.45, r * 0.18, 0, 0, Math.PI * 2); ctx.fill();
+              }
+
+              // Glossy specular shine
+              ctx.fillStyle = "rgba(255,255,255,0.3)";
+              ctx.beginPath(); ctx.ellipse(-r * 0.32, -r * 0.34, r * 0.28, r * 0.14, -0.6, 0, Math.PI * 2); ctx.fill();
             }
             ctx.restore();
           }
@@ -1617,22 +1746,27 @@
       btnBackLobby.addEventListener("click", goToLobby);
       btnLobbyTop.addEventListener("click", goToLobby);
 
+      const demoBtnLbl = document.getElementById("demo-btn-lbl");
+      const muteIc = document.getElementById("mute-ic");
+      const muteLbl = document.getElementById("mute-lbl");
+
       btnAddDemo.addEventListener("click", () => {
         ensureAudio();
         if (players.has("demo_mouse")) {
           players.delete("demo_mouse");
           assignHost();
           renderLobby();
-          btnAddDemo.textContent = "🖱️ + Pemain Mouse (Demo)";
+          demoBtnLbl.textContent = "+ Pemain Mouse (Demo)";
         } else {
           upsertPlayer("demo_mouse", "MOUSE PC", true);
-          btnAddDemo.textContent = "✕ Hapus Pemain Mouse";
+          demoBtnLbl.textContent = "Hapus Pemain Mouse";
         }
       });
 
       btnMute.addEventListener("click", () => {
         muted = !muted;
-        btnMute.textContent = muted ? "🔇 Suara: OFF" : "🔊 Suara: ON";
+        muteLbl.textContent = muted ? "Suara: OFF" : "Suara: ON";
+        muteIc.src = muted ? "./assets/ui/ic_media_volume-step-minus.svg" : "./assets/ui/ic_media_volume-step-plus.svg";
       });
 
       btnFs.addEventListener("click", () => {
