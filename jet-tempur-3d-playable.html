@@ -952,6 +952,137 @@
       border-color: rgba(148, 163, 184, 0.3);
     }
 
+    #btn-touch-mega {
+      border-color: rgba(249, 115, 22, 0.55);
+      color: #fed7aa;
+    }
+
+    #btn-touch-mega.ready {
+      border-color: #fde047;
+      background: linear-gradient(135deg, rgba(234, 88, 12, 0.85), rgba(217, 119, 6, 0.85));
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(251, 146, 60, 0.75);
+      animation: megaPulse 0.9s ease-in-out infinite alternate;
+    }
+
+    #btn-touch-mega.empty {
+      opacity: 0.42;
+      border-color: rgba(148, 163, 184, 0.28);
+      animation: none;
+    }
+
+    @keyframes megaPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.04); }
+    }
+
+    /* Baris Koin & Level Senjata di bawah Skor */
+    #coin-weapon-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #fde047;
+    }
+
+    #weapon-lv-badge {
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(56, 189, 248, 0.25);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      color: #bae6fd;
+      font-size: 8.5px;
+    }
+
+    /* Progress Level menuju Bos di tengah atas */
+    #level-progress-wrap {
+      position: absolute;
+      top: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 118px;
+      pointer-events: none;
+      text-align: center;
+    }
+
+    #level-progress-label {
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #cbd5e1;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+      margin-bottom: 2px;
+    }
+
+    .level-bar-track {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+    }
+
+    #level-bar-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #facc15);
+      transition: width 0.15s linear;
+    }
+
+    /* HUD Darah Bos (muncul saat duel Bos di ujung track) */
+    #boss-hud {
+      position: absolute;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(68%, 230px);
+      padding: 6px 10px 7px;
+      border-radius: 10px;
+      background: rgba(69, 10, 10, 0.82);
+      border: 1px solid rgba(248, 113, 113, 0.65);
+      box-shadow: 0 0 18px rgba(220, 38, 38, 0.5);
+      backdrop-filter: blur(5px);
+      display: none;
+      pointer-events: none;
+      z-index: 8;
+    }
+
+    #boss-hud.visible {
+      display: block;
+    }
+
+    .boss-hud-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 8.5px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #fecaca;
+      margin-bottom: 4px;
+    }
+
+    .boss-hp-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+
+    #boss-hp-fill {
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ef4444, #f97316, #fde047);
+      transition: width 0.12s ease-out;
+    }
+
     #error-fallback {
       position: absolute;
       inset: 0;
@@ -981,8 +1112,9 @@
     <div id="hud">
       <div class="hud-row top">
         <div class="corner-stat">
-          <div class="stat-label"><span>Skor</span><span id="wave-tag">G1</span></div>
+          <div class="stat-label"><span>Skor</span><span id="wave-tag">LV1</span></div>
           <div id="score-val" class="stat-value">0</div>
+          <div id="coin-weapon-row"><span id="coin-val">🪙 0</span><span id="weapon-lv-badge">W1</span></div>
         </div>
         <div class="corner-stat right">
           <div class="stat-label"><span id="mute-indicator">BISU</span><span>Kecepatan</span></div>
@@ -991,8 +1123,16 @@
       </div>
 
       <div id="hud-pilot-pill">GARUDA-01 • FALCON</div>
+      <div id="level-progress-wrap">
+        <div id="level-progress-label">LV 1 • BOS 0%</div>
+        <div class="level-bar-track"><div id="level-bar-fill"></div></div>
+      </div>
+      <div id="boss-hud">
+        <div class="boss-hud-head"><span id="boss-name-label">SKY DREADNOUGHT</span><span id="boss-hp-text">100%</span></div>
+        <div class="boss-hp-track"><div id="boss-hp-fill"></div></div>
+      </div>
       <div id="cliff-warning">⚠ AWAS TEBING!</div>
-      <div id="wave-banner">GELOMBANG 1</div>
+      <div id="wave-banner">LEVEL 1</div>
 
       <div class="hud-row bottom">
         <div class="corner-stat">
@@ -1032,6 +1172,10 @@
           <button id="btn-dir-down" class="touch-dir-btn dpad-down" type="button" data-dir="down" aria-label="Menukik">▼</button>
         </div>
         <div class="action-pad">
+          <button id="btn-touch-mega" class="touch-act-btn empty" type="button" aria-label="Roket Besar">
+            <span class="act-ico">🚀</span>
+            <span id="touch-mega-label">ROKET (0)</span>
+          </button>
           <button id="btn-touch-turbo" class="touch-act-btn" type="button" aria-label="Turbo">
             <span class="act-ico">⚡</span>
             <span>TURBO</span>
@@ -1240,15 +1384,15 @@
        * Ubah parameter di sini untuk mengatur skala dunia, kepadatan pohon, & aksi.
        * ========================================================================= */
       const CONFIG = {
-        loopLength: 1920,       // Panjang 1 siklus penuh (4 zona x 480 unit agar tidak terasa berulang)
-        zoneCount: 4,           // 4 zona berbeda: Sungai Lurus, Ngarai Sempit, Kelokan Tajam, Sungai Lebar + Pulau
+        loopLength: 2880,       // Panjang 1 siklus penuh (6 zona x 480 unit, makin panjang & bervariasi sampai Arena Bos)
+        zoneCount: 6,           // 6 zona: Sungai Lurus, Ngarai Sempit, Kelokan Tajam, Pulau Batu, Jeram Berkelok, Arena Bos
         zoneLength: 480,        // Panjang tiap zona
         riverHalfWidth: 21.5,   // Lebar sungai dasar
         waterLevel: 1.85,       // Tinggi muka air sungai (penuh sampai kaki pantai/tebing)
         terrainHalfWidth: 210,  // Lebar medan kiri & kanan dari pusat sungai
         terrainSegmentsS: 96,   // Resolusi mesh sepanjang sungai per zona (96 x 64)
         terrainSegmentsX: 64,   // Resolusi mesh melintang sungai
-        treesPerSegment: 6500,  // 6.500 pohon x 4 zona = 26.000 pohon (hanya 2-3 zona aktif di kamera)
+        treesPerSegment: 5000,  // 5.000 pohon x 6 zona = 30.000 pohon (hanya 2-3 zona aktif di kamera)
         treeChunksPerSegment: 2,// Dibagi 2 chunk frustum-culled per zona
         jetSpeed: 64,           // Kecepatan terbang jet (unit/detik)
         jetBaseAltitude: 17.5,  // Ketinggian terbang dasar di atas sungai
@@ -1853,7 +1997,7 @@
           return smoothstep(sStart, sStart + fade, sw) * (1.0 - smoothstep(sEnd - fade, sEnd, sw));
         }
 
-        // Info zona untuk medan, rintangan, & tampilan HUD
+        // Info zona untuk medan, rintangan, & tampilan HUD (6 zona x 480 = 2880 unit)
         function getZoneInfo(s) {
           const sw = wrapS(s);
           const straight = zoneEnvelope(sw, 0, ZL, 55);
@@ -1861,13 +2005,17 @@
           const sCurve = zoneEnvelope(sw, ZL * 2, ZL * 3, 70);
           const split = zoneEnvelope(sw, ZL * 3, ZL * 4, 65);
           const island = zoneEnvelope(sw, ZL * 3 + 75, ZL * 4 - 75, 55);
+          const rapids = zoneEnvelope(sw, ZL * 4, ZL * 5, 65);
+          const arena = zoneEnvelope(sw, ZL * 5, ZL * 6, 70);
 
-          const index = Math.min(3, Math.floor(sw / ZL));
+          const index = Math.min(5, Math.floor(sw / ZL));
           const names = [
             "ZONA 1 • SUNGAI LURUS",
             "ZONA 2 • NGARAI SEMPIT",
             "ZONA 3 • KELOKAN TAJAM",
-            "ZONA 4 • PULAU BATU"
+            "ZONA 4 • PULAU BATU",
+            "ZONA 5 • JERAM BERKELOK",
+            "ZONA 6 • ARENA BOS"
           ];
           return {
             index,
@@ -1876,18 +2024,20 @@
             narrows,
             sCurve,
             split,
-            island
+            island,
+            rapids,
+            arena
           };
         }
 
         // Posisi X pusat sungai sebagai fungsi jarak maju s (s = -z).
-        // Zona 0 (0..480): sungai lurus kecepatan tinggi; Zona 1: ngarai sempit berkelok halus;
-        // Zona 2: kelokan S tajam; Zona 3: sungai lebar bercabang mengitari pulau batu.
         function getRiverX(s) {
           const sw = wrapS(s);
           const narrows = zoneEnvelope(sw, ZL, ZL * 2, 70);
           const sCurve = zoneEnvelope(sw, ZL * 2, ZL * 3, 75);
           const split = zoneEnvelope(sw, ZL * 3, ZL * 4, 70);
+          const rapids = zoneEnvelope(sw, ZL * 4, ZL * 5, 70);
+          const arena = zoneEnvelope(sw, ZL * 5, ZL * 6, 75);
 
           const narrowsX =
             16.5 * Math.sin(((sw - ZL) / ZL) * Math.PI * 2) +
@@ -1899,7 +2049,13 @@
 
           const splitX = 11.0 * Math.sin(((sw - ZL * 3) / ZL) * Math.PI * 2);
 
-          return narrows * narrowsX + sCurve * sCurveX + split * splitX;
+          const rapidsX =
+            26.0 * Math.sin(((sw - ZL * 4) / ZL) * Math.PI * 4) -
+            12.0 * Math.cos(((sw - ZL * 4) / ZL) * Math.PI * 2);
+
+          const arenaX = 8.0 * Math.sin(((sw - ZL * 5) / ZL) * Math.PI * 2);
+
+          return narrows * narrowsX + sCurve * sCurveX + split * splitX + rapids * rapidsX + arena * arenaX;
         }
 
         function getRiverSlope(s) {
@@ -1912,15 +2068,16 @@
           return (getRiverX(s + eps) - 2 * getRiverX(s) + getRiverX(s - eps)) / (eps * eps);
         }
 
-        // Lebar sungai berubah sesuai karakter zona:
-        // Lurus (lebar ~24.5), Ngarai Sempit (~15.5), Kelokan Tajam (~21.5), Pulau Batu (sangat lebar ~34.5)
+        // Lebar sungai berubah sesuai karakter 6 zona (Arena Bos sangat lebar ~37.5 untuk duel Bos!)
         function getRiverHalfWidth(s) {
           const sw = wrapS(s);
           const straight = zoneEnvelope(sw, 0, ZL, 55);
           const narrows = zoneEnvelope(sw, ZL, ZL * 2, 65);
           const split = zoneEnvelope(sw, ZL * 3, ZL * 4, 65);
-          const ripple = 1.5 * Math.sin(4 * k * sw + 0.4);
-          return CONFIG.riverHalfWidth + straight * 3.0 - narrows * 6.0 + split * 13.0 + ripple;
+          const rapids = zoneEnvelope(sw, ZL * 4, ZL * 5, 65);
+          const arena = zoneEnvelope(sw, ZL * 5, ZL * 6, 70);
+          const ripple = 1.5 * Math.sin(6 * k * sw + 0.4);
+          return CONFIG.riverHalfWidth + straight * 3.0 - narrows * 6.0 + split * 13.0 - rapids * 2.5 + arena * 16.0 + ripple;
         }
 
         function getAltitude(s) {
@@ -3065,10 +3222,19 @@
             { type: "pillar", s: 1285, offset: -9.5, radius: 4.4, height: 35, minWave: 2 },
             { type: "balloon", s: 1365, offset: 8.5, y: 25.0, minWave: 3 },
             // Zona 4: Sungai Lebar + Pulau Batu (1440..1920)
-            { type: "arch", s: 1555, archY: 25.5, minWave: 2 },
+            { type: "arch", s: 1555, archY: 25.5, minWave: 1 },
             { type: "balloon", s: 1675, offset: -18.5, y: 27.0, minWave: 2 },
             { type: "balloon", s: 1715, offset: 18.5, y: 24.5, minWave: 3 },
-            { type: "bridge", s: 1840, deckY: 17.0, minWave: 2 }
+            { type: "bridge", s: 1840, deckY: 17.0, minWave: 2 },
+            // Zona 5: Jeram Ngarai Berkelok (1920..2400)
+            { type: "pillar", s: 2020, offset: -7.5, radius: 4.5, height: 35, minWave: 1 },
+            { type: "arch", s: 2150, archY: 24.5, minWave: 1 },
+            { type: "pillar", s: 2275, offset: 8.0, radius: 4.6, height: 36, minWave: 1 },
+            { type: "balloon", s: 2350, offset: -6.5, y: 26.5, minWave: 2 },
+            // Zona 6: Gerbang Arena Bos (2400..2880) — arena tetap lega di tengah untuk duel Bos
+            { type: "bridge", s: 2450, deckY: 20.5, minWave: 1 },
+            { type: "pillar", s: 2680, offset: -22.0, radius: 4.8, height: 34, minWave: 2 },
+            { type: "pillar", s: 2710, offset: 22.0, radius: 4.8, height: 34, minWave: 2 }
           ];
 
           const items = blueprint.map((cfg, idx) => {
@@ -3293,6 +3459,193 @@
             update,
             shiftLoop
           };
+        }
+
+        return { create };
+      })();
+
+      /* =========================================================================
+       * 2C. MODUL KOIN EMAS 3D (Coins)
+       * Koin berputar sepanjang jalur 6 zona (di jalur terbang, kolong jembatan,
+       * lengkungan batu, & arena bos) untuk menaikkan level tembakan & isi Roket Besar.
+       * ========================================================================= */
+      const Coins = (() => {
+        const L = CONFIG.loopLength;
+
+        function wrapS(v) {
+          return ((v % L) + L) % L;
+        }
+
+        function create(scene) {
+          const root = new THREE.Group();
+          scene.add(root);
+
+          const coinGeo = new THREE.CylinderGeometry(1.55, 1.55, 0.36, 16);
+          coinGeo.rotateX(Math.PI / 2);
+          const rimGeo = new THREE.TorusGeometry(1.48, 0.16, 8, 18);
+
+          const coinMat = new THREE.MeshStandardMaterial({
+            color: 0xfacc15,
+            emissive: 0xd97706,
+            emissiveIntensity: 0.45,
+            roughness: 0.2,
+            metalness: 0.88,
+            envMapIntensity: 1.5
+          });
+          const rimMat = new THREE.MeshStandardMaterial({
+            color: 0xfef08a,
+            emissive: 0xf59e0b,
+            emissiveIntensity: 0.6,
+            roughness: 0.15,
+            metalness: 0.92
+          });
+
+          // Pola garis/busur koin di 6 zona (langsung terlihat di depan jet saat mulai!)
+          const specs = [
+            // Zona 1: Sungai Lurus — 5 koin pembuka langsung di depan jet + 4 koin di bawah jembatan
+            { s: 95, off: 0, y: 17.5 },
+            { s: 122, off: 0, y: 17.5 },
+            { s: 149, off: 0, y: 17.5 },
+            { s: 176, off: 0, y: 15.5 },
+            { s: 205, off: 0, y: 14.0 },
+            { s: 255, off: 4.5, y: 16.5 },
+            { s: 330, off: -5.5, y: 18.0 },
+            { s: 410, off: 3.5, y: 17.5 },
+            // Zona 2: Ngarai Sempit
+            { s: 540, off: -2.0, y: 18.5 },
+            { s: 575, off: 0.0, y: 18.5 },
+            { s: 610, off: 2.0, y: 18.0 },
+            { s: 700, off: -4.5, y: 17.5 },
+            { s: 785, off: 4.5, y: 19.0 },
+            { s: 880, off: 0.0, y: 17.5 },
+            // Zona 3: Kelokan Tajam
+            { s: 1015, off: -7.5, y: 18.5 },
+            { s: 1065, off: -9.0, y: 19.0 },
+            { s: 1120, off: 0.0, y: 18.0 },
+            { s: 1210, off: 8.5, y: 17.5 },
+            { s: 1285, off: 8.5, y: 18.5 },
+            { s: 1375, off: -4.5, y: 17.5 },
+            // Zona 4: Pulau Batu (jalur kiri & kanan pulau)
+            { s: 1525, off: 0.0, y: 18.0 },
+            { s: 1560, off: 0.0, y: 18.5 },
+            { s: 1645, off: -15.0, y: 17.0 },
+            { s: 1685, off: -15.5, y: 17.0 },
+            { s: 1645, off: 15.0, y: 17.0 },
+            { s: 1685, off: 15.5, y: 17.0 },
+            { s: 1810, off: 0.0, y: 14.2 },
+            { s: 1840, off: 0.0, y: 14.0 },
+            // Zona 5: Jeram Berkelok
+            { s: 1985, off: 6.0, y: 18.0 },
+            { s: 2020, off: 6.5, y: 18.5 },
+            { s: 2115, off: 0.0, y: 18.0 },
+            { s: 2150, off: 0.0, y: 18.5 },
+            { s: 2245, off: -7.0, y: 18.0 },
+            { s: 2275, off: -7.5, y: 18.5 },
+            { s: 2365, off: 5.5, y: 17.5 },
+            // Zona 6: Arena Bos (koin pasokan roket besar saat duel Bos!)
+            { s: 2450, off: 0.0, y: 15.5 },
+            { s: 2535, off: -12.0, y: 18.5 },
+            { s: 2575, off: -12.0, y: 18.5 },
+            { s: 2635, off: 12.0, y: 18.5 },
+            { s: 2675, off: 12.0, y: 18.5 },
+            { s: 2760, off: 0.0, y: 18.0 },
+            { s: 2810, off: 0.0, y: 18.0 }
+          ];
+
+          const items = specs.map((sp, i) => {
+            const g = new THREE.Group();
+            const disc = new THREE.Mesh(coinGeo, coinMat);
+            const rim = new THREE.Mesh(rimGeo, rimMat);
+            g.add(disc, rim);
+            const baseX = FlightPath.getRiverX(sp.s) + sp.off;
+            g.position.set(baseX, sp.y, -sp.s);
+            root.add(g);
+            return {
+              s: sp.s,
+              baseX,
+              baseY: sp.y,
+              phase: i * 0.55,
+              group: g,
+              offsetZ: 0,
+              collected: false,
+              pulling: false
+            };
+          });
+
+          function reset() {
+            for (let i = 0; i < items.length; i++) {
+              const it = items[i];
+              it.collected = false;
+              it.pulling = false;
+              it.offsetZ = 0;
+              it.group.position.set(it.baseX, it.baseY, -it.s);
+              it.group.scale.set(1, 1, 1);
+              it.group.visible = true;
+            }
+          }
+
+          function shiftLoop(loopLength) {
+            for (let i = 0; i < items.length; i++) {
+              items[i].offsetZ += loopLength;
+            }
+          }
+
+          function update(dt, elapsed, player, callbacks) {
+            const ps = player.state.s;
+            const pPos = player.mesh.position;
+            const alive = player.state.alive;
+
+            for (let i = 0; i < items.length; i++) {
+              const it = items[i];
+              const baseZ = -it.s + it.offsetZ;
+              let bestZ = baseZ;
+              let bestDelta = ps + baseZ;
+
+              if (bestDelta < -140) {
+                bestZ = baseZ - L;
+                bestDelta = ps + bestZ;
+              } else if (bestDelta > L - 140) {
+                bestZ = baseZ + L;
+                bestDelta = ps + bestZ;
+              }
+
+              // Reset koin ketika sudah jauh di belakang agar muncul lagi di putaran berikutnya
+              if (it.collected && bestDelta > 260) {
+                it.collected = false;
+                it.pulling = false;
+                it.group.position.set(it.baseX, it.baseY, bestZ);
+              }
+
+              const inRange = !it.collected && bestDelta > -55 && bestDelta < 460;
+              it.group.visible = inRange;
+              if (!inRange) continue;
+
+              const bobY = it.baseY + Math.sin(elapsed * 3.4 + it.phase) * 0.85;
+              it.group.rotation.y = elapsed * 3.2 + it.phase;
+
+              if (!it.pulling) {
+                it.group.position.set(it.baseX, bobY, bestZ);
+              }
+
+              if (alive) {
+                const dist = it.group.position.distanceTo(pPos);
+                if (dist < 15.5) {
+                  it.pulling = true;
+                  it.group.position.lerp(pPos, Math.min(1, dt * 14.0));
+                }
+                if (dist < 6.8) {
+                  it.collected = true;
+                  it.pulling = false;
+                  it.group.visible = false;
+                  if (callbacks && callbacks.onCoinCollect) {
+                    callbacks.onCoinCollect(pPos.clone());
+                  }
+                }
+              }
+            }
+          }
+
+          return { update, reset, shiftLoop };
         }
 
         return { create };
@@ -4988,7 +5341,341 @@
           return { mesh, state, spawnForWave, deactivate, destroy, update, shiftLoop };
         }
 
-        return { createPlayer, createEnemy, createTank, JET_ROSTER, PILOT_ROSTER, getJetDef, getPilotDef };
+        // Membangun Pesawat Bos Raksasa (Sky Dreadnought / Benteng Terbang 4-Mesin)
+        function buildBossModel(pbr) {
+          const group = new THREE.Group();
+
+          const hullMat = makeJetPaintMaterial(pbr.enemyPaint);
+          hullMat.color.setHex(0x3f2228);
+          const armorMat = makeJetPaintMaterial(pbr.enemyWingPaint);
+          armorMat.color.setHex(0x1f2937);
+          const trimMat = new THREE.MeshStandardMaterial({
+            color: 0xef4444,
+            emissive: 0x991b1b,
+            emissiveIntensity: 0.45,
+            roughness: 0.3,
+            metalness: 0.45
+          });
+          const coreMat = new THREE.MeshStandardMaterial({
+            color: 0xfef08a,
+            emissive: 0xf97316,
+            emissiveIntensity: 1.4,
+            roughness: 0.15,
+            metalness: 0.2
+          });
+          const canopyMat = new THREE.MeshStandardMaterial({
+            color: 0xf97316,
+            emissive: 0x7c2d12,
+            emissiveIntensity: 0.5,
+            roughness: 0.1,
+            metalness: 0.5,
+            envMapIntensity: 1.8
+          });
+          const nozzleMat = makeEngineMetalMaterial(pbr.engineMetal, 0x334155);
+          const flameMat = createAfterburnerMaterial(false);
+
+          // 1. Badan Utama Benteng Terbang
+          const mainHull = new THREE.Mesh(buildCurvedFuselageGeometry(14.5, 14, 16), hullMat);
+          mainHull.scale.set(2.2, 1.55, 1.12);
+          group.add(mainHull);
+
+          // Sayap Utama Raksasa Berlapis Baja
+          const wingGeo = buildExtrudedFin(
+            [
+              [0.0, -3.2],
+              [11.8, 1.8],
+              [11.2, 4.4],
+              [0.0, 3.6]
+            ],
+            0.42
+          );
+          wingGeo.rotateX(Math.PI / 2);
+          const rightWing = new THREE.Mesh(wingGeo, armorMat);
+          rightWing.position.set(1.8, 0.15, 0.4);
+          const leftWing = new THREE.Mesh(wingGeo, armorMat);
+          leftWing.scale.x = -1;
+          leftWing.position.set(-1.8, 0.15, 0.4);
+          group.add(rightWing, leftWing);
+
+          // Garis merah menyala di tepi depan sayap
+          const stripGeo = new THREE.BoxGeometry(9.5, 0.24, 0.45);
+          const rStrip = new THREE.Mesh(stripGeo, trimMat);
+          rStrip.position.set(6.8, 0.48, 0.6);
+          rStrip.rotation.y = -0.35;
+          const lStrip = new THREE.Mesh(stripGeo, trimMat);
+          lStrip.position.set(-6.8, 0.48, 0.6);
+          lStrip.rotation.y = 0.35;
+          group.add(rStrip, lStrip);
+
+          // Dua Sirip Ekor Raksasa
+          const vFinGeo = buildExtrudedFin(
+            [
+              [0.0, 0.0],
+              [3.2, 0.0],
+              [3.8, 3.2],
+              [2.1, 3.2]
+            ],
+            0.26
+          );
+          vFinGeo.rotateY(-Math.PI / 2);
+          [-3.1, 3.1].forEach((fx) => {
+            const fin = new THREE.Mesh(vFinGeo, armorMat);
+            fin.position.set(fx, 0.8, 3.8);
+            fin.rotation.z = fx < 0 ? 0.18 : -0.18;
+            group.add(fin);
+          });
+
+          // Anjungan Kokpit & Inti Reaktor Menyala
+          const bridge = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.05, 4.2), canopyMat);
+          bridge.position.set(0, 1.45, -2.2);
+          group.add(bridge);
+
+          const reactorCore = new THREE.Mesh(new THREE.SphereGeometry(1.15, 14, 12), coreMat);
+          reactorCore.position.set(0, 0.8, 1.4);
+          group.add(reactorCore);
+
+          // Turret Rudal Punggung yang berputar
+          const turret = new THREE.Group();
+          turret.position.set(0, 1.95, 1.4);
+          const turretBase = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.35, 0.65, 12), armorMat);
+          const podGeo = new THREE.BoxGeometry(0.62, 0.56, 2.3);
+          const podL = new THREE.Mesh(podGeo, trimMat);
+          podL.position.set(-1.15, 0.35, 0.1);
+          const podR = new THREE.Mesh(podGeo, trimMat);
+          podR.position.set(1.15, 0.35, 0.1);
+          turret.add(turretBase, podL, podR);
+          group.add(turret);
+
+          // 4 Mesin Jet Raksasa + Afterburner Merah-Oranye
+          const nacGeo = new THREE.CylinderGeometry(0.88, 0.78, 4.6, 14);
+          nacGeo.rotateX(Math.PI / 2);
+          const nozGeo = new THREE.CylinderGeometry(0.76, 0.58, 1.1, 14);
+          nozGeo.rotateX(Math.PI / 2);
+          const plumeGeo = new THREE.CylinderGeometry(0.62, 0.08, 5.2, 12, 1, true);
+          plumeGeo.rotateX(-Math.PI / 2);
+          plumeGeo.translate(0, 0, 2.6);
+
+          const flames = [];
+          [-5.2, -2.4, 2.4, 5.2].forEach((ox) => {
+            const nac = new THREE.Mesh(nacGeo, nozzleMat);
+            nac.position.set(ox, -0.35, 3.2);
+            const noz = new THREE.Mesh(nozGeo, nozzleMat);
+            noz.position.set(ox, -0.35, 5.8);
+            const fl = new THREE.Mesh(plumeGeo, flameMat);
+            fl.position.set(ox, -0.35, 6.2);
+            fl.userData.isAfterburner = true;
+            group.add(nac, noz, fl);
+            flames.push(fl);
+          });
+
+          group.rotation.order = "YXZ";
+          return { mesh: group, turret, coreMat, trimMat, flames, flameMats: [flameMat] };
+        }
+
+        function createBoss(scene, pbr) {
+          const { mesh, turret, coreMat, trimMat, flames, flameMats } = buildBossModel(pbr);
+          mesh.visible = false;
+          scene.add(mesh);
+
+          const BOSS_TITLES = [
+            "SKY DREADNOUGHT MK-I",
+            "IRON VALKYRIE MK-II",
+            "CRIMSON LEVIATHAN MK-III",
+            "OMEGA FORTRESS"
+          ];
+
+          const state = {
+            kind: "boss",
+            active: false,
+            alive: false,
+            crashing: false,
+            name: BOSS_TITLES[0],
+            level: 1,
+            hp: 340,
+            maxHp: 340,
+            hitFlash: 0,
+            s: 0,
+            targetLead: 102,
+            currentLead: 180,
+            lateralOffset: 0,
+            altitude: 25,
+            missileCooldown: 2.2,
+            cannonCooldown: 1.4,
+            crashVel: new THREE.Vector3(),
+            crashSpin: new THREE.Vector3(),
+            crashTimer: 0,
+            crashBlastAccum: 0,
+            crashSmokeAccum: 0
+          };
+
+          function deactivate() {
+            state.active = false;
+            state.alive = false;
+            state.crashing = false;
+            mesh.visible = false;
+          }
+
+          function spawnForLevel(playerS, levelNum) {
+            state.level = Math.max(1, levelNum || 1);
+            state.name = BOSS_TITLES[(state.level - 1) % BOSS_TITLES.length] + (state.level > 4 ? " V" + state.level : "");
+            state.maxHp = 340 + (state.level - 1) * 160;
+            state.hp = state.maxHp;
+            state.hitFlash = 0;
+            state.active = true;
+            state.alive = true;
+            state.crashing = false;
+            state.targetLead = 100;
+            state.currentLead = 195;
+            state.s = playerS + state.currentLead;
+            state.lateralOffset = 0;
+            state.altitude = 26;
+            state.missileCooldown = 2.0;
+            state.cannonCooldown = 1.6;
+            state.crashTimer = 0;
+            mesh.visible = true;
+            flames.forEach((f) => { f.visible = true; });
+            const pose = FlightPath.getPose(state.s, 0, 8);
+            mesh.position.copy(pose.position);
+            mesh.rotation.set(pose.pitch, pose.yaw, 0);
+          }
+
+          function takeDamage(dmg) {
+            if (!state.alive) return false;
+            state.hp = Math.max(0, state.hp - dmg);
+            state.hitFlash = 1.0;
+            if (state.hp <= 0) {
+              destroy();
+              return true;
+            }
+            return false;
+          }
+
+          function destroy() {
+            if (!state.alive) return;
+            state.alive = false;
+            state.crashing = true;
+            state.crashTimer = 0;
+            state.crashBlastAccum = 0;
+            state.crashSmokeAccum = 0;
+            flames.forEach((f) => { f.visible = false; });
+            state.crashVel.set((Math.random() - 0.5) * 10, -5.5, 0);
+            state.crashSpin.set(-0.55, 0.35, (Math.random() < 0.5 ? -1 : 1) * 1.15);
+          }
+
+          function shiftLoop(loopLength) {
+            if (!state.active) return;
+            state.s -= loopLength;
+            mesh.position.z += loopLength;
+          }
+
+          function update(dt, elapsed, player, callbacks) {
+            if (!state.active) return;
+
+            if (state.hitFlash > 0) {
+              state.hitFlash = Math.max(0, state.hitFlash - dt * 4.5);
+              coreMat.emissiveIntensity = 1.4 + state.hitFlash * 3.8;
+              trimMat.emissiveIntensity = 0.45 + state.hitFlash * 2.2;
+            } else {
+              coreMat.emissiveIntensity = 1.4 + Math.sin(elapsed * 8.0) * 0.35;
+              trimMat.emissiveIntensity = 0.45;
+            }
+
+            if (state.crashing) {
+              state.crashTimer += dt;
+              state.s += CONFIG.jetSpeed * 0.55 * dt;
+              state.crashVel.y -= 13.5 * dt;
+              mesh.position.x += state.crashVel.x * dt;
+              mesh.position.y += state.crashVel.y * dt;
+              mesh.position.z = -state.s;
+              mesh.rotation.x += state.crashSpin.x * dt;
+              mesh.rotation.y += state.crashSpin.y * dt;
+              mesh.rotation.z += state.crashSpin.z * dt;
+
+              state.crashSmokeAccum += dt;
+              if (state.crashSmokeAccum >= 0.03 && callbacks && callbacks.onCrashTrail) {
+                state.crashSmokeAccum = 0;
+                callbacks.onCrashTrail(mesh.position.clone());
+              }
+              state.crashBlastAccum += dt;
+              if (state.crashBlastAccum >= 0.34 && callbacks && callbacks.onBossSecondaryBlast) {
+                state.crashBlastAccum = 0;
+                const off = new THREE.Vector3(
+                  (Math.random() - 0.5) * 14,
+                  (Math.random() - 0.5) * 3,
+                  (Math.random() - 0.5) * 8
+                );
+                callbacks.onBossSecondaryBlast(mesh.position.clone().add(off));
+              }
+
+              if (mesh.position.y <= CONFIG.waterLevel + 1.2 || state.crashTimer > 3.2) {
+                const splashPos = new THREE.Vector3(mesh.position.x, CONFIG.waterLevel + 0.5, mesh.position.z);
+                deactivate();
+                if (callbacks && callbacks.onBossDestroyed) {
+                  callbacks.onBossDestroyed(splashPos);
+                }
+              }
+              return;
+            }
+
+            if (!state.alive) return;
+
+            // Bos terbang menjaga jarak di depan pemain sambil menyapu kiri-kanan arena sungai
+            state.currentLead = THREE.MathUtils.lerp(state.currentLead, state.targetLead, Math.min(1, dt * 1.4));
+            state.s = player.state.s + state.currentLead;
+
+            const hw = Math.max(14, FlightPath.getRiverHalfWidth(state.s) - 7.5);
+            const weaveAmp = Math.min(20.0, hw * 0.72);
+            const weaveSpeed = 0.62 + Math.min(0.35, (state.level - 1) * 0.08);
+            const targetLat = Math.sin(elapsed * weaveSpeed) * weaveAmp;
+            state.lateralOffset = THREE.MathUtils.lerp(state.lateralOffset, targetLat, Math.min(1, dt * 2.2));
+            const targetAlt = 24.5 + Math.sin(elapsed * 0.9 + 0.7) * 4.5;
+            state.altitude = THREE.MathUtils.lerp(state.altitude, targetAlt, Math.min(1, dt * 2.0));
+
+            const pose = FlightPath.getPose(state.s, state.lateralOffset, 0);
+            mesh.position.set(pose.position.x, state.altitude, -state.s);
+            const bank = THREE.MathUtils.clamp((state.lateralOffset - targetLat) * 0.045, -0.35, 0.35);
+            mesh.rotation.set(pose.pitch * 0.4, pose.yaw, bank);
+
+            turret.rotation.y = Math.sin(elapsed * 2.2) * 0.7;
+
+            flameMats.forEach((fm) => { fm.uniforms.uTime.value = elapsed; });
+            const pulse = 1.0 + Math.sin(elapsed * 38) * 0.14;
+            flames.forEach((f) => { f.scale.set(1, 1, pulse); });
+
+            // Serangan Bos: Salvo 2-3 Rudal Pencari Panas + Berondongan Meriam
+            if (player.state.alive && state.currentLead < 135) {
+              const difficulty = Math.max(0, state.level - 1);
+              state.missileCooldown -= dt;
+              if (state.missileCooldown <= 0 && callbacks && callbacks.onFireMissile) {
+                const salvoCount = state.level >= 2 ? 3 : 2;
+                const toPlayer = player.mesh.position.clone().sub(mesh.position).normalize();
+                for (let k = 0; k < salvoCount; k++) {
+                  const spread = (k - (salvoCount - 1) * 0.5) * 5.2;
+                  const origin = mesh.position.clone().add(new THREE.Vector3(spread, 1.5, 2.5));
+                  const dir = toPlayer.clone();
+                  dir.x += (k - (salvoCount - 1) * 0.5) * 0.14;
+                  dir.normalize();
+                  callbacks.onFireMissile(origin, dir, difficulty + 0.6, false);
+                }
+                state.missileCooldown = Math.max(2.6, 4.4 - difficulty * 0.38);
+              }
+
+              state.cannonCooldown -= dt;
+              if (state.cannonCooldown <= 0 && callbacks && callbacks.onFireBullet) {
+                const toPlayer = player.mesh.position.clone().sub(mesh.position).normalize();
+                [-3.2, 3.2].forEach((ox) => {
+                  const origin = mesh.position.clone().add(new THREE.Vector3(ox, -0.8, 3.0));
+                  callbacks.onFireBullet(origin, toPlayer);
+                });
+                state.cannonCooldown = Math.max(0.75, 1.35 - difficulty * 0.12);
+              }
+            }
+          }
+
+          return { mesh, state, spawnForLevel, deactivate, takeDamage, destroy, update, shiftLoop };
+        }
+
+        return { createPlayer, createEnemy, createTank, createBoss, JET_ROSTER, PILOT_ROSTER, getJetDef, getPilotDef };
       })();
 
       /* =========================================================================
@@ -5719,40 +6406,73 @@
             return currentDir;
           }
 
-          function launchMissile(startPos, initialForward, targetEnemy) {
+          function spawnCoinBurst(pos) {
+            addPool.emit(
+              pos.x, pos.y, pos.z,
+              currentTime, 0.22,
+              ADD_TYPE.FLASH, 0.55,
+              0, 1, 0, loopShift
+            );
+            for (let i = 0; i < 10; i++) {
+              const a = (i / 10) * Math.PI * 2;
+              addPool.emit(
+                pos.x, pos.y, pos.z,
+                currentTime, 0.35 + Math.random() * 0.2,
+                ADD_TYPE.SPARK, 0.65,
+                Math.cos(a) * 14, 4 + Math.random() * 6, Math.sin(a) * 14,
+                loopShift
+              );
+            }
+          }
+
+          function launchMissile(startPos, initialForward, targetEnemy, opts) {
+            const isMega = Boolean(opts && opts.isMega);
+            const damage = (opts && opts.damage) || (isMega ? 180 : 45);
             const mesh = buildMissileMesh(false);
+            if (isMega) {
+              mesh.scale.set(2.6, 2.6, 2.8);
+              const halo = new THREE.Mesh(
+                new THREE.SphereGeometry(0.42, 10, 8),
+                new THREE.MeshBasicMaterial({ color: 0xfef08a })
+              );
+              halo.position.z = 1.25;
+              mesh.add(halo);
+            }
             mesh.position.copy(startPos);
             scene.add(mesh);
 
-            const velocity = initialForward.clone().multiplyScalar(CONFIG.jetSpeed + 26);
+            const velocity = initialForward.clone().multiplyScalar(CONFIG.jetSpeed + (isMega ? 38 : 26));
 
             missiles.push({
               mesh,
               velocity,
-              speed: CONFIG.jetSpeed + 26,
-              maxSpeed: CONFIG.jetSpeed + 138,
+              speed: CONFIG.jetSpeed + (isMega ? 38 : 26),
+              maxSpeed: CONFIG.jetSpeed + (isMega ? 165 : 138),
               target: targetEnemy,
+              isMega,
+              damage,
               age: 0,
-              maxAge: 4.0,
+              maxAge: isMega ? 4.8 : 4.0,
               smokeAccum: 0
             });
 
-            for (let i = 0; i < 6; i++) {
+            const puffs = isMega ? 14 : 6;
+            for (let i = 0; i < puffs; i++) {
               litPool.emit(
                 startPos.x, startPos.y, startPos.z,
-                currentTime, 0.95 + Math.random() * 0.4,
-                LIT_TYPE.MISSILE_SMOKE, 1.1,
+                currentTime, (isMega ? 1.35 : 0.95) + Math.random() * 0.4,
+                LIT_TYPE.MISSILE_SMOKE, isMega ? 1.9 : 1.1,
                 0, 0, 1, loopShift
               );
             }
             addPool.emit(
               startPos.x, startPos.y, startPos.z,
-              currentTime, 0.16,
-              ADD_TYPE.FLASH, 0.45,
+              currentTime, isMega ? 0.28 : 0.16,
+              ADD_TYPE.FLASH, isMega ? 1.15 : 0.45,
               0, 1, 0, loopShift
             );
 
-            shakeIntensity = Math.max(shakeIntensity, 0.34);
+            shakeIntensity = Math.max(shakeIntensity, isMega ? 0.95 : 0.34);
           }
 
           // Rudal Musuh (dari pesawat atau tank SAM) dengan batas kecepatan belok agar bisa dihindari / dikecoh flare
@@ -6084,14 +6804,21 @@
                 if (m.target.state.kind === "tank") targetPos.y += 1.4;
                 const toTarget = new THREE.Vector3().subVectors(targetPos, m.mesh.position);
                 const dist = toTarget.length();
-                const hitRadius = m.target.state.kind === "tank" ? 6.2 : 5.2;
+                const hitRadius =
+                  m.target.state.kind === "boss"
+                    ? (m.isMega ? 16.5 : 13.5)
+                    : m.target.state.kind === "tank"
+                      ? (m.isMega ? 9.0 : 6.2)
+                      : (m.isMega ? 8.2 : 5.2);
 
                 if (dist < hitRadius) {
                   scene.remove(m.mesh);
                   missiles.splice(i, 1);
 
-                  spawnExplosion(targetPos, 1.0);
-                  if (callbacks && callbacks.onEnemyHit) callbacks.onEnemyHit(m.target, targetPos);
+                  spawnExplosion(targetPos, m.isMega ? 2.2 : 1.0);
+                  if (callbacks && callbacks.onEnemyHit) {
+                    callbacks.onEnemyHit(m.target, targetPos, m.damage || 45, Boolean(m.isMega));
+                  }
                   continue;
                 }
 
@@ -6383,6 +7110,7 @@
             launchEnemyMissile,
             launchEnemyBullet,
             launchFlareCluster,
+            spawnCoinBurst,
             spawnImpactSparks,
             spawnExplosion,
             spawnCrashTrail,
@@ -7189,6 +7917,62 @@
           });
         }
 
+        // Denting koin emas yang renyah
+        function playCoinPickup() {
+          if (!initialized || !ctx || !started || muted) return;
+          const now = ctx.currentTime;
+          [987.77, 1318.51].forEach((freq, idx) => {
+            const t = now + idx * 0.055;
+            const osc = ctx.createOscillator();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, t);
+            const g = ctx.createGain();
+            g.gain.setValueAtTime(0.12, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+            osc.connect(g);
+            g.connect(sfxBus);
+            osc.start(t);
+            osc.stop(t + 0.18);
+          });
+        }
+
+        // Dentuman peluncuran Roket Besar (Mega Rocket)
+        function playMegaRocket() {
+          if (!initialized || !ctx || !started || muted) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(175, now);
+          osc.frequency.exponentialRampToValueAtTime(48, now + 0.42);
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.24, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.connect(g);
+          g.connect(sfxBus);
+          osc.start(now);
+          osc.stop(now + 0.46);
+        }
+
+        // Sirene peringatan berat saat Bos muncul di ujung lintasan
+        function playBossWarning() {
+          if (!initialized || !ctx || !started || muted) return;
+          const now = ctx.currentTime;
+          [0, 0.36].forEach((off) => {
+            const t = now + off;
+            const osc = ctx.createOscillator();
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(220, t);
+            osc.frequency.linearRampToValueAtTime(145, t + 0.28);
+            const g = ctx.createGain();
+            g.gain.setValueAtTime(0.14, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+            osc.connect(g);
+            g.connect(sfxBus);
+            osc.start(t);
+            osc.stop(t + 0.32);
+          });
+        }
+
         return {
           initAndStart,
           toggleMute,
@@ -7207,7 +7991,10 @@
           playWaterSplash,
           playCliffHit,
           playLockTone,
-          playWaveClear
+          playWaveClear,
+          playCoinPickup,
+          playMegaRocket,
+          playBossWarning
         };
       })();
 
@@ -7949,7 +8736,9 @@
         // Inisialisasi seluruh modul
         const world = World.create(scene, pbr);
         const obstacles = Obstacles.create(scene, pbr);
+        const coinsMgr = Coins.create(scene);
         const player = Jets.createPlayer(scene, pbr);
+        const boss = Jets.createBoss(scene, pbr);
         const effects = Effects.create(scene, pbr);
         let lastZoneIndex = 0;
 
@@ -7964,6 +8753,13 @@
           Jets.createTank(scene, pbr),
           Jets.createTank(scene, pbr)
         ];
+
+        boss.mesh.traverse((child) => {
+          if (child.isMesh && !child.userData.isAfterburner) {
+            child.castShadow = true;
+            child.receiveShadow = true;
+          }
+        });
 
         // Aktifkan bayangan pada bodi jet & tandai layer 1 khusus bodi jet pemain untuk masker anti-blur
         player.mesh.traverse((child) => {
@@ -8089,6 +8885,17 @@
         let bestScore = loadBestScore();
         let bestScoreHolder = loadBestHolder();
         let armor = maxArmor;
+        let level = 1;
+        let levelDistance = 0;
+        const LEVEL_TRACK_LENGTH = 2400; // 5 zona penuh menuju Arena Bos di Zona 6
+        let bossActive = false;
+        let coins = 0;
+        let coinRocketProgress = 0;
+        const COINS_PER_MEGA_ROCKET = 6;
+        const MAX_MEGA_ROCKETS = 3;
+        let weaponLevel = 1; // 1 = Tunggal, 2 = Ganda (5+ koin), 3 = Tiga Salvo (12+ koin)
+        let megaRockets = 0;
+        let megaFireCooldown = 0;
         let wave = 1;
         let waveIntermission = 0;
         let flaresLeft = maxFlares;
@@ -8239,6 +9046,17 @@
         const btnTouchTurbo = document.getElementById("btn-touch-turbo");
         const btnTouchFlare = document.getElementById("btn-touch-flare");
         const touchFlareLabelEl = document.getElementById("touch-flare-label");
+        const btnTouchMega = document.getElementById("btn-touch-mega");
+        const touchMegaLabelEl = document.getElementById("touch-mega-label");
+        const coinValEl = document.getElementById("coin-val");
+        const weaponLvBadgeEl = document.getElementById("weapon-lv-badge");
+        const levelProgressWrapEl = document.getElementById("level-progress-wrap");
+        const levelProgressLabelEl = document.getElementById("level-progress-label");
+        const levelBarFillEl = document.getElementById("level-bar-fill");
+        const bossHudEl = document.getElementById("boss-hud");
+        const bossNameLabelEl = document.getElementById("boss-name-label");
+        const bossHpTextEl = document.getElementById("boss-hp-text");
+        const bossHpFillEl = document.getElementById("boss-hp-fill");
         const touchDirBtns = Array.from(document.querySelectorAll(".touch-dir-btn"));
 
         const isTouchLikeDevice =
@@ -8329,7 +9147,28 @@
 
         function updateHUDReadouts() {
           scoreValEl.textContent = String(score);
-          waveTagEl.textContent = "G" + wave;
+          waveTagEl.textContent = "LV" + level;
+          coinValEl.textContent = "🪙 " + coins;
+          weaponLvBadgeEl.textContent = weaponLevel >= 3 ? "W3×3" : weaponLevel === 2 ? "W2×2" : "W1";
+
+          const pct = Math.min(100, Math.round((levelDistance / LEVEL_TRACK_LENGTH) * 100));
+          levelProgressLabelEl.textContent = bossActive ? `LV ${level} • DUEL BOS!` : `LV ${level} • BOS ${pct}%`;
+          levelBarFillEl.style.width = (bossActive ? 100 : pct) + "%";
+          levelProgressWrapEl.style.display = started && !gameOver ? "block" : "none";
+
+          if (bossActive && boss.state.active) {
+            const hpPct = Math.max(0, Math.round((boss.state.hp / Math.max(1, boss.state.maxHp)) * 100));
+            bossNameLabelEl.textContent = boss.state.name;
+            bossHpTextEl.textContent = hpPct + "%";
+            bossHpFillEl.style.width = hpPct + "%";
+            bossHudEl.classList.add("visible");
+          } else {
+            bossHudEl.classList.remove("visible");
+          }
+
+          touchMegaLabelEl.textContent = "ROKET (" + megaRockets + ")";
+          btnTouchMega.classList.toggle("ready", megaRockets > 0);
+          btnTouchMega.classList.toggle("empty", megaRockets <= 0);
 
           const kmh = Math.round(player.state.speed * 11.8);
           speedValEl.textContent = kmh + " KM/J";
@@ -8579,7 +9418,7 @@
           goScoreEl.textContent = String(score);
           goBestEl.textContent = String(bestScore);
           goBestLabelEl.textContent = bestScoreHolder ? `REKOR (${bestScoreHolder})` : "REKOR";
-          goWaveInfoEl.textContent = "Bertahan hingga Gelombang " + wave;
+          goWaveInfoEl.textContent = `Level ${level} • Gelombang ${wave} • 🪙 ${coins} Koin`;
           if (isNewRecord && score > 0) {
             goNewRecordEl.classList.add("visible");
           } else {
@@ -8640,7 +9479,85 @@
           updateHUDReadouts();
         }
 
-        // Kunci target otomatis di depan hidung jet & tembak otomatis saat terkunci
+        // Koin Emas: +25 skor, naikkan level senjata (5 koin -> W2×2, 12 koin -> W3×3), tiap 6 koin -> +1 Roket Besar
+        function handleCoinPickup(pos) {
+          coins += 1;
+          score += 25;
+          coinRocketProgress += 1;
+          effects.spawnCoinBurst(pos);
+          AudioEngine.playCoinPickup();
+
+          const nextW = coins >= 12 ? 3 : coins >= 5 ? 2 : 1;
+          if (nextW > weaponLevel) {
+            weaponLevel = nextW;
+            AudioEngine.playWaveClear();
+            showWaveBanner(
+              weaponLevel === 2 ? "★ SENJATA LV 2: TEMBAKAN GANDA (×2)!" : "★ SENJATA LV 3: SALVO TIGA (×3)!",
+              2.2
+            );
+          }
+
+          if (coinRocketProgress >= COINS_PER_MEGA_ROCKET) {
+            coinRocketProgress -= COINS_PER_MEGA_ROCKET;
+            if (megaRockets < MAX_MEGA_ROCKETS) {
+              megaRockets += 1;
+              showWaveBanner("🚀 ROKET BESAR SIAP! (" + megaRockets + ") [E]", 2.0);
+            } else {
+              score += 100;
+            }
+          }
+          updateHUDReadouts();
+        }
+
+        // Luncurkan Roket Besar (Mega Rocket) lewat tombol E atau tombol 🚀 di layar HP
+        function launchMegaRocket() {
+          if (!started || paused || gameOver || !player.state.alive) return;
+          if (megaRockets <= 0 || megaFireCooldown > 0) return;
+
+          megaRockets -= 1;
+          megaFireCooldown = 0.75;
+
+          // Prioritaskan Bos jika aktif, kalau tidak pilih musuh terdekat di depan jet
+          let target = null;
+          if (boss.state.alive) {
+            target = boss;
+          } else if (lockedTarget && lockedTarget.state.alive) {
+            target = lockedTarget;
+          } else {
+            const cands = enemyJets.concat(enemyTanks);
+            let bestDist = Infinity;
+            for (let i = 0; i < cands.length; i++) {
+              if (!cands[i].state.alive) continue;
+              const d = cands[i].mesh.position.distanceTo(player.mesh.position);
+              if (d < bestDist && d < 280) {
+                bestDist = d;
+                target = cands[i];
+              }
+            }
+          }
+
+          player.mesh.updateMatrixWorld(true);
+          const spawnPos = new THREE.Vector3(0, -0.65, -1.2).applyMatrix4(player.mesh.matrixWorld);
+          effects.launchMissile(spawnPos, player.state.pose.forward, target, { isMega: true, damage: 180 });
+          AudioEngine.playMegaRocket();
+          showWaveBanner("🚀 ROKET BESAR DILUNCURKAN!", 1.5);
+          updateHUDReadouts();
+        }
+
+        // Mulai Duel Bos di ujung track Level saat ini
+        function startBossEncounter() {
+          if (bossActive) return;
+          bossActive = true;
+          enemyJets.forEach((ej) => ej.deactivate());
+          enemyTanks.forEach((tk) => tk.deactivate());
+          boss.spawnForLevel(player.state.s, level);
+          AudioEngine.playBossWarning();
+          AudioEngine.setWaveIntensity(level + 3);
+          showWaveBanner(`⚠ BOS LEVEL ${level}: ${boss.state.name}!`, 3.0);
+          updateHUDReadouts();
+        }
+
+        // Kunci target otomatis di depan hidung jet & tembak otomatis (1 / 2 / 3 salvo sesuai Level Senjata)
         function updateAutoWeapon(dt) {
           if (!player.state.alive) {
             lockedTarget = null;
@@ -8655,10 +9572,10 @@
 
           const jetPos = player.mesh.position;
           const jetFwd = player.state.pose.forward;
-          const candidates = enemyJets.concat(enemyTanks);
+          const candidates = boss.state.alive ? [boss] : enemyJets.concat(enemyTanks);
 
           let bestTarget = null;
-          let bestDot = 0.93; // kerucut ~21.5° tepat di depan hidung jet agar membidik terasa aktif
+          let bestDot = boss.state.alive ? 0.86 : 0.93;
 
           for (let i = 0; i < candidates.length; i++) {
             const c = candidates[i];
@@ -8667,7 +9584,8 @@
             if (c.state.kind === "tank") tPos.y += 1.4;
             const toTarget = tPos.sub(jetPos);
             const dist = toTarget.length();
-            if (dist < 18 || dist > 215) continue;
+            const maxDist = c.state.kind === "boss" ? 270 : 215;
+            if (dist < 18 || dist > maxDist) continue;
 
             const dot = jetFwd.dot(toTarget.divideScalar(dist));
             if (dot > bestDot) {
@@ -8677,12 +9595,13 @@
           }
 
           if (bestTarget) {
+            const wBonus = 1 + (weaponLevel - 1) * 0.16;
             if (bestTarget !== lockedTarget) {
               lockedTarget = bestTarget;
               lockProgress = 0.05;
               lockTonePlayed = false;
             } else {
-              lockProgress = Math.min(1.0, lockProgress + dt * 1.25 * lockSpeedMult);
+              lockProgress = Math.min(1.0, lockProgress + dt * 1.25 * lockSpeedMult * wBonus);
             }
 
             if (lockProgress >= 0.92 && !lockTonePlayed) {
@@ -8690,17 +9609,39 @@
               AudioEngine.playLockTone();
             }
 
+            const maxInFlight = weaponLevel * 2 + 1;
+            const canRepeatBoss = lockedTarget.state.kind === "boss";
             if (
               lockProgress >= 1.0 &&
               playerFireCooldown <= 0 &&
-              effects.getPlayerMissileCount() < 2 &&
-              !effects.hasMissileForTarget(lockedTarget)
+              effects.getPlayerMissileCount() < maxInFlight &&
+              (canRepeatBoss || !effects.hasMissileForTarget(lockedTarget))
             ) {
               player.mesh.updateMatrixWorld(true);
-              const spawnPos = player.getMissileSpawnPoint();
-              effects.launchMissile(spawnPos, player.state.pose.forward, lockedTarget);
-              AudioEngine.playMissileLaunch(spawnPos, camera, false);
-              playerFireCooldown = 1.25 * fireCooldownMult;
+              const salvoOffsets =
+                weaponLevel >= 3
+                  ? [new THREE.Vector3(-2.1, -0.35, -0.2), new THREE.Vector3(0, -0.5, -0.8), new THREE.Vector3(2.1, -0.35, -0.2)]
+                  : weaponLevel === 2
+                    ? [new THREE.Vector3(-1.85, -0.35, -0.2), new THREE.Vector3(1.85, -0.35, -0.2)]
+                    : null;
+
+              if (salvoOffsets) {
+                const dmg = weaponLevel >= 3 ? 50 : 45;
+                for (let k = 0; k < salvoOffsets.length; k++) {
+                  const pos = salvoOffsets[k].clone().applyMatrix4(player.mesh.matrixWorld);
+                  const dir = player.state.pose.forward.clone();
+                  dir.x += (k - (salvoOffsets.length - 1) * 0.5) * 0.06;
+                  dir.normalize();
+                  effects.launchMissile(pos, dir, lockedTarget, { isMega: false, damage: dmg });
+                }
+                AudioEngine.playMissileLaunch(player.mesh.position, camera, false);
+              } else {
+                const spawnPos = player.getMissileSpawnPoint();
+                effects.launchMissile(spawnPos, player.state.pose.forward, lockedTarget, { isMega: false, damage: 45 });
+                AudioEngine.playMissileLaunch(spawnPos, camera, false);
+              }
+
+              playerFireCooldown = (canRepeatBoss ? 0.95 : 1.2) * fireCooldownMult;
               lockProgress = 0.25;
               lockTonePlayed = false;
             }
@@ -8738,6 +9679,14 @@
           elapsed = 0;
           score = 0;
           armor = maxArmor;
+          level = 1;
+          levelDistance = 0;
+          bossActive = false;
+          coins = 0;
+          coinRocketProgress = 0;
+          weaponLevel = 1;
+          megaRockets = 0;
+          megaFireCooldown = 0;
           wave = 1;
           waveIntermission = 0;
           flaresLeft = maxFlares;
@@ -8755,13 +9704,16 @@
           gameoverOverlayEl.classList.remove("visible");
           pauseOverlayEl.classList.remove("visible");
           cliffWarningEl.classList.remove("active");
+          bossHudEl.classList.remove("visible");
           dangerVignetteEl.style.opacity = "0";
           lockReticleEl.style.display = "none";
           missileMarkerPool.forEach((el) => { el.style.display = "none"; });
 
           player.reset();
+          boss.deactivate();
           effects.reset();
           obstacles.reset(1);
+          coinsMgr.reset();
           lastZoneIndex = 0;
           world.update(player.state.s, 0);
           spawnWave(1);
@@ -8946,6 +9898,16 @@
           setTimeout(() => btnTouchFlare.classList.remove("pressed"), 140);
         });
 
+        // Tombol ROKET BESAR (tap untuk luncurkan Mega Rocket, setara E)
+        btnTouchMega.addEventListener("pointerdown", (e) => {
+          if (!started || paused || gameOver) return;
+          e.preventDefault();
+          e.stopPropagation();
+          btnTouchMega.classList.add("pressed");
+          launchMegaRocket();
+          setTimeout(() => btnTouchMega.classList.remove("pressed"), 160);
+        });
+
         // Kendali geser layar (Mouse Drag & Touch) langsung di area 9:16 (di luar tombol)
         const DRAG_MAX_RADIUS = 56;
         container.addEventListener("pointerdown", (e) => {
@@ -8995,7 +9957,7 @@
           if (dragPointerId !== null && e.pointerId === dragPointerId) resetDrag();
         });
 
-        // Kendali Keyboard: Panah / WASD (terbang), F (flare), M (suara), Shift (turbo), Spasi (jeda/lanjut), R (ulang)
+        // Kendali Keyboard: Panah / WASD (terbang), F (flare), E (roket besar), M (suara), Shift (turbo), Spasi (jeda/lanjut), R (ulang)
         function isUpKey(e) {
           return e.code === "ArrowUp" || e.key === "ArrowUp" || e.code === "KeyW";
         }
@@ -9044,6 +10006,14 @@
             e.preventDefault();
             if (!e.repeat) {
               deployFlare();
+            }
+            return;
+          }
+
+          if (e.code === "KeyE" || e.key === "e" || e.key === "E") {
+            e.preventDefault();
+            if (!e.repeat) {
+              launchMegaRocket();
             }
             return;
           }
@@ -9337,6 +10307,7 @@
 
           // Isi ulang 1 flare sesuai jeda isi ulang Pilot jika belum penuh
           if (flareFireCooldown > 0) flareFireCooldown = Math.max(0, flareFireCooldown - dt);
+          if (megaFireCooldown > 0) megaFireCooldown = Math.max(0, megaFireCooldown - dt);
           if (player.state.alive && flaresLeft < maxFlares) {
             flareRechargeTimer += dt;
             if (flareRechargeTimer >= flareRechargeSec) {
@@ -9348,6 +10319,7 @@
           }
 
           // Update jet pemain (terbang, benturan tebing -34, atau fase jatuh meledak saat armor habis)
+          const prevPlayerS = player.state.s;
           player.update(dt, elapsed, input, {
             onCliffHit: (pos) => {
               effects.spawnImpactSparks(pos, 1.15);
@@ -9369,6 +10341,14 @@
             }
           });
 
+          // Progres jarak menuju ujung track (Arena Bos) untuk Level saat ini
+          if (player.state.alive && !bossActive) {
+            levelDistance += Math.max(0, player.state.s - prevPlayerS);
+            if (levelDistance >= LEVEL_TRACK_LENGTH) {
+              startBossEncounter();
+            }
+          }
+
           // Setelah jet meledak, tunggu sebentar lalu tampilkan layar skor, rekor, dan Main Lagi
           if (player.state.crashed && !gameOver) {
             gameOverDelay -= dt;
@@ -9377,7 +10357,7 @@
             }
           }
 
-          // Update pesawat musuh (menembak rudal dari jauh & senapan dari dekat)
+          // Update pesawat musuh & Bos (menembak rudal dari jauh & senapan dari dekat)
           const enemyCallbacks = {
             onCrashTrail: (pos) => {
               effects.spawnCrashTrail(pos);
@@ -9394,6 +10374,32 @@
             onFireBullet: (origin, dir) => {
               effects.launchEnemyBullet(origin, dir);
               AudioEngine.playBulletShot(origin, camera);
+            },
+            onBossSecondaryBlast: (pos) => {
+              effects.spawnExplosion(pos, 1.35);
+              AudioEngine.playExplosion(pos, camera, 1.15);
+              effects.triggerProximityShake(pos, camera.position, 1.4);
+            },
+            onBossDestroyed: (splashPos) => {
+              effects.spawnExplosion(splashPos, 2.4);
+              effects.spawnWaterSplash(splashPos);
+              AudioEngine.playExplosion(splashPos, camera, 1.6);
+              AudioEngine.playWaterSplash(splashPos, camera);
+              AudioEngine.playWaveClear();
+              effects.triggerProximityShake(splashPos, camera.position, 2.4);
+
+              const bossBonus = 1000 * level;
+              score += bossBonus;
+              const levelHeal = Math.max(35, waveHeal + 15);
+              armor = Math.min(maxArmor, armor + levelHeal);
+              if (megaRockets < MAX_MEGA_ROCKETS) megaRockets += 1;
+              const finishedLevel = level;
+              level += 1;
+              levelDistance = 0;
+              bossActive = false;
+              waveIntermission = 2.6;
+              showWaveBanner(`★ BOS LEVEL ${finishedLevel} HANCUR +${bossBonus}! LANJUT LEVEL ${level} ★`, 3.2);
+              updateHUDReadouts();
             }
           };
 
@@ -9403,9 +10409,10 @@
           for (let i = 0; i < enemyTanks.length; i++) {
             enemyTanks[i].update(dt, elapsed, player, enemyCallbacks);
           }
+          boss.update(dt, elapsed, player, enemyCallbacks);
 
-          // Cek jika gelombang musuh sudah habis -> pulihkan sedikit armor & lanjut ke gelombang lebih sulit
-          if (player.state.alive) {
+          // Cek jika gelombang musuh biasa sudah habis (selama belum duel Bos) -> lanjut gelombang
+          if (player.state.alive && !bossActive) {
             if (waveIntermission > 0) {
               waveIntermission -= dt;
               if (waveIntermission <= 0) {
@@ -9441,6 +10448,11 @@
             updateAutoWeapon(dt);
           }
 
+          // Update Koin Emas 3D sepanjang 6 zona
+          coinsMgr.update(dt, elapsed, player, {
+            onCoinCollect: (pos) => handleCoinPickup(pos)
+          });
+
           // Update rintangan (jembatan, lengkungan batu, pilar, balon udara), tabrakan, & bonus manuver
           obstacles.update(dt, elapsed, player, {
             onObstacleHit: (ob, hitPos) => {
@@ -9458,12 +10470,32 @@
           // Update seluruh proyektil, flare, & GPU particles
           effects.update(dt, elapsed, player, {
             checkObstacleHit: (pos, rad) => obstacles.checkPointHit(pos, rad),
-            onEnemyHit: (target, hitPos) => {
+            onEnemyHit: (target, hitPos, dmg, isMega) => {
               if (target && target.state.alive) {
-                target.destroy();
-                effects.triggerProximityShake(hitPos, camera.position, 1.35);
-                AudioEngine.playExplosion(hitPos, camera, 1.05);
-                score += target.state.kind === "tank" ? 120 : 150;
+                if (target.state.kind === "boss") {
+                  target.takeDamage(dmg || 45);
+                  effects.triggerProximityShake(hitPos, camera.position, isMega ? 2.1 : 1.15);
+                  AudioEngine.playExplosion(hitPos, camera, isMega ? 1.45 : 0.95);
+                  score += isMega ? 120 : 40;
+                  if (isMega) showWaveBanner("💥 ROKET BESAR HANTAM BOS! -180 HP", 1.5);
+                } else {
+                  target.destroy();
+                  effects.triggerProximityShake(hitPos, camera.position, isMega ? 2.0 : 1.35);
+                  AudioEngine.playExplosion(hitPos, camera, isMega ? 1.4 : 1.05);
+                  score += target.state.kind === "tank" ? 120 : 150;
+                }
+              }
+              // Ledakan area (AoE) Roket Besar menghancurkan musuh di sekitarnya
+              if (isMega) {
+                const allFoes = enemyJets.concat(enemyTanks);
+                for (let k = 0; k < allFoes.length; k++) {
+                  const foe = allFoes[k];
+                  if (foe !== target && foe.state.alive && foe.mesh.position.distanceTo(hitPos) < 45) {
+                    foe.destroy();
+                    effects.spawnExplosion(foe.mesh.position, 1.2);
+                    score += 120;
+                  }
+                }
               }
             },
             onPlayerMissileHit: (hitPos) => {
@@ -9491,10 +10523,12 @@
           if (player.state.s >= FlightPath.loopLength) {
             const L = FlightPath.loopLength;
             player.shiftLoop(L);
+            boss.shiftLoop(L);
             enemyJets.forEach((ej) => ej.shiftLoop(L));
             enemyTanks.forEach((tk) => tk.shiftLoop(L));
             effects.shiftLoop(L);
             obstacles.shiftLoop(L);
+            coinsMgr.shiftLoop(L);
             camPos.z += L;
             camLookAt.z += L;
             loopShiftMat.makeTranslation(0, 0, -L);
