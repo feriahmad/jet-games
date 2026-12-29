@@ -2072,6 +2072,15 @@
         if (e.code === "Space") kbdState.space = false;
       });
 
+      // Tombol Back / Return pada remote Samsung Tizen TV (keyCode 10009)
+      window.addEventListener("keydown", (e) => {
+        if (e.keyCode === 10009) {
+          e.preventDefault();
+          if (phase !== "lobby") goToLobby();
+          else location.href = "./index.html";
+        }
+      });
+
       // Init
       renderLobbyRoster();
       connectRelay();

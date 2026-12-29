@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1920, initial-scale=1.0" />
+  <title>Portal Games — Samsung TV</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #1e3a8a 0%, #080d1a 75%);
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .splash {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 20px;
+      padding: 40px;
+    }
+
+    .app-icon {
+      width: 164px;
+      height: 164px;
+      border-radius: 36px;
+      box-shadow: 0 20px 60px rgba(56, 189, 248, 0.35);
+      border: 3px solid rgba(255, 255, 255, 0.2);
+    }
+
+    h1 {
+      font-size: 52px;
+      font-weight: 950;
+      letter-spacing: 0.03em;
+    }
+
+    .status {
+      font-size: 24px;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 5px solid rgba(255, 255, 255, 0.16);
+      border-top-color: #38bdf8;
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .error-box {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      margin-top: 8px;
+    }
+    .error-box.visible { display: flex; }
+
+    .retry-btn {
+      appearance: none;
+      border: 3px solid #38bdf8;
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      color: #ffffff;
+      padding: 18px 40px;
+      border-radius: 18px;
+      font-size: 24px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 12px 32px rgba(2, 132, 199, 0.45);
+    }
+  </style>
+</head>
+<body>
+  <div class="splash">
+    <img class="app-icon" src="icon.png" alt="Portal Games" />
+    <h1>Portal Games</h1>
+    <div id="spinner" class="spinner"></div>
+    <p id="status" class="status">Menghubungkan ke portal-games.kangdeploy.web.id...</p>
+    <div id="error-box" class="error-box">
+      <button id="btn-retry" class="retry-btn" type="button">Coba Lagi (Tekan Enter)</button>
+      <p style="font-size:18px;color:#94a3b8">Tekan tombol Back / Return di remote untuk keluar.</p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var PORTAL_URL = "https://portal-games.kangdeploy.web.id/?tizen=1";
+      var statusEl = document.getElementById("status");
+      var spinnerEl = document.getElementById("spinner");
+      var errorBox = document.getElementById("error-box");
+      var btnRetry = document.getElementById("btn-retry");
+
+      function exitTizenApp() {
+        try {
+          if (window.tizen && tizen.application) {
+            tizen.application.getCurrentApplication().exit();
+          }
+        } catch (err) {}
+      }
+
+      function launchPortal() {
+        statusEl.textContent = "Menghubungkan ke portal-games.kangdeploy.web.id...";
+        spinnerEl.style.display = "block";
+        errorBox.classList.remove("visible");
+
+        // Cek koneksi singkat lalu arahkan langsung ke Portal Games agar selalu versi terbaru
+        var done = false;
+        var timer = setTimeout(function () {
+          if (done) return;
+          done = true;
+          spinnerEl.style.display = "none";
+          statusEl.textContent = "Gagal terhubung. Pastikan Wi-Fi TV Samsung sudah aktif.";
+          errorBox.classList.add("visible");
+          btnRetry.focus();
+        }, 7000);
+
+        fetch(PORTAL_URL, { mode: "no-cors", cache: "no-store" })
+          .then(function () {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            statusEl.textContent = "Membuka Portal Games...";
+            window.location.replace(PORTAL_URL);
+          })
+          .catch(function () {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            spinnerEl.style.display = "none";
+            statusEl.textContent = "Tidak ada koneksi internet di TV. Cek Wi-Fi lalu coba lagi.";
+            errorBox.classList.add("visible");
+            btnRetry.focus();
+          });
+      }
+
+      btnRetry.addEventListener("click", launchPortal);
+
+      window.addEventListener("keydown", function (e) {
+        // Tombol Back / Return pada remote TV Samsung (keyCode 10009)
+        if (e.keyCode === 10009 || e.key === "Escape") {
+          e.preventDefault();
+          exitTizenApp();
+        } else if (e.keyCode === 13 && errorBox.classList.contains("visible")) {
+          e.preventDefault();
+          launchPortal();
+        }
+      });
+
+      launchPortal();
+    })();
+  </script>
+</body>
+</html>
