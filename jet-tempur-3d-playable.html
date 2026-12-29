@@ -29,10 +29,14 @@
       position: relative;
       aspect-ratio: 9 / 16;
       height: min(100vh, calc(100vw * 16 / 9));
+      height: min(100dvh, calc(100vw * 16 / 9));
       width: min(100vw, calc(100vh * 9 / 16));
+      width: min(100vw, calc(100dvh * 9 / 16));
       background: #0b1018;
       overflow: hidden;
       box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
 
     #viewport canvas {
@@ -754,6 +758,200 @@
       transform: translate(-50%, -50%);
     }
 
+    /* Tombol Sentuh Layar untuk HP (D-Pad, Turbo, Flare, Jeda, Suara, Ulang) */
+    #touch-controls {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9;
+      display: none;
+    }
+
+    #touch-controls.active {
+      display: block;
+    }
+
+    .touch-top-bar {
+      position: absolute;
+      top: 62px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .touch-top-group {
+      display: flex;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .touch-mini-btn {
+      appearance: none;
+      width: 34px;
+      height: 30px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(10, 16, 28, 0.56);
+      backdrop-filter: blur(5px);
+      color: #e2e8f0;
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.08s ease, background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .touch-mini-btn:active,
+    .touch-mini-btn.pressed {
+      transform: scale(0.92);
+      background: rgba(14, 165, 233, 0.52);
+      border-color: #7dd3fc;
+    }
+
+    .touch-mini-btn.on {
+      border-color: rgba(56, 189, 248, 0.65);
+      color: #7dd3fc;
+    }
+
+    .touch-mini-btn.muted {
+      border-color: rgba(251, 113, 133, 0.7);
+      color: #fda4af;
+      background: rgba(127, 29, 29, 0.45);
+    }
+
+    #touch-flight-pad {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 66px;
+      display: none;
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+    }
+
+    #touch-flight-pad.visible {
+      display: flex;
+    }
+
+    .dpad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 44px);
+      grid-template-rows: repeat(3, 44px);
+      gap: 5px;
+      pointer-events: none;
+    }
+
+    .touch-dir-btn {
+      appearance: none;
+      pointer-events: auto;
+      border-radius: 13px;
+      border: 1.5px solid rgba(125, 211, 252, 0.38);
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(5px);
+      color: #e0f2fe;
+      font-size: 17px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      transition: transform 0.06s ease, background 0.08s ease, border-color 0.08s ease;
+    }
+
+    .touch-dir-btn.pressed {
+      transform: scale(0.92);
+      background: rgba(2, 132, 199, 0.72);
+      border-color: #7dd3fc;
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.65);
+    }
+
+    .dpad-up { grid-column: 2; grid-row: 1; }
+    .dpad-left { grid-column: 1; grid-row: 2; }
+    .dpad-right { grid-column: 3; grid-row: 2; }
+    .dpad-down { grid-column: 2; grid-row: 3; }
+
+    .action-pad {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      align-items: flex-end;
+      pointer-events: none;
+    }
+
+    .touch-act-btn {
+      appearance: none;
+      pointer-events: auto;
+      min-width: 78px;
+      height: 50px;
+      padding: 0 12px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(5px);
+      color: #f8fafc;
+      font-size: 10.5px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      cursor: pointer;
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.38);
+      transition: transform 0.06s ease, background 0.08s ease, border-color 0.08s ease, opacity 0.12s ease;
+    }
+
+    .touch-act-btn .act-ico {
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    #btn-touch-turbo {
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #bae6fd;
+    }
+
+    #btn-touch-turbo.pressed {
+      transform: scale(0.93);
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.85), rgba(37, 99, 235, 0.85));
+      border-color: #7dd3fc;
+      color: #ffffff;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.78);
+    }
+
+    #btn-touch-flare {
+      border-color: rgba(251, 191, 36, 0.55);
+      color: #fde68a;
+    }
+
+    #btn-touch-flare.pressed {
+      transform: scale(0.93);
+      background: linear-gradient(135deg, rgba(217, 119, 6, 0.88), rgba(234, 88, 12, 0.88));
+      border-color: #fef08a;
+      color: #ffffff;
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.75);
+    }
+
+    #btn-touch-flare.empty {
+      opacity: 0.45;
+      border-color: rgba(148, 163, 184, 0.3);
+    }
+
     #error-fallback {
       position: absolute;
       inset: 0;
@@ -810,6 +1008,38 @@
             <div class="flare-pip ready"><div class="flare-pip-fill"></div></div>
             <div class="flare-pip ready"><div class="flare-pip-fill"></div></div>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="touch-controls">
+      <div class="touch-top-bar">
+        <div class="touch-top-group">
+          <button id="btn-touch-pause" class="touch-mini-btn" type="button" title="Jeda (Spasi)" aria-label="Jeda">⏸</button>
+          <button id="btn-touch-restart" class="touch-mini-btn" type="button" title="Ulang (R)" aria-label="Ulang">↺</button>
+        </div>
+        <div class="touch-top-group">
+          <button id="btn-touch-mute" class="touch-mini-btn" type="button" title="Suara (M)" aria-label="Suara">🔊</button>
+          <button id="btn-touch-toggle" class="touch-mini-btn on" type="button" title="Tampilkan/Sembunyikan Tombol Layar" aria-label="Tombol Layar">🎮</button>
+        </div>
+      </div>
+
+      <div id="touch-flight-pad">
+        <div class="dpad-grid" aria-label="Navigasi Jet">
+          <button id="btn-dir-up" class="touch-dir-btn dpad-up" type="button" data-dir="up" aria-label="Naik">▲</button>
+          <button id="btn-dir-left" class="touch-dir-btn dpad-left" type="button" data-dir="left" aria-label="Kiri">◀</button>
+          <button id="btn-dir-right" class="touch-dir-btn dpad-right" type="button" data-dir="right" aria-label="Kanan">▶</button>
+          <button id="btn-dir-down" class="touch-dir-btn dpad-down" type="button" data-dir="down" aria-label="Menukik">▼</button>
+        </div>
+        <div class="action-pad">
+          <button id="btn-touch-turbo" class="touch-act-btn" type="button" aria-label="Turbo">
+            <span class="act-ico">⚡</span>
+            <span>TURBO</span>
+          </button>
+          <button id="btn-touch-flare" class="touch-act-btn" type="button" aria-label="Flare">
+            <span class="act-ico">✦</span>
+            <span id="touch-flare-label">FLARE (5)</span>
+          </button>
         </div>
       </div>
     </div>
@@ -7999,6 +8229,29 @@
 
         const projVec = new THREE.Vector3();
 
+        // Referensi tombol sentuh layar untuk HP & perangkat sentuh
+        const touchControlsEl = document.getElementById("touch-controls");
+        const touchFlightPadEl = document.getElementById("touch-flight-pad");
+        const btnTouchPause = document.getElementById("btn-touch-pause");
+        const btnTouchRestart = document.getElementById("btn-touch-restart");
+        const btnTouchMute = document.getElementById("btn-touch-mute");
+        const btnTouchToggle = document.getElementById("btn-touch-toggle");
+        const btnTouchTurbo = document.getElementById("btn-touch-turbo");
+        const btnTouchFlare = document.getElementById("btn-touch-flare");
+        const touchFlareLabelEl = document.getElementById("touch-flare-label");
+        const touchDirBtns = Array.from(document.querySelectorAll(".touch-dir-btn"));
+
+        const isTouchLikeDevice =
+          (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ||
+          "ontouchstart" in window ||
+          (navigator.maxTouchPoints || 0) > 0 ||
+          window.innerWidth <= 768;
+        let touchPadEnabled = isTouchLikeDevice;
+
+        const keyDir = { up: false, down: false, left: false, right: false };
+        const touchDirPointers = new Map();
+        const touchBoostPointers = new Set();
+
         const input = {
           up: false,
           down: false,
@@ -8011,6 +8264,33 @@
         let dragPointerId = null;
         let dragOriginX = 0;
         let dragOriginY = 0;
+
+        function hasTouchDir(dir) {
+          for (const v of touchDirPointers.values()) {
+            if (v === dir) return true;
+          }
+          return false;
+        }
+
+        function syncFlightInputs() {
+          input.up = keyDir.up || hasTouchDir("up");
+          input.down = keyDir.down || hasTouchDir("down");
+          input.left = keyDir.left || hasTouchDir("left");
+          input.right = keyDir.right || hasTouchDir("right");
+          player.state.boost = boostHeld || touchBoostPointers.size > 0;
+
+          touchDirBtns.forEach((btn) => {
+            btn.classList.toggle("pressed", hasTouchDir(btn.dataset.dir));
+          });
+          btnTouchTurbo.classList.toggle("pressed", touchBoostPointers.size > 0);
+        }
+
+        function updateTouchControlsVisibility() {
+          const playingActive = started && !paused && !gameOver;
+          touchControlsEl.classList.toggle("active", playingActive);
+          touchFlightPadEl.classList.toggle("visible", touchPadEnabled);
+          btnTouchToggle.classList.toggle("on", touchPadEnabled);
+        }
 
         function resetDrag() {
           dragPointerId = null;
@@ -8030,13 +8310,15 @@
         }
 
         function clearInput() {
-          input.up = false;
-          input.down = false;
-          input.left = false;
-          input.right = false;
+          keyDir.up = false;
+          keyDir.down = false;
+          keyDir.left = false;
+          keyDir.right = false;
+          touchDirPointers.clear();
+          touchBoostPointers.clear();
           resetDrag();
           boostHeld = false;
-          player.state.boost = false;
+          syncFlightInputs();
         }
 
         function showWaveBanner(text, duration = 2.4) {
@@ -8059,6 +8341,8 @@
           armorFillEl.className = armorPct <= 25 ? "low" : armorPct <= 55 ? "mid" : "";
 
           flareValEl.textContent = String(flaresLeft);
+          touchFlareLabelEl.textContent = "FLARE (" + flaresLeft + ")";
+          btnTouchFlare.classList.toggle("empty", flaresLeft <= 0);
           for (let i = 0; i < flarePipEls.length; i++) {
             const pip = flarePipEls[i];
             const fill = pip.firstElementChild;
@@ -8302,6 +8586,7 @@
             goNewRecordEl.classList.remove("visible");
           }
           gameoverOverlayEl.classList.add("visible");
+          updateTouchControlsVisibility();
         }
 
         function toggleSoundMute() {
@@ -8311,6 +8596,8 @@
           } else {
             muteIndicatorEl.classList.remove("visible");
           }
+          btnTouchMute.textContent = nextMuted ? "🔇" : "🔊";
+          btnTouchMute.classList.toggle("muted", nextMuted);
           if (started && !gameOver) {
             showWaveBanner(nextMuted ? "SUARA MATI [M]" : "SUARA AKTIF [M]", 1.35);
           }
@@ -8333,6 +8620,7 @@
           AudioEngine.setWaveIntensity(wave);
           showWaveBanner(`GELOMBANG ${wave} • ${playerName}`, 2.4);
           updateHUDReadouts();
+          updateTouchControlsVisibility();
           focusViewport();
           lastTime = performance.now();
         }
@@ -8439,6 +8727,7 @@
             focusViewport();
             lastTime = performance.now();
           }
+          updateTouchControlsVisibility();
         }
 
         function resetMatchState() {
@@ -8495,6 +8784,7 @@
           AudioEngine.setMusicLevel(0.34);
           AudioEngine.updateMissileAlarm(0, null);
           showWaveBanner(`GELOMBANG 1 • ${playerName}`, 2.1);
+          updateTouchControlsVisibility();
           focusViewport();
           lastTime = performance.now();
         }
@@ -8508,15 +8798,27 @@
           playerNameInputEl.value = playerName;
           refreshHangarUI();
           startOverlayEl.classList.add("visible");
+          updateTouchControlsVisibility();
           lastStaticState = false;
         }
 
         function bindModalAction(el, fn) {
           let lastHandled = 0;
+          let suppressNextClick = false;
           const run = (e) => {
+            if (e && e.type === "click" && suppressNextClick) {
+              suppressNextClick = false;
+              e.preventDefault();
+              e.stopPropagation();
+              return;
+            }
             const now = performance.now();
             if (now - lastHandled < 250) return;
             lastHandled = now;
+            if (e && e.type === "pointerdown") {
+              suppressNextClick = true;
+              setTimeout(() => { suppressNextClick = false; }, 1200);
+            }
             if (e && e.preventDefault) e.preventDefault();
             if (e && e.stopPropagation) e.stopPropagation();
             el.blur();
@@ -8577,11 +8879,82 @@
           deployFlare();
         });
 
-        // Kendali geser layar (Mouse Drag & Touch) langsung di area 9:16
+        // Tombol Utilitas Sentuh di Atas (Jeda, Ulang, Suara, Toggle Pad Bawah)
+        bindModalAction(btnTouchPause, () => setPaused(!paused));
+        bindModalAction(btnTouchRestart, () => restartGame());
+        bindModalAction(btnTouchMute, () => toggleSoundMute());
+        bindModalAction(btnTouchToggle, () => {
+          touchPadEnabled = !touchPadEnabled;
+          if (!touchPadEnabled) {
+            touchDirPointers.clear();
+            touchBoostPointers.clear();
+            syncFlightInputs();
+          }
+          updateTouchControlsVisibility();
+        });
+
+        // Tombol Arah D-Pad Multi-Touch (▲ ▼ ◀ ▶) — bisa ditekan bersamaan dengan Turbo/Flare
+        touchDirBtns.forEach((btn) => {
+          const dir = btn.dataset.dir;
+          const releaseDir = (e) => {
+            if (touchDirPointers.delete(e.pointerId)) {
+              syncFlightInputs();
+            }
+          };
+          btn.addEventListener("pointerdown", (e) => {
+            if (!started || paused || gameOver) return;
+            e.preventDefault();
+            e.stopPropagation();
+            if (btn.setPointerCapture) {
+              try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+            }
+            touchDirPointers.set(e.pointerId, dir);
+            syncFlightInputs();
+          });
+          btn.addEventListener("pointerup", releaseDir);
+          btn.addEventListener("pointercancel", releaseDir);
+          btn.addEventListener("lostpointercapture", releaseDir);
+        });
+
+        // Tombol TURBO (tahan untuk afterburner penuh, setara Shift)
+        const releaseTouchTurbo = (e) => {
+          if (touchBoostPointers.delete(e.pointerId)) {
+            syncFlightInputs();
+          }
+        };
+        btnTouchTurbo.addEventListener("pointerdown", (e) => {
+          if (!started || paused || gameOver) return;
+          e.preventDefault();
+          e.stopPropagation();
+          if (btnTouchTurbo.setPointerCapture) {
+            try { btnTouchTurbo.setPointerCapture(e.pointerId); } catch (err) {}
+          }
+          touchBoostPointers.add(e.pointerId);
+          syncFlightInputs();
+        });
+        btnTouchTurbo.addEventListener("pointerup", releaseTouchTurbo);
+        btnTouchTurbo.addEventListener("pointercancel", releaseTouchTurbo);
+        btnTouchTurbo.addEventListener("lostpointercapture", releaseTouchTurbo);
+
+        // Tombol FLARE (tap untuk lepas flare pengecoh rudal, setara F)
+        btnTouchFlare.addEventListener("pointerdown", (e) => {
+          if (!started || paused || gameOver) return;
+          e.preventDefault();
+          e.stopPropagation();
+          btnTouchFlare.classList.add("pressed");
+          deployFlare();
+          setTimeout(() => btnTouchFlare.classList.remove("pressed"), 140);
+        });
+
+        // Kendali geser layar (Mouse Drag & Touch) langsung di area 9:16 (di luar tombol)
         const DRAG_MAX_RADIUS = 56;
         container.addEventListener("pointerdown", (e) => {
+          if (e.pointerType === "touch" && !touchPadEnabled) {
+            touchPadEnabled = true;
+            updateTouchControlsVisibility();
+          }
           if (!started || paused || gameOver) return;
-          if (e.target && e.target.closest && e.target.closest(".modal-card, #flare-stat")) return;
+          if (e.target && e.target.closest && e.target.closest(".modal-card, #flare-stat, #touch-controls")) return;
           focusViewport();
           dragPointerId = e.pointerId;
           const rect = container.getBoundingClientRect();
@@ -8659,10 +9032,11 @@
 
           if (isUpKey(e) || isDownKey(e) || isLeftKey(e) || isRightKey(e)) {
             e.preventDefault();
-            if (isUpKey(e)) input.up = true;
-            if (isDownKey(e)) input.down = true;
-            if (isLeftKey(e)) input.left = true;
-            if (isRightKey(e)) input.right = true;
+            if (isUpKey(e)) keyDir.up = true;
+            if (isDownKey(e)) keyDir.down = true;
+            if (isLeftKey(e)) keyDir.left = true;
+            if (isRightKey(e)) keyDir.right = true;
+            syncFlightInputs();
             return;
           }
 
@@ -8696,19 +9070,19 @@
 
           if (e.code === "ShiftLeft" || e.code === "ShiftRight" || e.key === "Shift") {
             boostHeld = true;
-            player.state.boost = true;
+            syncFlightInputs();
           }
         });
 
         window.addEventListener("keyup", (e) => {
-          if (isUpKey(e)) input.up = false;
-          if (isDownKey(e)) input.down = false;
-          if (isLeftKey(e)) input.left = false;
-          if (isRightKey(e)) input.right = false;
+          if (isUpKey(e)) keyDir.up = false;
+          if (isDownKey(e)) keyDir.down = false;
+          if (isLeftKey(e)) keyDir.left = false;
+          if (isRightKey(e)) keyDir.right = false;
           if (e.code === "ShiftLeft" || e.code === "ShiftRight" || e.key === "Shift") {
             boostHeld = false;
-            player.state.boost = false;
           }
+          syncFlightInputs();
         });
 
         // Jeda otomatis saat berpindah tab atau jendela kehilangan fokus
