@@ -828,13 +828,13 @@
       // 3. FRUITS CATALOG & ROOM SETUP
       // ================================================================
       const FRUIT_TYPES = [
-        { kind: "watermelon", r: 44, outer: "#15803d", inner: "#ef4444", juice: "#f87171", pts: 10 },
-        { kind: "orange", r: 36, outer: "#ea580c", inner: "#fb923c", juice: "#fdba74", pts: 10 },
-        { kind: "pineapple", r: 42, outer: "#ca8a04", inner: "#fde047", juice: "#fef08a", pts: 15 },
-        { kind: "kiwi", r: 33, outer: "#78350f", inner: "#84cc16", juice: "#bef264", pts: 12 },
-        { kind: "apple", r: 35, outer: "#b91c1c", inner: "#fef2f2", juice: "#fca5a5", pts: 10 },
-        { kind: "strawberry", r: 32, outer: "#e11d48", inner: "#fb7185", juice: "#fda4af", pts: 15 },
-        { kind: "coconut", r: 37, outer: "#713f12", inner: "#f8fafc", juice: "#e2e8f0", pts: 12 }
+        { emoji: "🍉", r: 44, outer: "#15803d", inner: "#ef4444", juice: "#f87171", pts: 10 },
+        { emoji: "🍊", r: 36, outer: "#ea580c", inner: "#fb923c", juice: "#fdba74", pts: 10 },
+        { emoji: "🍍", r: 42, outer: "#ca8a04", inner: "#fde047", juice: "#fef08a", pts: 15 },
+        { emoji: "🥝", r: 33, outer: "#78350f", inner: "#84cc16", juice: "#bef264", pts: 12 },
+        { emoji: "🍎", r: 35, outer: "#b91c1c", inner: "#fef2f2", juice: "#fca5a5", pts: 10 },
+        { emoji: "🍓", r: 32, outer: "#e11d48", inner: "#fb7185", juice: "#fda4af", pts: 15 },
+        { emoji: "🥥", r: 37, outer: "#713f12", inner: "#f8fafc", juice: "#e2e8f0", pts: 12 }
       ];
 
       function generateRoomCode() {
@@ -1198,7 +1198,7 @@
             r: (isBomb ? 38 : isGolden ? 40 : ft.r) * scale,
             isBomb,
             isGolden,
-            kind: isBomb ? "bomb" : isGolden ? "golden" : ft.kind,
+            emoji: isBomb ? "💣" : isGolden ? "🌟" : ft.emoji,
             outer: isBomb ? "#1f2937" : isGolden ? "#f59e0b" : ft.outer,
             inner: isBomb ? "#ef4444" : isGolden ? "#fef08a" : ft.inner,
             juice: isBomb ? "#f97316" : isGolden ? "#fde047" : ft.juice,
@@ -1533,106 +1533,31 @@
             ctx.restore();
           }
 
-          // Draw intact fruits & bombs with crisp custom vector art (no emojis!)
+          // Draw intact fruits & bombs
           for (const f of fruits) {
             ctx.save();
             ctx.translate(f.x, f.y);
             ctx.rotate(f.rot);
-            const r = f.r;
 
-            if (f.kind === "bomb") {
+            if (f.isGolden) {
+              ctx.shadowColor = "#fde047";
+              ctx.shadowBlur = 24;
+            } else if (f.isBomb) {
               ctx.shadowColor = "#ef4444";
               ctx.shadowBlur = 18;
-              const bg = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, 0, r);
-              bg.addColorStop(0, "#4b5563");
-              bg.addColorStop(0.6, "#1f2937");
-              bg.addColorStop(1, "#090d16");
-              ctx.fillStyle = bg;
-              ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
-              ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 3; ctx.stroke();
-              // Danger X emblem
-              ctx.strokeStyle = "#f87171"; ctx.lineWidth = Math.max(3, r * 0.14); ctx.lineCap = "round";
-              ctx.beginPath();
-              ctx.moveTo(-r * 0.32, -r * 0.32); ctx.lineTo(r * 0.32, r * 0.32);
-              ctx.moveTo(r * 0.32, -r * 0.32); ctx.lineTo(-r * 0.32, r * 0.32);
-              ctx.stroke();
-              // Cap & fuse
-              ctx.fillStyle = "#374151";
-              ctx.fillRect(-r * 0.24, -r * 1.12, r * 0.48, r * 0.24);
-              ctx.strokeStyle = "#d97706"; ctx.lineWidth = 4;
-              ctx.beginPath(); ctx.moveTo(0, -r * 1.12); ctx.quadraticCurveTo(r * 0.35, -r * 1.45, r * 0.55, -r * 1.2); ctx.stroke();
+            }
+
+            ctx.font = `${Math.round(f.r * 2.05)}px system-ui`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(f.emoji, 0, 0);
+
+            // Animated spark on bomb
+            if (f.isBomb) {
               ctx.fillStyle = Math.random() > 0.5 ? "#fde047" : "#f97316";
-              ctx.beginPath(); ctx.arc(r * 0.55, -r * 1.2, 5 + Math.random() * 6, 0, Math.PI * 2); ctx.fill();
-            } else if (f.kind === "golden") {
-              ctx.shadowColor = "#fde047";
-              ctx.shadowBlur = 26;
-              ctx.fillStyle = "#fde047";
-              ctx.strokeStyle = "#b45309";
-              ctx.lineWidth = 3;
               ctx.beginPath();
-              for (let s = 0; s < 10; s++) {
-                const rad = s % 2 === 0 ? r * 1.05 : r * 0.48;
-                const a = (s * Math.PI) / 5 - Math.PI / 2;
-                if (s === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
-                else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
-              }
-              ctx.closePath(); ctx.fill(); ctx.stroke();
-            } else {
-              // Fruit body with glossy highlight
-              ctx.shadowColor = "rgba(0,0,0,0.45)";
-              ctx.shadowBlur = 12;
-              const fg = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.12, 0, 0, r);
-              if (f.kind === "watermelon") {
-                fg.addColorStop(0, "#4ade80"); fg.addColorStop(0.55, "#16a34a"); fg.addColorStop(1, "#14532d");
-              } else if (f.kind === "orange") {
-                fg.addColorStop(0, "#fdba74"); fg.addColorStop(0.55, "#f97316"); fg.addColorStop(1, "#c2410c");
-              } else if (f.kind === "pineapple") {
-                fg.addColorStop(0, "#fef08a"); fg.addColorStop(0.6, "#eab308"); fg.addColorStop(1, "#a16207");
-              } else if (f.kind === "kiwi") {
-                fg.addColorStop(0, "#a3e635"); fg.addColorStop(0.65, "#65a30d"); fg.addColorStop(1, "#713f12");
-              } else if (f.kind === "apple") {
-                fg.addColorStop(0, "#f87171"); fg.addColorStop(0.55, "#dc2626"); fg.addColorStop(1, "#7f1d1d");
-              } else if (f.kind === "strawberry") {
-                fg.addColorStop(0, "#fb7185"); fg.addColorStop(0.55, "#e11d48"); fg.addColorStop(1, "#881337");
-              } else {
-                fg.addColorStop(0, "#a16207"); fg.addColorStop(0.6, "#78350f"); fg.addColorStop(1, "#451a03");
-              }
-              ctx.fillStyle = fg;
-              ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
-              ctx.shadowBlur = 0;
-
-              // Detail stripes / seeds / leaves
-              if (f.kind === "watermelon") {
-                ctx.strokeStyle = "#14532d"; ctx.lineWidth = r * 0.14;
-                for (const ox of [-0.45, 0, 0.45]) {
-                  ctx.beginPath(); ctx.arc(ox * r, 0, r * 0.85, -1.1, 1.1); ctx.stroke();
-                }
-              } else if (f.kind === "pineapple") {
-                // Green spiky crown
-                ctx.fillStyle = "#16a34a";
-                for (const dx of [-0.35, 0, 0.35]) {
-                  ctx.beginPath();
-                  ctx.moveTo(dx * r - r * 0.18, -r * 0.8);
-                  ctx.lineTo(dx * r, -r * 1.45);
-                  ctx.lineTo(dx * r + r * 0.18, -r * 0.8);
-                  ctx.closePath(); ctx.fill();
-                }
-              } else if (f.kind === "apple" || f.kind === "orange") {
-                ctx.fillStyle = "#22c55e";
-                ctx.beginPath(); ctx.ellipse(r * 0.25, -r * 0.92, r * 0.3, r * 0.14, -0.45, 0, Math.PI * 2); ctx.fill();
-              } else if (f.kind === "strawberry") {
-                ctx.fillStyle = "#fef08a";
-                for (let k = 0; k < 6; k++) {
-                  const a = (k / 6) * Math.PI * 2;
-                  ctx.beginPath(); ctx.arc(Math.cos(a) * r * 0.45, Math.sin(a) * r * 0.45, 2.5, 0, Math.PI * 2); ctx.fill();
-                }
-                ctx.fillStyle = "#22c55e";
-                ctx.beginPath(); ctx.ellipse(0, -r * 0.85, r * 0.45, r * 0.18, 0, 0, Math.PI * 2); ctx.fill();
-              }
-
-              // Glossy specular shine
-              ctx.fillStyle = "rgba(255,255,255,0.3)";
-              ctx.beginPath(); ctx.ellipse(-r * 0.32, -r * 0.34, r * 0.28, r * 0.14, -0.6, 0, Math.PI * 2); ctx.fill();
+              ctx.arc(f.r * 0.45, -f.r * 0.72, 5 + Math.random() * 6, 0, Math.PI * 2);
+              ctx.fill();
             }
             ctx.restore();
           }

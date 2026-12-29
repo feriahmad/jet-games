@@ -397,11 +397,14 @@
         <div class="ctrl-bottom">
           <button id="btn-mode-touch" class="mode-pill active" type="button">
             <img class="ic" src="./assets/ui/ic_input_mouse-left_01.svg" alt="" />
-            <span>Touchpad 1:1</span>
+            <span>Touchpad</span>
           </button>
           <button id="btn-mode-gyro" class="mode-pill" type="button">
             <img class="ic" src="./assets/ui/ic_item_smartphone-notch-front.svg" alt="" />
-            <span>Gyro Halus</span>
+            <span>Gyro</span>
+          </button>
+          <button id="btn-sens" class="cal-btn" type="button" style="display:none;border-color:rgba(56,189,248,0.55);background:rgba(2,132,199,0.22);color:#bae6fd">
+            <span>Tinggi</span>
           </button>
           <button id="btn-cal" class="cal-btn" type="button" style="display:none" title="Reset Tengah">
             <img class="ic gold" src="./assets/ui/ic_item_crosshair_01.svg" alt="" />
@@ -470,6 +473,7 @@
 
       const btnModeTouch = document.getElementById("btn-mode-touch");
       const btnModeGyro = document.getElementById("btn-mode-gyro");
+      const btnSens = document.getElementById("btn-sens");
       const btnCal = document.getElementById("btn-cal");
 
       const goPTitle = document.getElementById("go-p-title");
@@ -490,15 +494,26 @@
       let wakeLockSentinel = null;
       let toastTimer = null;
 
-      // Control mode: "touch" (default, super accurate!) or "gyro" (smooth angular velocity, NO compass alpha jump!)
+      // Control mode: "touch" (1:1 touchpad) or "gyro" (snappy relative gamma/beta tilt, NO compass alpha!)
       let ctrlMode = "touch";
       let sensorsAttached = false;
       let bladeX = 0; // -1..1
       let bladeY = 0; // -1..1
       let touchDragging = false;
       let slashLatchUntil = 0;
-      let lastMotionMs = 0;
       let localTrail = [];
+
+      // Relative beta/gamma calibration & sensitivity presets
+      const SENS_PRESETS = [
+        { label: "Tinggi", rangeX: 16, rangeY: 13 },
+        { label: "Sedang", rangeX: 24, rangeY: 20 },
+        { label: "Pelan", rangeX: 34, rangeY: 28 }
+      ];
+      let sensIdx = 0;
+      let zeroBeta = null;
+      let zeroGamma = null;
+      let curBeta = 40;
+      let curGamma = 0;
 
       function showToast(msg) {
         toastEl.textContent = msg;
@@ -542,53 +557,80 @@
       window.addEventListener("resize", resizePadCanvas);
 
       // ================================================================
-      // 1. SMOOTH GYRO (Angular Velocity rotationRate — NO compass jump!)
+      // 1. RESPONSIVE RELATIVE TILT GYRO (beta/gamma — NO compass jump!)
       // ================================================================
+      function onOrientation(ev) {
+        if (ev.beta === null && ev.gamma === null) return;
+        curBeta = ev.beta || 0;
+        curGamma = ev.gamma || 0;
+
+        if (ctrlMode !== "gyro" || touchDragging) return;
+        if (zeroBeta === null) {
+          zeroBeta = curBeta;
+          zeroGamma = curGamma;
+        }
+
+        const preset = SENS_PRESETS[sensIdx];
+        const isLandscape = window.innerWidth > window.innerHeight;
+        let dx, dy;
+        if (isLandscape) {
+          dx = (curBeta - zeroBeta) / preset.rangeX;
+          dy = -(curGamma - zeroGamma) / preset.rangeY;
+        } else {
+          dx = (curGamma - zeroGamma) / preset.rangeX;
+          dy = (curBeta - zeroBeta) / preset.rangeY;
+        }
+
+        const targetX = Math.max(-1, Math.min(1, dx));
+        const targetY = Math.max(-1, Math.min(1, dy));
+        const moved = Math.hypot(targetX - bladeX, targetY - bladeY);
+
+        bladeX = bladeX * 0.42 + targetX * 0.58;
+        bladeY = bladeY * 0.42 + targetY * 0.58;
+
+        if (moved > 0.03) {
+          slashLatchUntil = Math.max(slashLatchUntil, performance.now() + 180);
+        }
+      }
+
       function onMotion(ev) {
         if (ctrlMode !== "gyro" || touchDragging) return;
+        const acc = ev.acceleration;
         const rot = ev.rotationRate;
-        if (!rot) return;
-        const now = performance.now();
-        const dt = lastMotionMs ? Math.min(0.06, (now - lastMotionMs) / 1000) : 0.016;
-        lastMotionMs = now;
-
-        // rot.alpha (yaw) & rot.beta (pitch) dalam deg/s, bebas gimbal-lock & kompas!
-        const yawRate = rot.alpha || 0;
-        const pitchRate = rot.beta || 0;
-
-        // Deadzone kecil agar tangan diam tidak gemetar
-        const dz = 10;
-        const dx = Math.abs(yawRate) > dz ? -yawRate * dt * 0.022 : 0;
-        const dy = Math.abs(pitchRate) > dz ? pitchRate * dt * 0.022 : 0;
-
-        bladeX = Math.max(-1, Math.min(1, bladeX + dx));
-        bladeY = Math.max(-1, Math.min(1, bladeY + dy));
-
-        const spd = Math.hypot(yawRate, pitchRate);
-        if (spd > 45) {
-          slashLatchUntil = Math.max(slashLatchUntil, now + 180);
+        const linMag = acc ? Math.hypot(acc.x || 0, acc.y || 0, acc.z || 0) : 0;
+        const rotMag = rot ? Math.hypot(rot.alpha || 0, rot.beta || 0, rot.gamma || 0) : 0;
+        if (linMag > 3.5 || rotMag > 40) {
+          slashLatchUntil = Math.max(slashLatchUntil, performance.now() + 200);
         }
       }
 
       async function enableGyroMode() {
         if (!sensorsAttached) {
           try {
+            if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+              await DeviceOrientationEvent.requestPermission();
+            }
+          } catch (err) {}
+          try {
             if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") {
               await DeviceMotionEvent.requestPermission();
             }
           } catch (err) {}
+          window.addEventListener("deviceorientation", onOrientation);
           window.addEventListener("devicemotion", onMotion);
           sensorsAttached = true;
         }
         ctrlMode = "gyro";
+        zeroBeta = curBeta;
+        zeroGamma = curGamma;
         bladeX = 0;
         bladeY = 0;
-        lastMotionMs = 0;
         btnModeGyro.classList.add("active");
         btnModeTouch.classList.remove("active");
         btnCal.style.display = "inline-flex";
-        padLabel.textContent = "AYUNKAN HP HALUS KE KIRI / KANAN / ATAS";
-        showToast("Mode Gyro Halus aktif — tekan Center jika melenceng");
+        btnSens.style.display = "inline-flex";
+        padLabel.textContent = "MIRINGKAN HP KIRI/KANAN & ATAS/BAWAH UNTUK MENEBAS";
+        showToast("Mode Gyro aktif (" + SENS_PRESETS[sensIdx].label + ") — tekan Center untuk nol-kan");
       }
 
       function enableTouchMode() {
@@ -596,17 +638,26 @@
         btnModeTouch.classList.add("active");
         btnModeGyro.classList.remove("active");
         btnCal.style.display = "none";
+        btnSens.style.display = "none";
         padLabel.textContent = "GESER JARI DI AREA INI UNTUK MENEBAS DI TV";
-        showToast("Mode Touchpad 1:1 aktif (paling akurat!)");
+        showToast("Mode Touchpad 1:1 aktif");
       }
 
       btnModeTouch.addEventListener("click", enableTouchMode);
       btnModeGyro.addEventListener("click", enableGyroMode);
+      btnSens.addEventListener("click", () => {
+        sensIdx = (sensIdx + 1) % SENS_PRESETS.length;
+        btnSens.querySelector("span").textContent = SENS_PRESETS[sensIdx].label;
+        vibrate(15);
+        showToast("Sensitivitas Gyro: " + SENS_PRESETS[sensIdx].label);
+      });
       btnCal.addEventListener("click", () => {
+        zeroBeta = curBeta;
+        zeroGamma = curGamma;
         bladeX = 0;
         bladeY = 0;
         vibrate(20);
-        showToast("Kursor katana dikembalikan ke tengah TV!");
+        showToast("Posisi tengah HP dikalibrasi!");
       });
 
       // ================================================================
