@@ -1407,7 +1407,7 @@
           <div class="tv-pair-info">
             <div><strong>Scan QR di HP</strong> untuk jadi stik kendali:</div>
             <div id="tv-room-code" class="tv-room-code">----</div>
-            <div style="color:#94a3b8;font-size:9px">jet.kangdeploy.web.id/controller.html</div>
+            <div style="color:#94a3b8;font-size:9px">portal-games.kangdeploy.web.id/controller.html</div>
             <span id="tv-conn-status">Menunggu HP scan QR...</span>
           </div>
         </div>
@@ -10218,7 +10218,7 @@
               const forcedRoom = (urlParams.get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
               tvRoomCode = forcedRoom.length >= 3 ? forcedRoom : generateRoomCode();
             }
-            const baseOrigin = location.protocol.startsWith("http") ? location.origin : "https://jet.kangdeploy.web.id";
+            const baseOrigin = location.protocol.startsWith("http") ? location.origin : "https://portal-games.kangdeploy.web.id";
             const ctrlUrl = `${baseOrigin}/controller.html?room=${tvRoomCode}`;
             drawQrCodeV4L(tvQrCanvasEl, ctrlUrl);
             updateTvBadgeUI();

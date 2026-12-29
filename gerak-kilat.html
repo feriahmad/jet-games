@@ -1129,7 +1129,7 @@
       roomCodeHud.textContent = roomCode;
       roomCodeBig.textContent = roomCode;
 
-      const baseOrigin = location.protocol.startsWith("http") ? location.origin : "https://jet.kangdeploy.web.id";
+      const baseOrigin = location.protocol.startsWith("http") ? location.origin : "https://portal-games.kangdeploy.web.id";
       const basePath = location.pathname.replace(/[^/]*$/, "");
       const ctrlUrl = `${baseOrigin}${basePath}gerak-ctrl.html?room=${roomCode}`;
       ctrlUrlText.textContent = ctrlUrl.replace(/^https?:\/\//, "");
