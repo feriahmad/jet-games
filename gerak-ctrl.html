@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0b1224" />
+  <title>Controller GERAK KILAT! — Gyro HP</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      background: radial-gradient(circle at 50% 20%, #1e3a8a 0%, #0b1224 72%);
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+      overscroll-behavior: none;
+      position: fixed;
+      inset: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    #app {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+      gap: 10px;
+      transition: background 0.25s ease;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      flex-shrink: 0;
+    }
+
+    .conn-badge {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 850;
+      letter-spacing: 0.04em;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #f59e0b;
+      box-shadow: 0 0 8px #f59e0b;
+      flex-shrink: 0;
+    }
+    .dot.ok { background: #22c55e; box-shadow: 0 0 10px #22c55e; }
+    .dot.err { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+
+    .mini-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(30, 41, 59, 0.9);
+      color: #f8fafc;
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .mini-btn:active { transform: scale(0.96); }
+
+    .main {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .panel {
+      display: none;
+      width: 100%;
+      height: 100%;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      text-align: center;
+    }
+    .panel.visible { display: flex; }
+
+    /* JOIN PANEL */
+    .card {
+      width: min(100%, 380px);
+      background: rgba(15, 23, 42, 0.92);
+      border: 1.5px solid rgba(253, 224, 71, 0.35);
+      border-radius: 22px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
+    }
+
+    .card h1 {
+      font-size: 22px;
+      font-weight: 950;
+      color: #fde047;
+      letter-spacing: 0.04em;
+    }
+
+    .field-lbl {
+      text-align: left;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #94a3b8;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: -6px;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      background: rgba(9, 15, 26, 0.9);
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 900;
+      text-align: center;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      outline: none;
+    }
+    .text-input.name-input {
+      letter-spacing: 0.04em;
+      font-size: 16px;
+    }
+
+    .avatar-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .av-btn {
+      appearance: none;
+      height: 48px;
+      border-radius: 12px;
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      background: rgba(30, 41, 59, 0.7);
+      font-size: 26px;
+      cursor: pointer;
+    }
+    .av-btn.selected {
+      border-color: #fde047;
+      background: rgba(253, 224, 71, 0.22);
+      transform: scale(1.06);
+    }
+
+    .primary-btn {
+      appearance: none;
+      width: 100%;
+      padding: 15px 18px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #fde047, #f97316);
+      color: #1c1917;
+      font-size: 15.5px;
+      font-weight: 950;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(249, 115, 22, 0.35);
+    }
+    .primary-btn:active { transform: scale(0.97); }
+    .primary-btn:disabled { opacity: 0.5; }
+
+    /* LOBBY PANEL */
+    .player-badge-big {
+      width: 108px;
+      height: 108px;
+      border-radius: 28px;
+      background: var(--pcolor, #38bdf8);
+      display: grid;
+      place-items: center;
+      font-size: 56px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+      border: 3px solid rgba(255, 255, 255, 0.45);
+    }
+
+    .sensor-pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #bae6fd;
+    }
+
+    /* PLAY PANEL */
+    #panel-play {
+      justify-content: space-between;
+      padding: 8px 0 4px;
+    }
+
+    .play-status-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 2px solid var(--pcolor, #38bdf8);
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .cmd-box {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 16px;
+      border-radius: 24px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 2px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .cmd-box.pass {
+      background: rgba(20, 83, 45, 0.88);
+      border-color: #4ade80;
+    }
+    .cmd-box.fail {
+      background: rgba(127, 29, 29, 0.88);
+      border-color: #f87171;
+    }
+
+    .cmd-icon {
+      font-size: 84px;
+      line-height: 1;
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.35));
+    }
+
+    .cmd-title {
+      font-size: 28px;
+      font-weight: 950;
+      color: #fde047;
+      letter-spacing: 0.03em;
+      line-height: 1.08;
+    }
+
+    .cmd-sub {
+      font-size: 14.5px;
+      color: #e2e8f0;
+      font-weight: 700;
+      max-width: 300px;
+    }
+
+    .prog-track {
+      width: 100%;
+      max-width: 300px;
+      height: 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+    }
+
+    #c-prog-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #4ade80);
+      transition: width 0.08s linear;
+    }
+
+    /* Fallback touch controls for non-gyro / testing */
+    .touch-fallback {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .touch-btn {
+      appearance: none;
+      width: 100%;
+      padding: 14px;
+      border-radius: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      background: rgba(30, 41, 59, 0.9);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .touch-btn:active {
+      background: rgba(56, 189, 248, 0.6);
+      transform: scale(0.98);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(253, 224, 71, 0.55);
+      color: #fef08a;
+      font-size: 12px;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 40;
+      white-space: nowrap;
+    }
+    .toast.visible { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="top-bar">
+      <div class="conn-badge">
+        <span id="conn-dot" class="dot"></span>
+        <span id="conn-text">BELUM TERHUBUNG</span>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button id="btn-cal" class="mini-btn" type="button">🎯 Kalibrasi</button>
+        <a class="mini-btn" href="./index.html" style="text-decoration:none">🏠</a>
+      </div>
+    </div>
+
+    <div class="main">
+      <!-- 1. JOIN PANEL -->
+      <section id="panel-join" class="panel visible">
+        <div class="card">
+          <h1>⚡ GERAK KILAT!</h1>
+          <div class="field-lbl">Kode Room di Layar TV</div>
+          <input id="input-room" class="text-input" maxlength="6" placeholder="ABCD" autocomplete="off" />
+
+          <div class="field-lbl">Nama Kamu</div>
+          <input id="input-name" class="text-input name-input" maxlength="12" placeholder="PEMAIN 1" autocomplete="off" />
+
+          <div class="field-lbl">Pilih Avatar</div>
+          <div id="avatar-grid" class="avatar-grid">
+            <button type="button" class="av-btn selected" data-av="🐱">🐱</button>
+            <button type="button" class="av-btn" data-av="🐙">🐙</button>
+            <button type="button" class="av-btn" data-av="🐥">🐥</button>
+            <button type="button" class="av-btn" data-av="🦊">🦊</button>
+            <button type="button" class="av-btn" data-av="🐼">🐼</button>
+            <button type="button" class="av-btn" data-av="🤖">🤖</button>
+            <button type="button" class="av-btn" data-av="🦖">🦖</button>
+            <button type="button" class="av-btn" data-av="🐸">🐸</button>
+          </div>
+
+          <button id="btn-join" class="primary-btn" type="button">🚀 AKTIFKAN GYRO &amp; MASUK</button>
+          <p style="font-size:11.5px;color:#94a3b8;line-height:1.4">
+            Izinkan akses sensor gerak/orientasi HP agar semua minigame gyroscope berfungsi maksimal.
+          </p>
+        </div>
+      </section>
+
+      <!-- 2. LOBBY WAITING PANEL -->
+      <section id="panel-lobby" class="panel">
+        <div id="lobby-avatar" class="player-badge-big">🐱</div>
+        <h2 id="lobby-name" style="font-size:24px;font-weight:950">PEMAIN 1</h2>
+        <div id="sensor-status" class="sensor-pill">📡 Memeriksa sensor gyro...</div>
+        <p id="lobby-hint" style="font-size:14px;color:#cbd5e1;max-width:300px;line-height:1.45">
+          Lihat layar TV! Menunggu Host memulai permainan...
+        </p>
+        <button id="btn-host-start" class="primary-btn" style="max-width:320px;display:none" type="button">
+          🚀 MULAI GAME DI TV
+        </button>
+      </section>
+
+      <!-- 3. ACTIVE PLAY PANEL -->
+      <section id="panel-play" class="panel">
+        <div id="play-status-row" class="play-status-row">
+          <span id="c-p-ident">🐱 PEMAIN</span>
+          <span id="c-p-hearts">❤️❤️❤️</span>
+          <span id="c-p-score" style="color:#fde047">0</span>
+        </div>
+
+        <div id="cmd-box" class="cmd-box">
+          <div id="c-cmd-icon" class="cmd-icon">⚡</div>
+          <div id="c-cmd-title" class="cmd-title">SIAP-SIAP!</div>
+          <div id="c-cmd-sub" class="cmd-sub">Perhatikan perintah di layar TV...</div>
+          <div class="prog-track">
+            <div id="c-prog-fill"></div>
+          </div>
+        </div>
+
+        <div class="touch-fallback">
+          <button id="btn-touch-act" class="touch-btn" type="button">👆 TOMBOL CADANGAN (JIKA TANPA GYRO)</button>
+        </div>
+      </section>
+
+      <!-- 4. GAME OVER PANEL -->
+      <section id="panel-gameover" class="panel">
+        <div style="font-size:68px">🏆</div>
+        <h2 id="go-p-title" style="font-size:26px;font-weight:950;color:#fde047">PERMAINAN SELESAI!</h2>
+        <p id="go-p-score" style="font-size:17px;font-weight:800;color:#e2e8f0">Skor Akhir: 0</p>
+        <button id="btn-host-again" class="primary-btn" style="max-width:320px;display:none" type="button">
+          🔁 MAIN LAGI DI TV
+        </button>
+        <button id="btn-host-lobby" class="mini-btn" style="padding:12px 20px;font-size:13px;display:none" type="button">
+          🏠 Kembali ke Lobi
+        </button>
+      </section>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">🎯 Posisi tengah dikalibrasi!</div>
+
+  <script>
+    (() => {
+      const params = new URLSearchParams(location.search);
+      const RELAY_URL = params.get("relay") || "wss://relay.kangdeploy.web.id/ws";
+      const initialRoom = (params.get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+
+      // Persistent player ID per tab session
+      let pid = sessionStorage.getItem("gerak_pid");
+      if (!pid) {
+        pid = "p_" + Math.random().toString(36).slice(2, 9);
+        sessionStorage.setItem("gerak_pid", pid);
+      }
+
+      // DOM refs
+      const connDot = document.getElementById("conn-dot");
+      const connText = document.getElementById("conn-text");
+      const btnCal = document.getElementById("btn-cal");
+      const toastEl = document.getElementById("toast");
+
+      const panelJoin = document.getElementById("panel-join");
+      const panelLobby = document.getElementById("panel-lobby");
+      const panelPlay = document.getElementById("panel-play");
+      const panelGameover = document.getElementById("panel-gameover");
+
+      const inputRoom = document.getElementById("input-room");
+      const inputName = document.getElementById("input-name");
+      const avatarGrid = document.getElementById("avatar-grid");
+      const btnJoin = document.getElementById("btn-join");
+
+      const lobbyAvatar = document.getElementById("lobby-avatar");
+      const lobbyName = document.getElementById("lobby-name");
+      const sensorStatus = document.getElementById("sensor-status");
+      const lobbyHint = document.getElementById("lobby-hint");
+      const btnHostStart = document.getElementById("btn-host-start");
+
+      const playStatusRow = document.getElementById("play-status-row");
+      const cPIdent = document.getElementById("c-p-ident");
+      const cPHearts = document.getElementById("c-p-hearts");
+      const cPScore = document.getElementById("c-p-score");
+      const cmdBox = document.getElementById("cmd-box");
+      const cCmdIcon = document.getElementById("c-cmd-icon");
+      const cCmdTitle = document.getElementById("c-cmd-title");
+      const cCmdSub = document.getElementById("c-cmd-sub");
+      const cProgFill = document.getElementById("c-prog-fill");
+      const btnTouchAct = document.getElementById("btn-touch-act");
+
+      const goPTitle = document.getElementById("go-p-title");
+      const goPScore = document.getElementById("go-p-score");
+      const btnHostAgain = document.getElementById("btn-host-again");
+      const btnHostLobby = document.getElementById("btn-host-lobby");
+
+      let roomCode = initialRoom;
+      if (roomCode) inputRoom.value = roomCode;
+      let selectedAvatar = localStorage.getItem("gerak_av") || "🐱";
+      let playerName = localStorage.getItem("gerak_name") || "";
+      if (playerName) inputName.value = playerName;
+
+      avatarGrid.querySelectorAll(".av-btn").forEach((b) => {
+        b.classList.toggle("selected", b.dataset.av === selectedAvatar);
+        b.addEventListener("click", () => {
+          selectedAvatar = b.dataset.av;
+          localStorage.setItem("gerak_av", selectedAvatar);
+          avatarGrid.querySelectorAll(".av-btn").forEach((x) => x.classList.toggle("selected", x === b));
+          vibrate(14);
+        });
+      });
+
+      let ws = null;
+      let reconnectTimer = null;
+      let currentPhase = "join";
+      let currentGame = null;
+      let myState = null;
+      let wakeLockSentinel = null;
+      let toastTimer = null;
+
+      // Sensor state
+      let hasOrientation = false;
+      let hasMotion = false;
+      let zeroGamma = 0;
+      let zeroBeta = 35;
+      let rawBeta = 35;
+      let rawGamma = 0;
+      let smoothTiltX = 0;
+      let smoothTiltY = 0;
+      let smoothFlat = 0;
+      let isFaceDown = false;
+      let isPointUp = false;
+      let shakeLevel = 0;
+      let moveLevel = 0;
+      let slashLatchUntil = 0;
+      let prevAx = 0, prevAy = 0, prevAz = 0;
+
+      // Fallback touch action state
+      let touchHolding = false;
+      let touchShakeBoost = 0;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("visible");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("visible"), 2000);
+      }
+
+      function vibrate(pattern) {
+        try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (err) {}
+      }
+
+      async function requestWakeLock() {
+        try {
+          if ("wakeLock" in navigator && !wakeLockSentinel) {
+            wakeLockSentinel = await navigator.wakeLock.request("screen");
+            wakeLockSentinel.addEventListener("release", () => { wakeLockSentinel = null; });
+          }
+        } catch (err) {}
+      }
+
+      function showPanel(name) {
+        panelJoin.classList.toggle("visible", name === "join");
+        panelLobby.classList.toggle("visible", name === "lobby");
+        panelPlay.classList.toggle("visible", name === "play");
+        panelGameover.classList.toggle("visible", name === "gameover");
+      }
+
+      function setConn(state, text) {
+        connDot.className = "dot" + (state === "ok" ? " ok" : state === "err" ? " err" : "");
+        connText.textContent = text;
+      }
+
+      // ================================================================
+      // 1. GYROSCOPE + ACCELEROMETER SENSORS
+      // ================================================================
+      function calibrateCenter() {
+        zeroBeta = rawBeta;
+        zeroGamma = rawGamma;
+        vibrate(20);
+        showToast("🎯 Posisi tengah HP dikalibrasi!");
+      }
+
+      btnCal.addEventListener("click", calibrateCenter);
+
+      function onOrientation(ev) {
+        if (ev.beta === null && ev.gamma === null) return;
+        hasOrientation = true;
+        rawBeta = ev.beta || 0;
+        rawGamma = ev.gamma || 0;
+
+        // Tilt kiri/kanan relatif ke kalibrasi
+        const nx = Math.max(-1, Math.min(1, (rawGamma - zeroGamma) / 36));
+        const ny = Math.max(-1, Math.min(1, (rawBeta - zeroBeta) / 36));
+        smoothTiltX = smoothTiltX * 0.65 + nx * 0.35;
+        smoothTiltY = smoothTiltY * 0.65 + ny * 0.35;
+
+        // Seberapa datar HP (untuk Jaga Nampan)
+        const flatDist = Math.hypot(rawBeta, rawGamma);
+        const flatNow = Math.max(0, Math.min(1, 1 - flatDist / 26));
+        smoothFlat = smoothFlat * 0.7 + flatNow * 0.3;
+
+        // Balik HP (layar menghadap lantai)
+        isFaceDown = Math.abs(rawBeta) > 132 || Math.abs(rawGamma) > 132;
+
+        // Arahkan HP lurus ke langit-langit
+        isPointUp = rawBeta >= 58 && rawBeta <= 122 && Math.abs(rawGamma) < 58;
+
+        updateSensorPill();
+      }
+
+      function onMotion(ev) {
+        const acc = ev.acceleration;
+        const accG = ev.accelerationIncludingGravity;
+        const rot = ev.rotationRate;
+
+        let linMag = 0;
+        if (acc && (acc.x !== null || acc.y !== null || acc.z !== null)) {
+          hasMotion = true;
+          linMag = Math.hypot(acc.x || 0, acc.y || 0, acc.z || 0);
+        } else if (accG && (accG.x !== null || accG.y !== null || accG.z !== null)) {
+          hasMotion = true;
+          const ax = accG.x || 0, ay = accG.y || 0, az = accG.z || 0;
+          linMag = Math.hypot(ax - prevAx, ay - prevAy, az - prevAz);
+          prevAx = ax; prevAy = ay; prevAz = az;
+          if (!hasOrientation) {
+            // Fallback deteksi posisi dari gravitasi saja
+            if (az > 7.5) isFaceDown = true;
+            else if (az < -6) isFaceDown = false;
+            if (Math.abs(ay) > 7.8) isPointUp = true;
+            else isPointUp = false;
+          }
+        }
+
+        let rotMag = 0;
+        if (rot) {
+          rotMag = Math.hypot(rot.alpha || 0, rot.beta || 0, rot.gamma || 0);
+        }
+
+        // Shake & movement energy
+        const instShake = Math.min(1, Math.max(0, (linMag - 3.2) / 14));
+        shakeLevel = Math.max(shakeLevel * 0.78, instShake);
+
+        const instMove = Math.min(1, Math.max(linMag / 5.5, rotMag / 90));
+        moveLevel = Math.max(moveLevel * 0.75, instMove);
+
+        // Deteksi tebasan cepat (slash)
+        if (linMag > 14.5 || rotMag > 250) {
+          slashLatchUntil = performance.now() + 260;
+        }
+
+        updateSensorPill();
+      }
+
+      function updateSensorPill() {
+        if (hasOrientation || hasMotion) {
+          sensorStatus.textContent = "✅ Sensor Gyro & Gerak AKTIF";
+          sensorStatus.style.borderColor = "rgba(74, 222, 128, 0.55)";
+          sensorStatus.style.color = "#bbf7d0";
+        }
+      }
+
+      async function enableSensors() {
+        try {
+          if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+            await DeviceOrientationEvent.requestPermission();
+          }
+        } catch (err) {}
+        try {
+          if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") {
+            await DeviceMotionEvent.requestPermission();
+          }
+        } catch (err) {}
+
+        window.addEventListener("deviceorientation", onOrientation);
+        window.addEventListener("devicemotion", onMotion);
+
+        setTimeout(() => {
+          if (!hasOrientation && !hasMotion) {
+            sensorStatus.textContent = "⚠️ Gyro tidak terdeteksi — pakai Tombol Cadangan";
+            sensorStatus.style.borderColor = "rgba(251, 191, 36, 0.55)";
+            sensorStatus.style.color = "#fde68a";
+          }
+        }, 1600);
+      }
+
+      // ================================================================
+      // 2. WEBSOCKET RELAY
+      // ================================================================
+      function sendMsg(obj) {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify(obj));
+        }
+      }
+
+      function sendJoin() {
+        const cleanName = (inputName.value || "").replace(/[^a-zA-Z0-9 _\-]/g, "").trim().slice(0, 12).toUpperCase() || "PEMAIN";
+        localStorage.setItem("gerak_name", cleanName);
+        lobbyName.textContent = cleanName;
+        lobbyAvatar.textContent = selectedAvatar;
+        sendMsg({ type: "join", pid, name: cleanName, avatar: selectedAvatar });
+      }
+
+      function connectRoom(code) {
+        roomCode = code.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+        if (roomCode.length < 3) {
+          showToast("Masukkan kode room 4 huruf dari TV!");
+          return;
+        }
+        if (reconnectTimer) clearTimeout(reconnectTimer);
+        if (ws) { try { ws.close(); } catch (err) {} }
+
+        setConn("wait", "MENYAMBUNG " + roomCode + "...");
+        const sep = RELAY_URL.includes("?") ? "&" : "?";
+        const wsUrl = `${RELAY_URL}${sep}room=${encodeURIComponent(roomCode)}&role=phone&pid=${encodeURIComponent(pid)}`;
+        ws = new WebSocket(wsUrl);
+
+        ws.addEventListener("open", () => {
+          setConn("wait", "MENUNGGU TV (" + roomCode + ")");
+          showPanel("lobby");
+          sendJoin();
+        });
+
+        ws.addEventListener("message", (ev) => {
+          let msg;
+          try { msg = JSON.parse(ev.data); } catch (err) { return; }
+
+          if (msg.type === "welcome") {
+            if (msg.peerConnected) {
+              setConn("ok", "TV • " + roomCode);
+              sendJoin();
+            }
+          } else if (msg.type === "peer" && msg.role === "tv") {
+            setConn(msg.connected ? "ok" : "wait", msg.connected ? "TV • " + roomCode : "TV TERPUTUS");
+            if (msg.connected) sendJoin();
+          } else if (msg.type === "tv_state") {
+            setConn("ok", "TV • " + roomCode);
+            handleTvState(msg);
+          } else if (msg.type === "haptic") {
+            if (msg.pattern === "start") vibrate([30, 30, 40]);
+            else if (msg.pattern === "pass") vibrate([25, 35, 60]);
+            else if (msg.pattern === "fail") vibrate([120, 40, 120]);
+            else if (msg.pattern === "tick") vibrate(18);
+            else if (msg.pattern === "win") vibrate([50, 40, 50, 40, 120]);
+          }
+        });
+
+        ws.addEventListener("close", () => {
+          setConn("err", "RECONNECT...");
+          reconnectTimer = setTimeout(() => connectRoom(roomCode), 2000);
+        });
+      }
+
+      function handleTvState(msg) {
+        currentPhase = msg.phase || "lobby";
+        currentGame = msg.game || null;
+        const list = Array.isArray(msg.players) ? msg.players : [];
+        myState = list.find((p) => p.pid === pid) || myState;
+
+        if (myState) {
+          document.documentElement.style.setProperty("--pcolor", myState.color || "#38bdf8");
+          lobbyAvatar.style.background = myState.color || "#38bdf8";
+          lobbyAvatar.textContent = myState.avatar || selectedAvatar;
+          lobbyName.textContent = `P${myState.slot} • ${myState.name}`;
+        }
+
+        const isHost = Boolean(myState && myState.isHost);
+
+        if (currentPhase === "lobby") {
+          showPanel("lobby");
+          btnHostStart.style.display = isHost ? "block" : "none";
+          lobbyHint.textContent = isHost
+            ? `Kamu adalah Host (👑)! Total ${list.length} pemain di lobi. Tekan tombol di bawah jika semua sudah siap.`
+            : `Sudah masuk lobi (${list.length} pemain)! Menunggu Host memulai game di TV...`;
+        } else if (currentPhase === "intro" || currentPhase === "play" || currentPhase === "result") {
+          showPanel("play");
+          if (myState) {
+            cPIdent.textContent = `${myState.avatar} P${myState.slot} ${myState.name}`;
+            cPHearts.textContent = myState.lives > 0 ? "❤️".repeat(myState.lives) : "💀";
+            cPScore.textContent = String(myState.score || 0);
+            cProgFill.style.width = `${Math.max(0, Math.min(100, myState.progress || 0))}%`;
+            cmdBox.classList.toggle("pass", myState.status === "pass");
+            cmdBox.classList.toggle("fail", myState.status === "fail");
+          }
+          if (currentGame) {
+            cCmdIcon.textContent = currentGame.icon || "⚡";
+            cCmdTitle.textContent = currentGame.title || "GERAK!";
+            cCmdSub.textContent = currentGame.subtitle || "";
+            if (currentGame.id === "freeze") {
+              btnTouchAct.textContent = "🗿 JANGAN TEKAN TOMBOL INI!";
+            } else {
+              btnTouchAct.textContent = "👆 TAP / TAHAN (MODE SENTUH CADANGAN)";
+            }
+          }
+        } else if (currentPhase === "gameover") {
+          showPanel("gameover");
+          if (myState) {
+            goPTitle.textContent = `${myState.avatar} ${myState.name}`;
+            goPScore.textContent = `Skor Akhir: ${myState.score} poin`;
+          }
+          btnHostAgain.style.display = isHost ? "block" : "none";
+          btnHostLobby.style.display = isHost ? "inline-block" : "none";
+        }
+      }
+
+      // Kirim paket sensor ~20 Hz saat bermain
+      setInterval(() => {
+        if (!ws || ws.readyState !== WebSocket.OPEN) return;
+        if (currentPhase !== "play" && currentPhase !== "intro") return;
+
+        const now = performance.now();
+        const slashActive = now < slashLatchUntil || touchShakeBoost > 0.4;
+        const gId = currentGame ? currentGame.id : "";
+
+        // Gabungkan sensor asli + tombol sentuh cadangan
+        const outShake = Math.min(1, Math.max(shakeLevel, touchShakeBoost));
+        const outMove = touchHolding ? 0.9 : moveLevel;
+        let outTiltX = smoothTiltX;
+        let outFlat = smoothFlat;
+        let outFaceDown = isFaceDown;
+        let outPointUp = isPointUp;
+
+        if (touchHolding) {
+          if (gId === "balance") outFlat = 0.96;
+          if (gId === "flip") outFaceDown = true;
+          if (gId === "point_up") outPointUp = true;
+          if (gId === "tilt_dir" && currentGame && currentGame.targetDir) {
+            outTiltX = currentGame.targetDir === "left" ? -0.9 : 0.9;
+          }
+        }
+
+        sendMsg({
+          type: "sensor",
+          pid,
+          shake: Math.round(outShake * 100) / 100,
+          move: Math.round(outMove * 100) / 100,
+          tiltX: Math.round(outTiltX * 100) / 100,
+          tiltY: Math.round(smoothTiltY * 100) / 100,
+          flat: Math.round(outFlat * 100) / 100,
+          faceDown: outFaceDown,
+          pointUp: outPointUp,
+          slash: slashActive
+        });
+
+        shakeLevel *= 0.85;
+        moveLevel *= 0.85;
+        touchShakeBoost = Math.max(0, touchShakeBoost - 0.18);
+      }, 50);
+
+      // ================================================================
+      // 3. UI BUTTON HANDLERS
+      // ================================================================
+      btnJoin.addEventListener("click", async () => {
+        vibrate(20);
+        await enableSensors();
+        requestWakeLock();
+        connectRoom(inputRoom.value);
+      });
+
+      btnHostStart.addEventListener("click", () => {
+        vibrate(25);
+        sendMsg({ type: "cmd", pid, action: "start" });
+      });
+
+      btnHostAgain.addEventListener("click", () => {
+        vibrate(25);
+        sendMsg({ type: "cmd", pid, action: "restart" });
+      });
+
+      btnHostLobby.addEventListener("click", () => {
+        vibrate(18);
+        sendMsg({ type: "cmd", pid, action: "lobby" });
+      });
+
+      btnTouchAct.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        touchHolding = true;
+        touchShakeBoost = 0.85;
+        vibrate(16);
+      });
+      const releaseTouch = () => { touchHolding = false; };
+      btnTouchAct.addEventListener("pointerup", releaseTouch);
+      btnTouchAct.addEventListener("pointercancel", releaseTouch);
+      btnTouchAct.addEventListener("pointerleave", releaseTouch);
+    })();
+  </script>
+</body>
+</html>

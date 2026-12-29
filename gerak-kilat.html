@@ -1,0 +1,2042 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1224" />
+  <title>GERAK KILAT! — Party Game TV + Gyroscope</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg-1: #0b1224;
+      --bg-2: #172554;
+      --panel: rgba(15, 23, 42, 0.86);
+      --border: rgba(255, 255, 255, 0.16);
+      --yellow: #fde047;
+      --orange: #fb923c;
+      --pink: #f472b6;
+      --cyan: #38bdf8;
+      --green: #4ade80;
+      --red: #f87171;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #1e3a8a 0%, #0b1224 72%);
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      user-select: none;
+    }
+
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top HUD Bar */
+    .top-hud {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      background: linear-gradient(180deg, rgba(8, 13, 26, 0.9) 0%, rgba(8, 13, 26, 0.45) 100%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      flex-shrink: 0;
+    }
+
+    .hud-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .back-link:hover { background: rgba(51, 65, 85, 0.95); }
+
+    .game-logo {
+      font-size: clamp(18px, 2.2vw, 24px);
+      font-weight: 950;
+      letter-spacing: 0.04em;
+      background: linear-gradient(90deg, #fde047, #fb923c, #f472b6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 2px 16px rgba(251, 146, 60, 0.25);
+    }
+
+    .room-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1.5px solid rgba(253, 224, 71, 0.45);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .room-pill .code {
+      font-size: 16px;
+      letter-spacing: 0.16em;
+      color: #fde047;
+    }
+
+    .ws-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #f59e0b;
+      box-shadow: 0 0 8px #f59e0b;
+    }
+    .ws-dot.ok { background: #22c55e; box-shadow: 0 0 10px #22c55e; }
+    .ws-dot.err { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hud-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(30, 41, 59, 0.85);
+      color: #f8fafc;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .hud-btn:hover { background: rgba(51, 65, 85, 0.95); }
+
+    /* Players Strip (visible during gameplay) */
+    #players-strip {
+      position: relative;
+      z-index: 15;
+      display: none;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 18px 4px;
+      flex-shrink: 0;
+    }
+    #players-strip.visible { display: flex; }
+
+    .p-hud {
+      min-width: 150px;
+      max-width: 210px;
+      flex: 1;
+      background: rgba(15, 23, 42, 0.88);
+      border: 2.5px solid var(--pcolor, #38bdf8);
+      border-radius: 14px;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      transition: transform 0.16s ease, opacity 0.2s ease, background 0.16s ease;
+    }
+    .p-hud.pass {
+      background: rgba(20, 83, 45, 0.9);
+      transform: scale(1.04);
+    }
+    .p-hud.fail {
+      background: rgba(127, 29, 29, 0.9);
+      transform: scale(0.96);
+    }
+    .p-hud.eliminated {
+      opacity: 0.42;
+      filter: grayscale(0.75);
+    }
+
+    .p-hud-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .p-ident {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13.5px;
+      font-weight: 900;
+      min-width: 0;
+    }
+
+    .p-ident .name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .p-score {
+      font-size: 13px;
+      font-weight: 900;
+      color: #fde047;
+    }
+
+    .p-hud-mid {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+
+    .p-hearts { letter-spacing: 1px; }
+    .p-status-tag {
+      font-size: 11px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+    .p-hud.pass .p-status-tag { background: #22c55e; color: #052e16; }
+    .p-hud.fail .p-status-tag { background: #ef4444; color: #fff; }
+
+    .p-bar-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+    .p-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--pcolor, #38bdf8);
+      transition: width 0.08s linear;
+    }
+
+    /* Main Stage Container */
+    .stage-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 20px 18px;
+    }
+
+    /* Screens */
+    .screen {
+      display: none;
+      width: 100%;
+      height: 100%;
+    }
+    .screen.visible { display: flex; }
+
+    /* 1. LOBBY SCREEN */
+    #screen-lobby {
+      align-items: center;
+      justify-content: center;
+      gap: clamp(18px, 3vw, 36px);
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .lobby-left {
+      width: min(360px, 38vw);
+      background: rgba(15, 23, 42, 0.9);
+      border: 2px solid rgba(253, 224, 71, 0.45);
+      border-radius: 26px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      flex-shrink: 0;
+    }
+
+    .lobby-left h2 {
+      font-size: 18px;
+      font-weight: 900;
+      color: #fde047;
+      letter-spacing: 0.04em;
+    }
+
+    .qr-frame {
+      background: #ffffff;
+      padding: 10px;
+      border-radius: 18px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+    #qr-canvas {
+      display: block;
+      width: min(210px, 24vh);
+      height: min(210px, 24vh);
+      image-rendering: pixelated;
+    }
+
+    .room-big {
+      font-size: 34px;
+      font-weight: 950;
+      letter-spacing: 0.22em;
+      color: #ffffff;
+      background: rgba(30, 41, 59, 0.95);
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      padding: 6px 18px 6px 24px;
+      border-radius: 14px;
+    }
+
+    .ctrl-url {
+      font-size: 12px;
+      color: #94a3b8;
+      word-break: break-all;
+    }
+
+    .lobby-right {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      height: min(560px, 100%);
+      justify-content: center;
+    }
+
+    .lobby-hero h1 {
+      font-size: clamp(32px, 4.5vw, 54px);
+      font-weight: 950;
+      line-height: 1.02;
+      letter-spacing: 0.01em;
+      text-shadow: 0 6px 26px rgba(0, 0, 0, 0.45);
+    }
+
+    .lobby-hero h1 span {
+      color: #fde047;
+    }
+
+    .lobby-hero p {
+      margin-top: 8px;
+      font-size: 15px;
+      color: #cbd5e1;
+      line-height: 1.5;
+      max-width: 560px;
+    }
+
+    .roster-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .slot-card {
+      border-radius: 16px;
+      padding: 14px 12px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 2px dashed rgba(148, 163, 184, 0.28);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 70px;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    .slot-card.filled {
+      border-style: solid;
+      border-color: var(--pcolor, #38bdf8);
+      background: rgba(15, 23, 42, 0.94);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+      transform: translateY(-2px);
+    }
+
+    .slot-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      background: rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+    }
+    .slot-card.filled .slot-avatar {
+      background: var(--pcolor, #38bdf8);
+    }
+
+    .slot-info {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .slot-name {
+      font-size: 14px;
+      font-weight: 900;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .slot-sub {
+      font-size: 11px;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+
+    .lobby-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .btn-big {
+      appearance: none;
+      border: none;
+      border-radius: 16px;
+      padding: 15px 26px;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.14s ease, filter 0.14s ease, opacity 0.14s ease;
+    }
+    .btn-big:active { transform: scale(0.97); }
+    .btn-big:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-big:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-start {
+      background: linear-gradient(135deg, #fde047, #f97316);
+      color: #1c1917;
+      box-shadow: 0 10px 30px rgba(249, 115, 22, 0.42);
+      min-width: 240px;
+    }
+
+    .btn-demo {
+      background: rgba(30, 41, 59, 0.92);
+      border: 1.5px solid rgba(56, 189, 248, 0.5);
+      color: #e0f2fe;
+    }
+
+    /* 2. GAMEPLAY STAGE */
+    #screen-play {
+      position: relative;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    .canvas-box {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      border-radius: 26px;
+      overflow: hidden;
+      border: 3px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
+      background: #0f172a;
+    }
+
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Big Comic Prompt Overlay */
+    #prompt-banner {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      pointer-events: none;
+      z-index: 5;
+      width: 92%;
+    }
+
+    #prompt-title {
+      display: inline-block;
+      font-size: clamp(32px, 5.2vw, 68px);
+      font-weight: 950;
+      letter-spacing: 0.03em;
+      color: #fde047;
+      text-transform: uppercase;
+      -webkit-text-stroke: 2.5px #1e1b4b;
+      text-shadow: 0 6px 0 #1e1b4b, 0 12px 28px rgba(0, 0, 0, 0.5);
+      line-height: 1;
+    }
+
+    #prompt-sub {
+      margin-top: 8px;
+      display: inline-block;
+      padding: 6px 18px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      font-size: clamp(14px, 1.8vw, 19px);
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    /* Splash Overlay (Ronde / Speed Up / Result) */
+    #splash-overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: radial-gradient(circle, rgba(15, 23, 42, 0.78) 0%, rgba(8, 13, 26, 0.92) 100%);
+      z-index: 10;
+      padding: 24px;
+      gap: 10px;
+    }
+    #splash-overlay.visible { display: flex; }
+
+    #splash-tag {
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: #fde047;
+      color: #1c1917;
+      font-size: 14px;
+      font-weight: 950;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    #splash-main {
+      font-size: clamp(42px, 7vw, 88px);
+      font-weight: 950;
+      letter-spacing: 0.03em;
+      color: #ffffff;
+      text-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+      line-height: 1.05;
+    }
+
+    #splash-sub {
+      font-size: clamp(16px, 2.2vw, 24px);
+      font-weight: 800;
+      color: #cbd5e1;
+    }
+
+    /* Bomb Fuse Timer Bar */
+    .fuse-wrap {
+      width: 100%;
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 8px 16px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 2px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .fuse-icon {
+      font-size: 28px;
+      line-height: 1;
+    }
+
+    .fuse-track {
+      position: relative;
+      flex: 1;
+      height: 20px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+    }
+
+    #fuse-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ef4444, #f97316, #fde047);
+      transition: width 0.05s linear;
+    }
+
+    #fuse-time {
+      min-width: 58px;
+      text-align: right;
+      font-size: 22px;
+      font-weight: 950;
+      font-variant-numeric: tabular-nums;
+      color: #fde047;
+    }
+
+    .kbd-demo-bar {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      font-size: 13px;
+      font-weight: 800;
+      color: #bae6fd;
+      display: none;
+    }
+    .kbd-demo-bar.visible { display: block; }
+
+    /* 3. GAME OVER / PODIUM SCREEN */
+    #screen-gameover {
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      max-width: 900px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .winner-crown { font-size: 64px; line-height: 1; }
+    #go-title {
+      font-size: clamp(34px, 5vw, 56px);
+      font-weight: 950;
+      color: #fde047;
+    }
+    #go-sub {
+      font-size: 18px;
+      color: #cbd5e1;
+      font-weight: 700;
+    }
+
+    .podium-list {
+      width: min(100%, 620px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .podium-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 2px solid var(--pcolor, #38bdf8);
+      font-size: 17px;
+      font-weight: 900;
+    }
+
+    .podium-row.rank-1 {
+      background: linear-gradient(90deg, rgba(234, 179, 8, 0.25), rgba(15, 23, 42, 0.95));
+      transform: scale(1.03);
+    }
+
+    .podium-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    @media (max-width: 860px) {
+      #screen-lobby { flex-direction: column; overflow-y: auto; padding: 10px 0; }
+      .lobby-left { width: 100%; max-width: 380px; }
+      .roster-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header class="top-hud">
+      <div class="hud-left">
+        <a class="back-link" href="./index.html">← Portal</a>
+        <div class="game-logo">⚡ GERAK KILAT!</div>
+        <div class="room-pill">
+          <span id="ws-dot" class="ws-dot"></span>
+          <span>ROOM</span>
+          <span id="room-code-hud" class="code">----</span>
+        </div>
+      </div>
+      <div class="hud-right">
+        <button id="btn-mute" class="hud-btn" type="button">🔊 Suara: ON</button>
+        <button id="btn-fs" class="hud-btn" type="button">⛶ Fullscreen</button>
+        <button id="btn-lobby-top" class="hud-btn" type="button" style="display:none">🏠 Lobi</button>
+      </div>
+    </header>
+
+    <!-- Strip Pemain saat Main -->
+    <div id="players-strip"></div>
+
+    <main class="stage-wrap">
+      <!-- 1. LOBI -->
+      <section id="screen-lobby" class="screen visible">
+        <div class="lobby-left">
+          <h2>📱 SCAN UNTUK GABUNG</h2>
+          <div class="qr-frame">
+            <canvas id="qr-canvas" width="220" height="220"></canvas>
+          </div>
+          <div id="room-code-big" class="room-big">----</div>
+          <div id="ctrl-url-text" class="ctrl-url">gerak-ctrl.html</div>
+          <div style="font-size:12px;color:#cbd5e1;line-height:1.45">
+            Scan pakai kamera HP (1–6 pemain) lalu klik <strong>Aktifkan Sensor</strong>.
+          </div>
+        </div>
+
+        <div class="lobby-right">
+          <div class="lobby-hero">
+            <h1>MINIGAME <span>5 DETIK</span><br />PAKAI GYRO HP!</h1>
+            <p>
+              Ikuti perintah kilat di layar TV: kocok soda, jadi patung batu, jaga nampan, balik HP, sampai tebas semangka! Setiap 3 ronde tempo makin cepat.
+            </p>
+          </div>
+
+          <div id="roster-grid" class="roster-grid"></div>
+
+          <div class="lobby-actions">
+            <button id="btn-start" class="btn-big btn-start" type="button" disabled>
+              🚀 MULAI PERMAINAN
+            </button>
+            <button id="btn-add-demo" class="btn-big btn-demo" type="button">
+              ⌨️ + Pemain Keyboard (Demo)
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. GAMEPLAY -->
+      <section id="screen-play" class="screen">
+        <div class="canvas-box">
+          <canvas id="game-canvas"></canvas>
+          <div id="prompt-banner">
+            <div id="prompt-title">KOCOK SODA!</div><br />
+            <div id="prompt-sub">Kocok HP secepat mungkin!</div>
+          </div>
+          <div id="kbd-demo-bar" class="kbd-demo-bar"></div>
+          <div id="splash-overlay">
+            <div id="splash-tag">RONDE 1</div>
+            <div id="splash-main">SIAP-SIAP!</div>
+            <div id="splash-sub">Pegang HP dengan mantap...</div>
+          </div>
+        </div>
+        <div class="fuse-wrap">
+          <div class="fuse-icon">🔥</div>
+          <div class="fuse-track">
+            <div id="fuse-fill"></div>
+          </div>
+          <div class="fuse-icon">💣</div>
+          <div id="fuse-time">5.0s</div>
+        </div>
+      </section>
+
+      <!-- 3. GAME OVER / PODIUM -->
+      <section id="screen-gameover" class="screen">
+        <div class="winner-crown">🏆</div>
+        <h1 id="go-title">JUARA GERAK KILAT!</h1>
+        <p id="go-sub">Pertarungan sengit selesai!</p>
+        <div id="podium-list" class="podium-list"></div>
+        <div class="lobby-actions" style="justify-content:center">
+          <button id="btn-play-again" class="btn-big btn-start" type="button">🔁 MAIN LAGI</button>
+          <button id="btn-back-lobby" class="btn-big btn-demo" type="button">🏠 KEMBALI KE LOBI</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      const urlParams = new URLSearchParams(location.search);
+      const RELAY_URL = urlParams.get("relay") || "wss://relay.kangdeploy.web.id/ws";
+      const MAX_PLAYERS = 6;
+      const PLAYER_COLORS = ["#38bdf8", "#f472b6", "#fbbf24", "#4ade80", "#a78bfa", "#fb7185"];
+      const DEFAULT_AVATARS = ["🐱", "🐙", "🐥", "🦊", "🐼", "🤖"];
+
+      // DOM refs
+      const wsDot = document.getElementById("ws-dot");
+      const roomCodeHud = document.getElementById("room-code-hud");
+      const roomCodeBig = document.getElementById("room-code-big");
+      const ctrlUrlText = document.getElementById("ctrl-url-text");
+      const qrCanvas = document.getElementById("qr-canvas");
+      const rosterGrid = document.getElementById("roster-grid");
+      const playersStrip = document.getElementById("players-strip");
+
+      const screenLobby = document.getElementById("screen-lobby");
+      const screenPlay = document.getElementById("screen-play");
+      const screenGameover = document.getElementById("screen-gameover");
+
+      const btnStart = document.getElementById("btn-start");
+      const btnAddDemo = document.getElementById("btn-add-demo");
+      const btnMute = document.getElementById("btn-mute");
+      const btnFs = document.getElementById("btn-fs");
+      const btnLobbyTop = document.getElementById("btn-lobby-top");
+      const btnPlayAgain = document.getElementById("btn-play-again");
+      const btnBackLobby = document.getElementById("btn-back-lobby");
+
+      const gameCanvas = document.getElementById("game-canvas");
+      const gCtx = gameCanvas.getContext("2d");
+      const promptTitle = document.getElementById("prompt-title");
+      const promptSub = document.getElementById("prompt-sub");
+      const kbdDemoBar = document.getElementById("kbd-demo-bar");
+      const splashOverlay = document.getElementById("splash-overlay");
+      const splashTag = document.getElementById("splash-tag");
+      const splashMain = document.getElementById("splash-main");
+      const splashSub = document.getElementById("splash-sub");
+      const fuseFill = document.getElementById("fuse-fill");
+      const fuseTime = document.getElementById("fuse-time");
+
+      const goTitle = document.getElementById("go-title");
+      const goSub = document.getElementById("go-sub");
+      const podiumList = document.getElementById("podium-list");
+
+      // ================================================================
+      // 1. PURE-JS QR CODE GENERATOR (Version 4-L, up to 78 bytes)
+      // ================================================================
+      function drawQrCodeV4L(canvas, text) {
+        const SIZE = 33;
+        const DATA_CW = 80;
+        const ECC_CW = 20;
+
+        const gfExp = new Uint8Array(512);
+        const gfLog = new Uint8Array(256);
+        let v = 1;
+        for (let i = 0; i < 255; i++) {
+          gfExp[i] = v;
+          gfLog[v] = i;
+          v <<= 1;
+          if (v & 0x100) v ^= 0x11d;
+        }
+        for (let i = 255; i < 512; i++) gfExp[i] = gfExp[i - 255];
+        const gfMul = (a, b) => (a === 0 || b === 0 ? 0 : gfExp[gfLog[a] + gfLog[b]]);
+
+        let gen = [1];
+        for (let i = 0; i < ECC_CW; i++) {
+          const next = new Array(gen.length + 1).fill(0);
+          const factor = gfExp[i];
+          for (let j = 0; j < gen.length; j++) {
+            next[j] ^= gen[j];
+            next[j + 1] ^= gfMul(gen[j], factor);
+          }
+          gen = next;
+        }
+
+        const bytes = Array.from(new TextEncoder().encode(text)).slice(0, DATA_CW - 2);
+        const bits = [];
+        const pushBits = (val, len) => {
+          for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+        };
+        pushBits(0b0100, 4);
+        pushBits(bytes.length, 8);
+        for (let i = 0; i < bytes.length; i++) pushBits(bytes[i], 8);
+        pushBits(0, Math.min(4, DATA_CW * 8 - bits.length));
+        while (bits.length % 8 !== 0) bits.push(0);
+
+        const data = new Uint8Array(DATA_CW);
+        for (let i = 0; i < bits.length / 8; i++) {
+          let b = 0;
+          for (let j = 0; j < 8; j++) b = (b << 1) | bits[i * 8 + j];
+          data[i] = b;
+        }
+        const pads = [0xec, 0x11];
+        for (let i = bits.length / 8, p = 0; i < DATA_CW; i++, p++) data[i] = pads[p & 1];
+
+        const ecc = new Uint8Array(ECC_CW);
+        for (let i = 0; i < DATA_CW; i++) {
+          const coef = data[i] ^ ecc[0];
+          for (let j = 0; j < ECC_CW - 1; j++) ecc[j] = ecc[j + 1] ^ gfMul(gen[j + 1], coef);
+          ecc[ECC_CW - 1] = gfMul(gen[ECC_CW], coef);
+        }
+
+        const allCodewords = new Uint8Array(DATA_CW + ECC_CW);
+        allCodewords.set(data, 0);
+        allCodewords.set(ecc, DATA_CW);
+
+        const mat = Array.from({ length: SIZE }, () => new Int8Array(SIZE).fill(-1));
+        const isFunc = Array.from({ length: SIZE }, () => new Uint8Array(SIZE));
+
+        const setFunc = (r, c, dark) => {
+          if (r < 0 || c < 0 || r >= SIZE || c >= SIZE) return;
+          mat[r][c] = dark ? 1 : 0;
+          isFunc[r][c] = 1;
+        };
+
+        const drawFinder = (tr, tc) => {
+          for (let r = -1; r <= 7; r++) {
+            for (let c = -1; c <= 7; c++) {
+              const inBox = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+              const dark = inBox && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
+              setFunc(tr + r, tc + c, dark);
+            }
+          }
+        };
+        drawFinder(0, 0);
+        drawFinder(0, SIZE - 7);
+        drawFinder(SIZE - 7, 0);
+
+        for (let r = -2; r <= 2; r++) {
+          for (let c = -2; c <= 2; c++) {
+            setFunc(26 + r, 26 + c, Math.max(Math.abs(r), Math.abs(c)) !== 1);
+          }
+        }
+        for (let i = 8; i < SIZE - 8; i++) {
+          setFunc(6, i, (i & 1) === 0);
+          setFunc(i, 6, (i & 1) === 0);
+        }
+        setFunc(SIZE - 8, 8, true);
+
+        const fmt = 0x77c4;
+        const fmtBit = (i) => ((fmt >> (14 - i)) & 1) === 1;
+        const coordsA = [
+          [8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 7], [8, 8],
+          [7, 8], [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8]
+        ];
+        const coordsB = [
+          [SIZE - 1, 8], [SIZE - 2, 8], [SIZE - 3, 8], [SIZE - 4, 8], [SIZE - 5, 8], [SIZE - 6, 8], [SIZE - 7, 8],
+          [8, SIZE - 8], [8, SIZE - 7], [8, SIZE - 6], [8, SIZE - 5], [8, SIZE - 4], [8, SIZE - 3], [8, SIZE - 2], [8, SIZE - 1]
+        ];
+        for (let i = 0; i < 15; i++) {
+          const bit = fmtBit(i);
+          setFunc(coordsA[i][0], coordsA[i][1], bit);
+          setFunc(coordsB[i][0], coordsB[i][1], bit);
+        }
+
+        let bitIdx = 0;
+        const totalBits = allCodewords.length * 8;
+        for (let col = SIZE - 1; col >= 1; col -= 2) {
+          if (col === 6) col = 5;
+          const upward = (((SIZE - 1 - col) >> 1) & 1) === 0;
+          for (let step = 0; step < SIZE; step++) {
+            const r = upward ? SIZE - 1 - step : step;
+            for (let dc = 0; dc < 2; dc++) {
+              const c = col - dc;
+              if (isFunc[r][c]) continue;
+              let bit = 0;
+              if (bitIdx < totalBits) {
+                bit = (allCodewords[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1;
+                bitIdx++;
+              }
+              if (((r + c) & 1) === 0) bit ^= 1;
+              mat[r][c] = bit;
+            }
+          }
+        }
+
+        const qz = 2;
+        const cells = SIZE + qz * 2;
+        const scale = Math.max(2, Math.floor(canvas.width / cells));
+        const drawSize = cells * scale;
+        const pad = Math.floor((canvas.width - drawSize) / 2);
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#090f1a";
+        for (let r = 0; r < SIZE; r++) {
+          for (let c = 0; c < SIZE; c++) {
+            if (mat[r][c] === 1) {
+              ctx.fillRect(pad + (c + qz) * scale, pad + (r + qz) * scale, scale, scale);
+            }
+          }
+        }
+      }
+
+      // ================================================================
+      // 2. PROCEDURAL WEB AUDIO (SFX + Party Beat)
+      // ================================================================
+      let audioCtx = null;
+      let muted = false;
+
+      function ensureAudio() {
+        if (muted) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, dur, type = "triangle", vol = 0.14, slideTo = null) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), now + dur);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      }
+
+      function sfxJoin() {
+        playTone(523, 0.1, "sine", 0.14);
+        setTimeout(() => playTone(659, 0.14, "sine", 0.14), 70);
+      }
+
+      function sfxRoundStart() {
+        playTone(392, 0.09, "square", 0.1);
+        setTimeout(() => playTone(523, 0.09, "square", 0.1), 85);
+        setTimeout(() => playTone(784, 0.18, "square", 0.12), 170);
+      }
+
+      function sfxSpeedUp() {
+        [440, 554, 659, 880, 1108].forEach((f, i) => {
+          setTimeout(() => playTone(f, 0.11, "sawtooth", 0.09), i * 65);
+        });
+      }
+
+      function sfxPass() {
+        playTone(587, 0.09, "triangle", 0.16);
+        setTimeout(() => playTone(880, 0.18, "triangle", 0.18), 75);
+      }
+
+      function sfxFail() {
+        playTone(220, 0.18, "sawtooth", 0.14, 130);
+        setTimeout(() => playTone(145, 0.24, "sawtooth", 0.14, 90), 140);
+      }
+
+      function sfxTick(urgent) {
+        playTone(urgent ? 980 : 640, 0.055, "square", urgent ? 0.1 : 0.06);
+      }
+
+      function sfxWin() {
+        [523, 659, 784, 1046, 784, 1046].forEach((f, i) => {
+          setTimeout(() => playTone(f, i === 5 ? 0.35 : 0.11, "triangle", 0.16), i * 110);
+        });
+      }
+
+      // ================================================================
+      // 3. MICROGAMES CATALOG (7 Gyroscope + Accelerometer Challenges)
+      // ================================================================
+      const MICROGAMES = [
+        {
+          id: "shake",
+          title: "KOCOK SODA!",
+          subtitle: "Kocok HP secepat mungkin sampai meledak!",
+          icon: "🥤",
+          color: "#f97316",
+          bg1: "#7c2d12",
+          bg2: "#0f172a",
+          kbdHint: "⌨️ Demo Keyboard: Tekan [SPASI] berulang kali cepat!",
+          type: "reach" // reach progress 100% before time ends
+        },
+        {
+          id: "freeze",
+          title: "PATUNG BATU!",
+          subtitle: "JANGAN GERAK! Tahan HP diam total!",
+          icon: "🗿",
+          color: "#94a3b8",
+          bg1: "#1e293b",
+          bg2: "#090f1a",
+          kbdHint: "⌨️ Demo Keyboard: JANGAN tekan tombol apa pun!",
+          type: "survive" // survive until timer hits 0
+        },
+        {
+          id: "balance",
+          title: "JAGA NAMPAN!",
+          subtitle: "Tahan HP tetap datar agar gelas tidak tumpah!",
+          icon: "🍽️",
+          color: "#38bdf8",
+          bg1: "#0c4a6e",
+          bg2: "#0f172a",
+          kbdHint: "⌨️ Demo Keyboard: Tahan [SPASI] untuk menjaga keseimbangan!",
+          type: "reach"
+        },
+        {
+          id: "flip",
+          title: "BALIK HP!",
+          subtitle: "Hadapkan layar HP ke lantai sekarang!",
+          icon: "🦇",
+          color: "#a855f7",
+          bg1: "#4c1d95",
+          bg2: "#0f172a",
+          kbdHint: "⌨️ Demo Keyboard: Tekan & tahan panah [↓]!",
+          type: "reach"
+        },
+        {
+          id: "point_up",
+          title: "ROKET KE LANGIT!",
+          subtitle: "Arahkan ujung HP lurus ke atas langit-langit!",
+          icon: "🚀",
+          color: "#ef4444",
+          bg1: "#7f1d1d",
+          bg2: "#0f172a",
+          kbdHint: "⌨️ Demo Keyboard: Tekan & tahan panah [↑]!",
+          type: "reach"
+        },
+        {
+          id: "tilt_dir",
+          title: "MIRINGKAN HP!",
+          subtitle: "Miringkan HP mengikuti arah panah!",
+          icon: "🏎️",
+          color: "#eab308",
+          bg1: "#713f12",
+          bg2: "#0f172a",
+          kbdHint: "⌨️ Demo Keyboard: Tekan panah [←] atau [→] sesuai arah!",
+          type: "reach"
+        },
+        {
+          id: "slash",
+          title: "TEBAS SEMANGKA!",
+          subtitle: "Ayunkan HP cepat satu kali untuk menebas!",
+          icon: "🍉",
+          color: "#22c55e",
+          bg1: "#14532d",
+          bg2: "#0f172a",
+          kbdHint: "⌨️ Demo Keyboard: Tekan [SPASI] satu kali!",
+          type: "reach"
+        }
+      ];
+
+      // ================================================================
+      // 4. GAME STATE & PLAYERS
+      // ================================================================
+      function generateRoomCode() {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let out = "";
+        for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+        return out;
+      }
+
+      const forcedRoom = (urlParams.get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+      const roomCode = forcedRoom.length >= 3 ? forcedRoom : generateRoomCode();
+      roomCodeHud.textContent = roomCode;
+      roomCodeBig.textContent = roomCode;
+
+      const baseOrigin = location.protocol.startsWith("http") ? location.origin : "https://jet.kangdeploy.web.id";
+      const basePath = location.pathname.replace(/[^/]*$/, "");
+      const ctrlUrl = `${baseOrigin}${basePath}gerak-ctrl.html?room=${roomCode}`;
+      ctrlUrlText.textContent = ctrlUrl.replace(/^https?:\/\//, "");
+      drawQrCodeV4L(qrCanvas, ctrlUrl);
+
+      const players = new Map(); // pid -> player object
+      let phase = "lobby"; // lobby | intro | play | result | gameover
+      let round = 0;
+      let speedLevel = 1;
+      let currentGame = null;
+      let lastGameId = "";
+      let phaseStartMs = 0;
+      let roundDurationMs = 5500;
+      let lastTickSec = -1;
+      let phaseTimer = null;
+
+      // Keyboard demo input state
+      const kbdState = {
+        up: false,
+        down: false,
+        left: false,
+        right: false,
+        space: false,
+        shakeImpulse: 0,
+        slashImpulse: false
+      };
+
+      function getOrderedPlayers() {
+        return Array.from(players.values()).sort((a, b) => a.slot - b.slot);
+      }
+
+      function assignHost() {
+        const list = getOrderedPlayers();
+        let hasHost = false;
+        for (const p of list) {
+          if (p.connected && !p.isDemo && !hasHost) {
+            p.isHost = true;
+            hasHost = true;
+          } else {
+            p.isHost = false;
+          }
+        }
+      }
+
+      function upsertPlayer(pid, name, avatar, isDemo = false) {
+        let p = players.get(pid);
+        if (!p) {
+          if (players.size >= MAX_PLAYERS) return null;
+          const usedSlots = new Set(Array.from(players.values()).map((x) => x.slot));
+          let slot = 1;
+          while (usedSlots.has(slot) && slot <= MAX_PLAYERS) slot++;
+          p = {
+            pid,
+            slot,
+            name: (name || `PEMAIN ${slot}`).slice(0, 14).toUpperCase(),
+            avatar: avatar || DEFAULT_AVATARS[(slot - 1) % DEFAULT_AVATARS.length],
+            color: PLAYER_COLORS[(slot - 1) % PLAYER_COLORS.length],
+            connected: true,
+            isDemo,
+            isHost: false,
+            lives: 3,
+            score: 0,
+            status: "playing", // playing | pass | fail | out
+            progress: 0,
+            failTimer: 0,
+            lastSensor: { shake: 0, move: 0, tiltX: 0, tiltY: 0, flat: 0, faceDown: false, pointUp: false, slash: false }
+          };
+          players.set(pid, p);
+          sfxJoin();
+        } else {
+          if (name) p.name = name.slice(0, 14).toUpperCase();
+          if (avatar) p.avatar = avatar;
+          p.connected = true;
+        }
+        assignHost();
+        renderLobbyRoster();
+        renderPlayersStrip();
+        broadcastTvState();
+        return p;
+      }
+
+      function renderLobbyRoster() {
+        const list = getOrderedPlayers();
+        const bySlot = new Map(list.map((p) => [p.slot, p]));
+        let html = "";
+        for (let s = 1; s <= MAX_PLAYERS; s++) {
+          const p = bySlot.get(s);
+          if (p) {
+            const tag = p.isDemo ? "⌨️ Keyboard Demo" : p.isHost ? "👑 Host • HP Siap" : (p.connected ? "📱 HP Terhubung" : "⚠️ Terputus");
+            html += `
+              <div class="slot-card filled" style="--pcolor:${p.color}">
+                <div class="slot-avatar">${p.avatar}</div>
+                <div class="slot-info">
+                  <div class="slot-name">${escapeHtml(p.name)}</div>
+                  <div class="slot-sub">P${p.slot} • ${tag}</div>
+                </div>
+              </div>`;
+          } else {
+            html += `
+              <div class="slot-card">
+                <div class="slot-avatar">➕</div>
+                <div class="slot-info">
+                  <div class="slot-name" style="color:#64748b">Slot P${s}</div>
+                  <div class="slot-sub">Menunggu HP...</div>
+                </div>
+              </div>`;
+          }
+        }
+        rosterGrid.innerHTML = html;
+        btnStart.disabled = list.length === 0;
+      }
+
+      function renderPlayersStrip() {
+        const list = getOrderedPlayers();
+        let html = "";
+        for (const p of list) {
+          const hearts = p.lives > 0 ? "❤️".repeat(p.lives) + "🖤".repeat(Math.max(0, 3 - p.lives)) : "💀 GUGUR";
+          const cls = p.lives <= 0 && phase !== "result" ? "eliminated" : (p.status === "pass" ? "pass" : p.status === "fail" ? "fail" : "");
+          const tag = p.lives <= 0 && p.status === "out"
+            ? "GUGUR"
+            : p.status === "pass"
+              ? "BERHASIL! ✓"
+              : p.status === "fail"
+                ? "GAGAL! ✕"
+                : `${Math.round(p.progress)}%`;
+          html += `
+            <div class="p-hud ${cls}" style="--pcolor:${p.color}">
+              <div class="p-hud-top">
+                <div class="p-ident">
+                  <span>${p.avatar}</span>
+                  <span class="name">${escapeHtml(p.name)}</span>
+                </div>
+                <div class="p-score">${p.score}</div>
+              </div>
+              <div class="p-hud-mid">
+                <span class="p-hearts">${hearts}</span>
+                <span class="p-status-tag">${tag}</span>
+              </div>
+              <div class="p-bar-track">
+                <div class="p-bar-fill" style="width:${Math.max(0, Math.min(100, p.progress))}%"></div>
+              </div>
+            </div>`;
+        }
+        playersStrip.innerHTML = html;
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      }
+
+      // ================================================================
+      // 5. WEBSOCKET RELAY CONNECTION
+      // ================================================================
+      let ws = null;
+      let reconnectTimer = null;
+
+      function sendWs(obj) {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify(obj));
+        }
+      }
+
+      function broadcastTvState() {
+        const list = getOrderedPlayers().map((p) => ({
+          pid: p.pid,
+          slot: p.slot,
+          name: p.name,
+          avatar: p.avatar,
+          color: p.color,
+          lives: p.lives,
+          score: p.score,
+          status: p.status,
+          progress: Math.round(p.progress),
+          isHost: p.isHost
+        }));
+        const now = performance.now();
+        const remainingMs = phase === "play" ? Math.max(0, roundDurationMs - (now - phaseStartMs)) : 0;
+        sendWs({
+          type: "tv_state",
+          phase,
+          round,
+          speedLevel,
+          players: list,
+          game: currentGame ? {
+            id: currentGame.id,
+            title: currentGame.activeTitle || currentGame.title,
+            subtitle: currentGame.activeSubtitle || currentGame.subtitle,
+            icon: currentGame.icon,
+            color: currentGame.color,
+            targetDir: currentGame.targetDir || null,
+            durationMs: roundDurationMs,
+            remainingMs: Math.round(remainingMs)
+          } : null
+        });
+      }
+
+      function sendHaptic(pattern, toPid = null) {
+        const msg = { type: "haptic", pattern };
+        if (toPid) msg.to = toPid;
+        sendWs(msg);
+      }
+
+      function connectRelay() {
+        if (reconnectTimer) clearTimeout(reconnectTimer);
+        if (ws) { try { ws.close(); } catch (err) {} }
+        wsDot.className = "ws-dot";
+        const sep = RELAY_URL.includes("?") ? "&" : "?";
+        ws = new WebSocket(`${RELAY_URL}${sep}room=${encodeURIComponent(roomCode)}&role=tv`);
+
+        ws.addEventListener("open", () => {
+          wsDot.className = "ws-dot ok";
+        });
+
+        ws.addEventListener("message", (ev) => {
+          let msg;
+          try { msg = JSON.parse(ev.data); } catch (err) { return; }
+
+          if (msg.type === "welcome") {
+            wsDot.className = "ws-dot ok";
+            broadcastTvState();
+          } else if (msg.type === "peer" && msg.role === "phone") {
+            if (!msg.connected && msg.pid && players.has(msg.pid)) {
+              players.get(msg.pid).connected = false;
+              assignHost();
+              renderLobbyRoster();
+              broadcastTvState();
+            } else if (msg.connected) {
+              broadcastTvState();
+            }
+          } else if (msg.type === "join") {
+            const pid = msg.pid || "p1";
+            upsertPlayer(pid, msg.name, msg.avatar, false);
+          } else if (msg.type === "sensor") {
+            const pid = msg.pid || "p1";
+            const p = players.get(pid);
+            if (p) {
+              p.connected = true;
+              p.lastSensor = {
+                shake: Number(msg.shake) || 0,
+                move: Number(msg.move) || 0,
+                tiltX: Number(msg.tiltX) || 0,
+                tiltY: Number(msg.tiltY) || 0,
+                flat: Number(msg.flat) || 0,
+                faceDown: Boolean(msg.faceDown),
+                pointUp: Boolean(msg.pointUp),
+                slash: Boolean(msg.slash)
+              };
+            }
+          } else if (msg.type === "cmd") {
+            if (msg.action === "start" && phase === "lobby" && players.size > 0) {
+              startMatch();
+            } else if (msg.action === "restart" && phase === "gameover") {
+              startMatch();
+            } else if (msg.action === "lobby") {
+              goToLobby();
+            }
+          }
+        });
+
+        ws.addEventListener("close", () => {
+          wsDot.className = "ws-dot err";
+          reconnectTimer = setTimeout(connectRelay, 2200);
+        });
+      }
+
+      // ================================================================
+      // 6. GAME LOOP & MICROGAME ENGINE
+      // ================================================================
+      function showScreen(name) {
+        screenLobby.classList.toggle("visible", name === "lobby");
+        screenPlay.classList.toggle("visible", name === "play");
+        screenGameover.classList.toggle("visible", name === "gameover");
+        playersStrip.classList.toggle("visible", name === "play");
+        btnLobbyTop.style.display = name === "lobby" ? "none" : "inline-block";
+      }
+
+      function goToLobby() {
+        if (phaseTimer) clearTimeout(phaseTimer);
+        phase = "lobby";
+        currentGame = null;
+        showScreen("lobby");
+        renderLobbyRoster();
+        broadcastTvState();
+      }
+
+      function startMatch() {
+        ensureAudio();
+        if (players.size === 0) return;
+        if (phaseTimer) clearTimeout(phaseTimer);
+        round = 0;
+        speedLevel = 1;
+        lastGameId = "";
+        for (const p of players.values()) {
+          p.lives = 3;
+          p.score = 0;
+          p.status = "playing";
+          p.progress = 0;
+          p.failTimer = 0;
+        }
+        showScreen("play");
+        resizeCanvas();
+        nextRound();
+      }
+
+      function nextRound() {
+        round++;
+        const newSpeed = Math.min(4, 1 + Math.floor((round - 1) / 3));
+        const didSpeedUp = newSpeed > speedLevel;
+        speedLevel = newSpeed;
+        roundDurationMs = Math.max(3000, 5600 - (speedLevel - 1) * 750);
+
+        // Pick next microgame (avoid immediate repeat)
+        const candidates = MICROGAMES.filter((g) => g.id !== lastGameId);
+        const picked = candidates[Math.floor(Math.random() * candidates.length)];
+        lastGameId = picked.id;
+
+        currentGame = { ...picked, targetDir: null, activeTitle: picked.title, activeSubtitle: picked.subtitle };
+        if (currentGame.id === "tilt_dir") {
+          currentGame.targetDir = Math.random() < 0.5 ? "left" : "right";
+          currentGame.activeTitle = currentGame.targetDir === "left" ? "⬅️ MIRING KIRI!" : "MIRING KANAN! ➡️";
+          currentGame.activeSubtitle = currentGame.targetDir === "left"
+            ? "Miringkan HP tajam ke KIRI!"
+            : "Miringkan HP tajam ke KANAN!";
+        }
+
+        // Reset alive players
+        for (const p of players.values()) {
+          if (p.lives > 0) {
+            p.status = "playing";
+            p.progress = currentGame.type === "survive" ? 100 : 0;
+            p.failTimer = 0;
+          } else {
+            p.status = "out";
+            p.progress = 0;
+          }
+        }
+
+        // Intro splash
+        phase = "intro";
+        splashOverlay.classList.add("visible");
+        if (didSpeedUp) {
+          splashTag.textContent = "⚡ SPEED UP! ⚡";
+          splashMain.textContent = `RONDE ${round}`;
+          splashSub.textContent = `Waktu makin singkat: ${(roundDurationMs / 1000).toFixed(1)} detik!`;
+          sfxSpeedUp();
+        } else {
+          splashTag.textContent = `RONDE ${round} • LEVEL ${speedLevel}`;
+          splashMain.textContent = currentGame.icon + " " + currentGame.activeTitle;
+          splashSub.textContent = currentGame.activeSubtitle;
+          sfxRoundStart();
+        }
+
+        promptTitle.textContent = currentGame.activeTitle;
+        promptSub.textContent = currentGame.activeSubtitle;
+
+        const hasDemo = Array.from(players.values()).some((p) => p.isDemo && p.lives > 0);
+        kbdDemoBar.classList.toggle("visible", hasDemo);
+        kbdDemoBar.textContent = currentGame.kbdHint;
+
+        renderPlayersStrip();
+        broadcastTvState();
+        sendHaptic("start");
+
+        phaseTimer = setTimeout(() => {
+          phase = "play";
+          phaseStartMs = performance.now();
+          lastTickSec = -1;
+          splashOverlay.classList.remove("visible");
+          broadcastTvState();
+        }, didSpeedUp ? 1900 : 1350);
+      }
+
+      function updateDemoPlayerSensor(dt) {
+        const demo = players.get("demo_kbd");
+        if (!demo || demo.lives <= 0) return;
+        const moving = kbdState.up || kbdState.down || kbdState.left || kbdState.right || kbdState.space;
+        demo.lastSensor = {
+          shake: kbdState.shakeImpulse,
+          move: moving ? 0.85 : 0.02,
+          tiltX: kbdState.left ? -0.9 : kbdState.right ? 0.9 : 0,
+          tiltY: 0,
+          flat: kbdState.space ? 0.95 : 0.1,
+          faceDown: kbdState.down,
+          pointUp: kbdState.up,
+          slash: kbdState.slashImpulse
+        };
+        kbdState.shakeImpulse = Math.max(0, kbdState.shakeImpulse - dt * 2.4);
+        kbdState.slashImpulse = false;
+      }
+
+      function evaluatePlayers(dt, elapsedMs) {
+        if (!currentGame) return;
+        const remainingRatio = Math.max(0, 1 - elapsedMs / roundDurationMs);
+        let allResolved = true;
+
+        for (const p of players.values()) {
+          if (p.lives <= 0 || p.status !== "playing") continue;
+          allResolved = false;
+          const s = p.lastSensor;
+
+          if (currentGame.id === "shake") {
+            if (s.shake > 0.18) {
+              p.progress = Math.min(100, p.progress + s.shake * dt * 115);
+            }
+            if (p.progress >= 100) markPass(p, remainingRatio);
+          } else if (currentGame.id === "freeze") {
+            // Grace period 0.45s di awal ronde supaya pemain sempat berhenti
+            if (elapsedMs > 450 && s.move > 0.34) {
+              p.failTimer += dt;
+              p.progress = Math.max(0, 100 - (p.failTimer / 0.38) * 100);
+              if (p.failTimer >= 0.38) {
+                markFail(p);
+              }
+            } else {
+              p.failTimer = Math.max(0, p.failTimer - dt * 0.5);
+            }
+          } else if (currentGame.id === "balance") {
+            if (s.flat > 0.65) {
+              p.progress = Math.min(100, p.progress + dt * 52);
+            } else {
+              p.progress = Math.max(0, p.progress - dt * 22);
+            }
+            if (p.progress >= 100) markPass(p, remainingRatio);
+          } else if (currentGame.id === "flip") {
+            if (s.faceDown) {
+              p.progress = Math.min(100, p.progress + dt * 210);
+            } else {
+              p.progress = Math.max(0, p.progress - dt * 60);
+            }
+            if (p.progress >= 100) markPass(p, remainingRatio);
+          } else if (currentGame.id === "point_up") {
+            if (s.pointUp) {
+              p.progress = Math.min(100, p.progress + dt * 200);
+            } else {
+              p.progress = Math.max(0, p.progress - dt * 60);
+            }
+            if (p.progress >= 100) markPass(p, remainingRatio);
+          } else if (currentGame.id === "tilt_dir") {
+            const ok = currentGame.targetDir === "left" ? s.tiltX < -0.52 : s.tiltX > 0.52;
+            if (ok) {
+              p.progress = Math.min(100, p.progress + dt * 210);
+            } else {
+              p.progress = Math.max(0, p.progress - dt * 70);
+            }
+            if (p.progress >= 100) markPass(p, remainingRatio);
+          } else if (currentGame.id === "slash") {
+            if (s.slash || s.shake > 0.72) {
+              p.progress = 100;
+              markPass(p, remainingRatio);
+            }
+          }
+        }
+
+        // Jika semua pemain sudah selesai (pass/fail) pada game tipe "reach", akhiri ronde lebih cepat
+        if (allResolved && currentGame.type === "reach") {
+          finishRound();
+        }
+      }
+
+      function markPass(p, remainingRatio) {
+        if (p.status !== "playing") return;
+        p.status = "pass";
+        p.progress = 100;
+        const speedBonus = Math.round(remainingRatio * 50);
+        p.score += 100 + speedBonus;
+        sfxPass();
+        sendHaptic("pass", p.pid);
+        renderPlayersStrip();
+      }
+
+      function markFail(p) {
+        if (p.status !== "playing") return;
+        p.status = "fail";
+        p.progress = 0;
+        p.lives = Math.max(0, p.lives - 1);
+        sfxFail();
+        sendHaptic("fail", p.pid);
+        renderPlayersStrip();
+      }
+
+      function finishRound() {
+        if (phase !== "play") return;
+        phase = "result";
+
+        let passedCount = 0;
+        let failedCount = 0;
+        for (const p of players.values()) {
+          if (p.lives <= 0 && p.status === "out") continue;
+          if (p.status === "playing") {
+            if (currentGame && currentGame.type === "survive") {
+              p.status = "pass";
+              p.progress = 100;
+              p.score += 120;
+              sendHaptic("pass", p.pid);
+              passedCount++;
+            } else {
+              p.status = "fail";
+              p.lives = Math.max(0, p.lives - 1);
+              sendHaptic("fail", p.pid);
+              failedCount++;
+            }
+          } else if (p.status === "pass") {
+            passedCount++;
+          } else if (p.status === "fail") {
+            failedCount++;
+          }
+        }
+
+        if (passedCount > 0 && failedCount === 0) sfxPass();
+        else if (failedCount > 0) sfxFail();
+
+        renderPlayersStrip();
+        broadcastTvState();
+
+        splashOverlay.classList.add("visible");
+        splashTag.textContent = `HASIL RONDE ${round}`;
+        if (passedCount > 0 && failedCount === 0) {
+          splashMain.textContent = "🎉 SEMPURNA!";
+          splashSub.textContent = "Semua pemain berhasil!";
+        } else if (passedCount === 0) {
+          splashMain.textContent = "💥 WADUH!";
+          splashSub.textContent = "Tidak ada yang lolos ronde ini!";
+        } else {
+          splashMain.textContent = `✓ ${passedCount} LOLOS • ✕ ${failedCount} GAGAL`;
+          splashSub.textContent = "Bersiap untuk ronde berikutnya...";
+        }
+
+        // Cek apakah game selesai
+        const alive = getOrderedPlayers().filter((p) => p.lives > 0);
+        const isMultiplayer = players.size > 1;
+        const matchEnded = alive.length === 0 || (isMultiplayer && alive.length === 1 && round >= 3) || round >= 15;
+
+        phaseTimer = setTimeout(() => {
+          if (matchEnded) {
+            showGameOver();
+          } else {
+            nextRound();
+          }
+        }, 1850);
+      }
+
+      function showGameOver() {
+        phase = "gameover";
+        splashOverlay.classList.remove("visible");
+        showScreen("gameover");
+        sfxWin();
+        sendHaptic("win");
+
+        const ranked = getOrderedPlayers().sort((a, b) => (b.lives > 0 ? 1 : 0) - (a.lives > 0 ? 1 : 0) || b.score - a.score);
+        const winner = ranked[0];
+        goTitle.textContent = winner ? `${winner.avatar} ${winner.name} JUARA!` : "PERMAINAN SELESAI!";
+        goSub.textContent = `Selesai dalam ${round} ronde • Skor tertinggi: ${winner ? winner.score : 0} poin`;
+
+        const medals = ["🥇", "🥈", "🥉", "4️⃣", "5️⃣", "6️⃣"];
+        podiumList.innerHTML = ranked.map((p, i) => `
+          <div class="podium-row ${i === 0 ? "rank-1" : ""}" style="--pcolor:${p.color}">
+            <div class="podium-left">
+              <span style="font-size:24px">${medals[i] || "•"}</span>
+              <span style="font-size:24px">${p.avatar}</span>
+              <span>${escapeHtml(p.name)}</span>
+            </div>
+            <div style="color:#fde047">${p.score} POIN</div>
+          </div>
+        `).join("");
+
+        broadcastTvState();
+      }
+
+      // ================================================================
+      // 7. ANIMATED CANVAS STAGE (WarioWare Pop-Art Visuals)
+      // ================================================================
+      function resizeCanvas() {
+        const rect = gameCanvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        gameCanvas.width = Math.max(320, Math.floor(rect.width * dpr));
+        gameCanvas.height = Math.max(240, Math.floor(rect.height * dpr));
+      }
+      window.addEventListener("resize", resizeCanvas);
+
+      function getAvgProgress() {
+        const alive = getOrderedPlayers().filter((p) => p.lives > 0 || p.status === "pass");
+        if (!alive.length) return 0;
+        return alive.reduce((sum, p) => sum + p.progress, 0) / alive.length / 100;
+      }
+
+      function getMaxShake() {
+        let m = 0;
+        for (const p of players.values()) m = Math.max(m, p.lastSensor.shake || 0);
+        return m;
+      }
+
+      function getAvgTiltX() {
+        const list = getOrderedPlayers().filter((p) => p.lives > 0);
+        if (!list.length) return 0;
+        return list.reduce((sum, p) => sum + (p.lastSensor.tiltX || 0), 0) / list.length;
+      }
+
+      function drawSunburst(ctx, w, h, t, c1, c2) {
+        const grad = ctx.createRadialGradient(w * 0.5, h * 0.55, 20, w * 0.5, h * 0.55, Math.max(w, h) * 0.72);
+        grad.addColorStop(0, c1);
+        grad.addColorStop(1, c2);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.save();
+        ctx.translate(w * 0.5, h * 0.58);
+        ctx.rotate(t * 0.22);
+        ctx.fillStyle = "rgba(255,255,255,0.06)";
+        const rays = 14;
+        const r = Math.max(w, h);
+        for (let i = 0; i < rays; i++) {
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.arc(0, 0, r, (i * 2 * Math.PI) / rays, ((i + 0.45) * 2 * Math.PI) / rays);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawStage(now) {
+        const w = gameCanvas.width;
+        const h = gameCanvas.height;
+        const t = now * 0.001;
+        const g = currentGame || MICROGAMES[0];
+        const prog = getAvgProgress();
+
+        drawSunburst(gCtx, w, h, t, g.bg1, g.bg2);
+
+        const cx = w * 0.5;
+        const cy = h * 0.6;
+        const unit = Math.min(w, h) * 0.0022;
+
+        gCtx.save();
+        gCtx.translate(cx, cy);
+
+        if (g.id === "shake") {
+          // Botol Soda bergetar + busa menyembur
+          const shakeAmt = (0.2 + prog * 1.4 + getMaxShake()) * 14 * unit;
+          const ox = Math.sin(t * 48) * shakeAmt;
+          const oy = Math.cos(t * 53) * shakeAmt * 0.6;
+          const scale = 1 + prog * 0.22;
+          gCtx.translate(ox, oy);
+          gCtx.scale(scale, scale);
+
+          // Busa keluar kalau progress > 25%
+          if (prog > 0.2) {
+            gCtx.fillStyle = "#fef9c3";
+            for (let i = 0; i < 12; i++) {
+              const ang = -Math.PI * 0.5 + Math.sin(t * 8 + i) * 0.6;
+              const dist = (75 + ((t * 220 + i * 37) % (120 * prog + 30))) * unit;
+              const bx = Math.cos(ang) * dist * 0.7;
+              const by = -95 * unit + Math.sin(ang) * dist * 0.7;
+              gCtx.beginPath();
+              gCtx.arc(bx, by, (10 + (i % 4) * 5) * unit, 0, Math.PI * 2);
+              gCtx.fill();
+            }
+          }
+
+          // Badan botol
+          gCtx.fillStyle = "#dc2626";
+          gCtx.strokeStyle = "#1e1b4b";
+          gCtx.lineWidth = 6 * unit;
+          gCtx.beginPath();
+          gCtx.roundRect(-55 * unit, -65 * unit, 110 * unit, 160 * unit, 28 * unit);
+          gCtx.fill();
+          gCtx.stroke();
+
+          // Leher botol
+          gCtx.fillStyle = "#991b1b";
+          gCtx.beginPath();
+          gCtx.roundRect(-24 * unit, -108 * unit, 48 * unit, 48 * unit, 10 * unit);
+          gCtx.fill();
+          gCtx.stroke();
+
+          // Label kuning
+          gCtx.fillStyle = "#fde047";
+          gCtx.fillRect(-52 * unit, -10 * unit, 104 * unit, 52 * unit);
+          gCtx.fillStyle = "#1e1b4b";
+          gCtx.font = `900 ${Math.round(28 * unit)}px system-ui`;
+          gCtx.textAlign = "center";
+          gCtx.fillText("SODA", 0, 26 * unit);
+        } else if (g.id === "freeze") {
+          // Radar rings + Patung Batu
+          for (let i = 0; i < 3; i++) {
+            const rr = ((t * 90 + i * 70) % 210) * unit;
+            gCtx.strokeStyle = `rgba(56, 189, 248, ${1 - rr / (210 * unit)})`;
+            gCtx.lineWidth = 4 * unit;
+            gCtx.beginPath();
+            gCtx.arc(0, 0, rr, 0, Math.PI * 2);
+            gCtx.stroke();
+          }
+          gCtx.font = `${Math.round(160 * unit)}px system-ui`;
+          gCtx.textAlign = "center";
+          gCtx.textBaseline = "middle";
+          gCtx.fillText("🗿", 0, 0);
+        } else if (g.id === "balance") {
+          // Nampan pelayan + gelas goyang
+          const tilt = getAvgTiltX() * 0.65;
+          gCtx.rotate(tilt);
+          // Nampan
+          gCtx.fillStyle = "#e2e8f0";
+          gCtx.strokeStyle = "#1e293b";
+          gCtx.lineWidth = 5 * unit;
+          gCtx.beginPath();
+          gCtx.roundRect(-145 * unit, 30 * unit, 290 * unit, 24 * unit, 12 * unit);
+          gCtx.fill();
+          gCtx.stroke();
+          // Gelas-gelas
+          gCtx.font = `${Math.round(74 * unit)}px system-ui`;
+          gCtx.textAlign = "center";
+          gCtx.textBaseline = "bottom";
+          gCtx.fillText("🥤", -70 * unit, 32 * unit);
+          gCtx.fillText("🍹", 0, 32 * unit);
+          gCtx.fillText("🥛", 70 * unit, 32 * unit);
+        } else if (g.id === "flip") {
+          // HP berputar terbalik
+          const rot = Math.PI * (0.25 + prog * 0.75) + Math.sin(t * 6) * 0.15;
+          gCtx.rotate(rot);
+          gCtx.fillStyle = "#0f172a";
+          gCtx.strokeStyle = "#c084fc";
+          gCtx.lineWidth = 7 * unit;
+          gCtx.beginPath();
+          gCtx.roundRect(-62 * unit, -105 * unit, 124 * unit, 210 * unit, 22 * unit);
+          gCtx.fill();
+          gCtx.stroke();
+          gCtx.font = `${Math.round(70 * unit)}px system-ui`;
+          gCtx.textAlign = "center";
+          gCtx.textBaseline = "middle";
+          gCtx.fillText("🦇", 0, 0);
+        } else if (g.id === "point_up") {
+          // Roket meluncur ke atas
+          const lift = -prog * 140 * unit + Math.sin(t * 45) * 4 * unit;
+          gCtx.translate(0, lift);
+          gCtx.font = `${Math.round(150 * unit)}px system-ui`;
+          gCtx.textAlign = "center";
+          gCtx.textBaseline = "middle";
+          gCtx.fillText("🚀", 0, 0);
+          // Api roket
+          gCtx.fillStyle = "#fde047";
+          gCtx.beginPath();
+          gCtx.arc(0, 88 * unit, (22 + Math.sin(t * 40) * 8) * unit, 0, Math.PI * 2);
+          gCtx.fill();
+        } else if (g.id === "tilt_dir") {
+          const isLeft = g.targetDir === "left";
+          const pulse = 1 + Math.sin(t * 14) * 0.1;
+          gCtx.scale(pulse, pulse);
+          gCtx.fillStyle = "#fde047";
+          gCtx.strokeStyle = "#1e1b4b";
+          gCtx.lineWidth = 8 * unit;
+          gCtx.beginPath();
+          if (isLeft) {
+            gCtx.moveTo(-140 * unit, 0);
+            gCtx.lineTo(-20 * unit, -95 * unit);
+            gCtx.lineTo(-20 * unit, -40 * unit);
+            gCtx.lineTo(130 * unit, -40 * unit);
+            gCtx.lineTo(130 * unit, 40 * unit);
+            gCtx.lineTo(-20 * unit, 40 * unit);
+            gCtx.lineTo(-20 * unit, 95 * unit);
+          } else {
+            gCtx.moveTo(140 * unit, 0);
+            gCtx.lineTo(20 * unit, -95 * unit);
+            gCtx.lineTo(20 * unit, -40 * unit);
+            gCtx.lineTo(-130 * unit, -40 * unit);
+            gCtx.lineTo(-130 * unit, 40 * unit);
+            gCtx.lineTo(20 * unit, 40 * unit);
+            gCtx.lineTo(20 * unit, 95 * unit);
+          }
+          gCtx.closePath();
+          gCtx.fill();
+          gCtx.stroke();
+        } else if (g.id === "slash") {
+          const sliced = prog >= 0.99;
+          gCtx.font = `${Math.round(150 * unit)}px system-ui`;
+          gCtx.textAlign = "center";
+          gCtx.textBaseline = "middle";
+          if (!sliced) {
+            gCtx.rotate(Math.sin(t * 6) * 0.12);
+            gCtx.fillText("🍉", 0, 0);
+          } else {
+            gCtx.save();
+            gCtx.translate(-45 * unit, -18 * unit);
+            gCtx.rotate(-0.35);
+            gCtx.fillText("🍉", 0, 0);
+            gCtx.restore();
+            // Katana flash line
+            gCtx.strokeStyle = "#ffffff";
+            gCtx.lineWidth = 10 * unit;
+            gCtx.beginPath();
+            gCtx.moveTo(-160 * unit, 90 * unit);
+            gCtx.lineTo(160 * unit, -90 * unit);
+            gCtx.stroke();
+          }
+        }
+
+        gCtx.restore();
+      }
+
+      // Main RAF loop
+      let lastFrameMs = performance.now();
+      let lastBroadcastMs = 0;
+
+      function tick(now) {
+        const dt = Math.min(0.1, (now - lastFrameMs) / 1000);
+        lastFrameMs = now;
+
+        if (phase === "play") {
+          const elapsed = now - phaseStartMs;
+          const remaining = Math.max(0, roundDurationMs - elapsed);
+          const pct = (remaining / roundDurationMs) * 100;
+          fuseFill.style.width = `${pct}%`;
+          fuseTime.textContent = `${(remaining / 1000).toFixed(1)}s`;
+
+          const secLeft = Math.ceil(remaining / 1000);
+          if (secLeft !== lastTickSec && secLeft > 0 && secLeft <= 3) {
+            lastTickSec = secLeft;
+            sfxTick(secLeft === 1);
+            sendHaptic("tick");
+          }
+
+          updateDemoPlayerSensor(dt);
+          evaluatePlayers(dt, elapsed);
+          renderPlayersStrip();
+
+          if (now - lastBroadcastMs > 180) {
+            lastBroadcastMs = now;
+            broadcastTvState();
+          }
+
+          if (remaining <= 0) {
+            finishRound();
+          }
+        }
+
+        if (phase === "intro" || phase === "play" || phase === "result") {
+          drawStage(now);
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      // ================================================================
+      // 8. UI EVENTS & KEYBOARD DEMO CONTROLS
+      // ================================================================
+      btnStart.addEventListener("click", startMatch);
+      btnPlayAgain.addEventListener("click", startMatch);
+      btnBackLobby.addEventListener("click", goToLobby);
+      btnLobbyTop.addEventListener("click", goToLobby);
+
+      btnAddDemo.addEventListener("click", () => {
+        ensureAudio();
+        if (players.has("demo_kbd")) {
+          players.delete("demo_kbd");
+          assignHost();
+          renderLobbyRoster();
+          btnAddDemo.textContent = "⌨️ + Pemain Keyboard (Demo)";
+        } else {
+          upsertPlayer("demo_kbd", "DEMO PC", "⌨️", true);
+          btnAddDemo.textContent = "✕ Hapus Pemain Keyboard";
+        }
+      });
+
+      btnMute.addEventListener("click", () => {
+        muted = !muted;
+        btnMute.textContent = muted ? "🔇 Suara: OFF" : "🔊 Suara: ON";
+      });
+
+      btnFs.addEventListener("click", () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {});
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.code === "KeyM") {
+          muted = !muted;
+          btnMute.textContent = muted ? "🔇 Suara: OFF" : "🔊 Suara: ON";
+        }
+        if (e.code === "ArrowUp" || e.code === "KeyW") kbdState.up = true;
+        if (e.code === "ArrowDown" || e.code === "KeyS") kbdState.down = true;
+        if (e.code === "ArrowLeft" || e.code === "KeyA") kbdState.left = true;
+        if (e.code === "ArrowRight" || e.code === "KeyD") kbdState.right = true;
+        if (e.code === "Space") {
+          if (phase === "play") e.preventDefault();
+          if (!kbdState.space) {
+            kbdState.shakeImpulse = Math.min(1, kbdState.shakeImpulse + 0.55);
+            kbdState.slashImpulse = true;
+          }
+          kbdState.space = true;
+        }
+      });
+
+      window.addEventListener("keyup", (e) => {
+        if (e.code === "ArrowUp" || e.code === "KeyW") kbdState.up = false;
+        if (e.code === "ArrowDown" || e.code === "KeyS") kbdState.down = false;
+        if (e.code === "ArrowLeft" || e.code === "KeyA") kbdState.left = false;
+        if (e.code === "ArrowRight" || e.code === "KeyD") kbdState.right = false;
+        if (e.code === "Space") kbdState.space = false;
+      });
+
+      // Init
+      renderLobbyRoster();
+      connectRelay();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
