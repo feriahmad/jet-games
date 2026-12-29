@@ -48,6 +48,7 @@ jobs:
         run: |
           mkdir -p dist
           cp index.html gerak-kilat.html gerak-ctrl.html controller.html jet-tempur-3d-playable.html jet-tempur-3d.html dist/
+          cp -r assets dist/
 
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3

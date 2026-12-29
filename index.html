@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#080d1a" />
-  <title>JET GAMES — Portal Game Interaktif TV + HP</title>
+  <title>Portal Games — Game Interaktif TV + HP</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
       --bg: #080d1a;
-      --card: rgba(15, 23, 42, 0.86);
+      --card: rgba(15, 23, 42, 0.88);
       --border: rgba(148, 163, 184, 0.22);
       --text: #f8fafc;
       --muted: #94a3b8;
@@ -32,11 +32,11 @@
     .wrap {
       max-width: 1200px;
       margin: 0 auto;
-      padding: clamp(20px, 4vw, 44px) clamp(16px, 3vw, 32px) 48px;
+      padding: clamp(18px, 3vw, 34px) clamp(16px, 3vw, 32px) 36px;
       display: flex;
       flex-direction: column;
       min-height: 100vh;
-      gap: 28px;
+      gap: 24px;
     }
 
     /* Header */
@@ -67,9 +67,9 @@
     }
 
     .brand h1 {
-      font-size: clamp(22px, 3vw, 32px);
-      font-weight: 900;
-      letter-spacing: 0.04em;
+      font-size: clamp(24px, 3vw, 34px);
+      font-weight: 950;
+      letter-spacing: 0.02em;
       line-height: 1.1;
     }
 
@@ -141,49 +141,46 @@
       --card-glow: rgba(56, 189, 248, 0.28);
     }
 
-    /* Artwork Banner */
+    /* Artwork Thumbnail Banner */
     .card-banner {
       position: relative;
-      height: 210px;
-      padding: 20px;
+      aspect-ratio: 16 / 9;
+      min-height: 220px;
+      padding: 16px 20px 18px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       overflow: hidden;
+      background: #0f172a;
     }
 
-    .gerak .card-banner {
-      background:
-        radial-gradient(circle at 78% 35%, rgba(254, 240, 138, 0.36) 0%, transparent 45%),
-        linear-gradient(135deg, #f97316 0%, #ec4899 52%, #7c3aed 100%);
-    }
-
-    .jet .card-banner {
-      background:
-        radial-gradient(circle at 80% 30%, rgba(125, 211, 252, 0.38) 0%, transparent 46%),
-        linear-gradient(135deg, #0284c7 0%, #1d4ed8 55%, #0f172a 100%);
-    }
-
-    .banner-pattern {
+    .banner-img {
       position: absolute;
       inset: 0;
-      opacity: 0.14;
-      background-image: radial-gradient(#ffffff 1.5px, transparent 1.5px);
-      background-size: 18px 18px;
-      pointer-events: none;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      transition: transform 0.4s ease;
+      z-index: 0;
     }
 
-    .banner-art {
+    .game-card:hover .banner-img,
+    .game-card.focused .banner-img {
+      transform: scale(1.05);
+    }
+
+    .banner-scrim {
       position: absolute;
-      right: 16px;
-      bottom: 10px;
-      font-size: 76px;
-      line-height: 1;
-      opacity: 0.92;
-      filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.35));
-      transform: rotate(-8deg);
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(
+        180deg,
+        rgba(8, 13, 26, 0.55) 0%,
+        rgba(8, 13, 26, 0.1) 42%,
+        rgba(8, 13, 26, 0.88) 100%
+      );
       pointer-events: none;
-      user-select: none;
     }
 
     .badges {
@@ -201,10 +198,10 @@
       font-weight: 800;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      background: rgba(8, 13, 26, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(8, 13, 26, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.28);
       color: #fff;
-      backdrop-filter: blur(6px);
+      backdrop-filter: blur(8px);
     }
 
     .badge.new {
@@ -216,23 +213,23 @@
     .banner-title {
       position: relative;
       z-index: 2;
-      max-width: 64%;
     }
 
     .banner-title h2 {
       font-size: clamp(26px, 3vw, 34px);
       font-weight: 950;
       letter-spacing: 0.02em;
-      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.75);
       line-height: 1.05;
     }
 
     .banner-title span {
       display: inline-block;
-      margin-top: 6px;
-      font-size: 13px;
+      margin-top: 5px;
+      font-size: 13.5px;
       font-weight: 700;
       color: rgba(255, 255, 255, 0.92);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
     }
 
     /* Card Body */
@@ -331,7 +328,6 @@
 
     @media (max-width: 640px) {
       .tv-hint { display: none; }
-      .banner-art { font-size: 74px; }
     }
   </style>
 </head>
@@ -341,8 +337,8 @@
       <div class="brand">
         <div class="brand-logo" aria-hidden="true">🎮</div>
         <div>
-          <h1>JET GAMES</h1>
-          <p>Portal Game Interaktif TV + HP sebagai Controller &amp; Gyroscope</p>
+          <h1>Portal Games</h1>
+          <p>Koleksi Game Interaktif TV + HP sebagai Controller &amp; Gyroscope</p>
         </div>
       </div>
       <div class="tv-hint">
@@ -354,7 +350,8 @@
       <!-- Game 1: GERAK KILAT! -->
       <article class="game-card gerak focused" data-href="./gerak-kilat.html" tabindex="0">
         <div class="card-banner">
-          <div class="banner-pattern"></div>
+          <img class="banner-img" src="./assets/thumb-gerak-kilat.jpg" alt="Thumbnail GERAK KILAT! — Minigame Cepat Gyroscope" loading="eager" />
+          <div class="banner-scrim"></div>
           <div class="badges">
             <span class="badge new">BARU</span>
             <span class="badge">1–6 Pemain</span>
@@ -364,7 +361,6 @@
             <h2>GERAK KILAT!</h2>
             <span>Minigame Cepat Gaya WarioWare</span>
           </div>
-          <div class="banner-art" aria-hidden="true">⚡📱</div>
         </div>
         <div class="card-body">
           <p class="card-desc">
@@ -386,7 +382,8 @@
       <!-- Game 2: JET TEMPUR 3D -->
       <article class="game-card jet" data-href="./jet-tempur-3d-playable.html?mode=tv" tabindex="0">
         <div class="card-banner">
-          <div class="banner-pattern"></div>
+          <img class="banner-img" src="./assets/thumb-jet-tempur.jpg" alt="Thumbnail JET TEMPUR 3D — Dogfight Ngarai &amp; Bos Udara" loading="eager" />
+          <div class="banner-scrim"></div>
           <div class="badges">
             <span class="badge">3D Three.js</span>
             <span class="badge">1 Pemain</span>
@@ -396,7 +393,6 @@
             <h2>JET TEMPUR 3D</h2>
             <span>Dogfight Ngarai &amp; Bos Udara</span>
           </div>
-          <div class="banner-art" aria-hidden="true">✈️🔥</div>
         </div>
         <div class="card-body">
           <p class="card-desc">
