@@ -1,0 +1,57 @@
+name: Deploy Jet Tempur 3D to Cloudflare Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  deployments: write
+
+jobs:
+  deploy:
+    name: Verify & Deploy to Cloudflare Pages
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verify inline JavaScript syntax
+        run: |
+          node -e '
+            const fs = require("fs");
+            const cp = require("child_process");
+            for (const file of ["jet-tempur-3d-playable.html", "jet-tempur-3d.html"]) {
+              const html = fs.readFileSync(file, "utf8");
+              const scripts = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+              scripts.forEach((s, i) => {
+                const tmp = `/tmp/check_${file}_${i}.js`;
+                fs.writeFileSync(tmp, s);
+                const res = cp.spawnSync("node", ["--check", tmp], { encoding: "utf8" });
+                if (res.status !== 0) {
+                  console.error(file, "script", i, res.stderr);
+                  process.exit(1);
+                }
+              });
+              console.log("Syntax OK:", file, "(" + scripts.length + " scripts)");
+            }
+          '
+
+      - name: Prepare static output directory
+        run: |
+          mkdir -p dist
+          cp index.html jet-tempur-3d-playable.html jet-tempur-3d.html dist/
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || '5dee09044a85506b35a4fd5c4a247794' }}
+          command: pages deploy dist --project-name=jet-games --branch=main
