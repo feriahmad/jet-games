@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#090f1a" />
   <title>Remote Jet Tempur 3D — Kontrol HP</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -14,6 +18,9 @@
       color: #f8fafc;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       overflow: hidden;
+      overscroll-behavior: none;
+      position: fixed;
+      inset: 0;
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
@@ -25,20 +32,20 @@
       height: 100%;
       display: flex;
       flex-direction: column;
-      padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
-      gap: 8px;
+      padding: max(6px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+      gap: 6px;
     }
 
-    /* Bar status atas */
+    /* Bar atas ringkas untuk layar Landscape */
     .top-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 8px 10px;
+      padding: 6px 10px;
       border-radius: 12px;
-      background: rgba(15, 23, 42, 0.78);
-      border: 1px solid rgba(125, 211, 252, 0.22);
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(125, 211, 252, 0.24);
       flex-shrink: 0;
     }
 
@@ -46,9 +53,10 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 800;
       letter-spacing: 0.06em;
+      white-space: nowrap;
     }
 
     .dot {
@@ -57,78 +65,46 @@
       border-radius: 50%;
       background: #f59e0b;
       box-shadow: 0 0 8px #f59e0b;
+      flex-shrink: 0;
     }
     .dot.ok { background: #22c55e; box-shadow: 0 0 10px #22c55e; }
     .dot.err { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
 
-    .util-btns {
+    /* Telemetri inline di Landscape agar area stik makin lega */
+    .tel-inline {
       display: flex;
-      gap: 6px;
-    }
-
-    .u-btn {
-      appearance: none;
-      height: 32px;
-      min-width: 34px;
-      padding: 0 9px;
-      border-radius: 9px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      background: rgba(30, 41, 59, 0.85);
-      color: #e2e8f0;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
       align-items: center;
+      gap: 10px;
+      flex: 1;
       justify-content: center;
-      gap: 4px;
-    }
-    .u-btn:active, .u-btn.on {
-      background: rgba(2, 132, 199, 0.75);
-      border-color: #7dd3fc;
-      color: #fff;
+      min-width: 0;
     }
 
-    /* Strip Telemetri TV -> HP */
-    .telemetry {
-      display: grid;
-      grid-template-columns: 1.3fr 1fr 1fr;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .tel-box {
-      background: rgba(15, 23, 42, 0.7);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 10px;
-      padding: 6px 9px;
-    }
-
-    .tel-label {
-      font-size: 9px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      color: #94a3b8;
-      text-transform: uppercase;
+    .tel-chip {
       display: flex;
-      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      background: rgba(9, 15, 26, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
     }
 
-    .tel-val {
-      font-size: 15px;
-      font-weight: 900;
-      font-variant-numeric: tabular-nums;
-      color: #f8fafc;
-      margin-top: 2px;
+    .tel-chip small {
+      font-size: 8.5px;
+      color: #94a3b8;
+      letter-spacing: 0.06em;
     }
 
     .bar-track {
-      width: 100%;
+      width: 56px;
       height: 6px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.14);
       overflow: hidden;
-      margin-top: 4px;
     }
 
     #tel-armor-fill {
@@ -139,6 +115,78 @@
     }
     #tel-armor-fill.mid { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
     #tel-armor-fill.low { background: linear-gradient(90deg, #dc2626, #f87171); }
+
+    .util-btns {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .u-btn {
+      appearance: none;
+      height: 30px;
+      min-width: 32px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(30, 41, 59, 0.85);
+      color: #e2e8f0;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .u-btn:active, .u-btn.on {
+      background: rgba(2, 132, 199, 0.78);
+      border-color: #7dd3fc;
+      color: #fff;
+    }
+
+    /* Banner anjuran Landscape Fullscreen saat HP masih vertikal */
+    #landscape-tip {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: rgba(14, 116, 144, 0.35);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      font-size: 11px;
+      font-weight: 700;
+      color: #e0f2fe;
+      flex-shrink: 0;
+    }
+
+    @media (orientation: portrait) {
+      #landscape-tip { display: flex; }
+      .tel-inline { display: none; }
+    }
+
+    /* Toast anti-tutup browser */
+    #lock-toast {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      color: #e0f2fe;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      white-space: nowrap;
+    }
+    #lock-toast.visible { opacity: 1; }
 
     /* Area Utama */
     .main-area {
@@ -161,42 +209,42 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 14px;
-      padding: 16px;
+      gap: 12px;
+      padding: 10px;
       text-align: center;
     }
 
     .card {
-      width: min(100%, 340px);
+      width: min(100%, 360px);
       background: rgba(15, 23, 42, 0.9);
       border: 1px solid rgba(125, 211, 252, 0.28);
       border-radius: 16px;
-      padding: 18px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     .card h1 {
-      font-size: 18px;
+      font-size: 16px;
       letter-spacing: 0.08em;
       color: #38bdf8;
     }
 
     .card p {
-      font-size: 12px;
+      font-size: 11.5px;
       color: #cbd5e1;
-      line-height: 1.5;
+      line-height: 1.45;
     }
 
     .room-input {
       width: 100%;
-      padding: 12px;
+      padding: 10px;
       border-radius: 10px;
       border: 1.5px solid rgba(56, 189, 248, 0.45);
       background: rgba(9, 15, 26, 0.85);
       color: #f8fafc;
-      font-size: 24px;
+      font-size: 22px;
       font-weight: 900;
       letter-spacing: 0.25em;
       text-align: center;
@@ -207,12 +255,12 @@
     .primary-btn {
       appearance: none;
       width: 100%;
-      padding: 13px 16px;
-      border-radius: 12px;
+      padding: 11px 14px;
+      border-radius: 11px;
       border: 1px solid rgba(125, 211, 252, 0.55);
       background: linear-gradient(135deg, #0284c7, #2563eb);
       color: #ffffff;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 900;
       letter-spacing: 0.08em;
       cursor: pointer;
@@ -220,28 +268,36 @@
     }
     .primary-btn:active { transform: scale(0.97); }
 
-    /* 2. Panel Hangar Remote (Pilih Nama, Jet, Pilot dari HP) */
+    /* 2. Panel Hangar Remote (Rapi di Landscape 2-kolom) */
     #panel-hangar {
-      flex-direction: column;
       align-items: center;
       justify-content: center;
       overflow-y: auto;
-      padding: 4px 0;
     }
 
     .hangar-card {
-      width: min(100%, 420px);
+      width: min(100%, 660px);
       background: rgba(15, 23, 42, 0.88);
       border: 1px solid rgba(125, 211, 252, 0.26);
       border-radius: 15px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 14px;
+      align-items: center;
     }
 
+    @media (orientation: portrait) {
+      .hangar-card {
+        grid-template-columns: 1fr;
+        max-width: 390px;
+      }
+    }
+
+    .hangar-full { grid-column: 1 / -1; }
+
     .sec-label {
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 800;
       letter-spacing: 0.1em;
       text-transform: uppercase;
@@ -251,7 +307,7 @@
 
     .name-input {
       width: 100%;
-      padding: 9px 11px;
+      padding: 8px 10px;
       border-radius: 9px;
       border: 1px solid rgba(125, 211, 252, 0.35);
       background: rgba(9, 15, 26, 0.85);
@@ -271,53 +327,36 @@
 
     .pick-btn {
       appearance: none;
-      padding: 9px 6px;
-      border-radius: 10px;
+      padding: 8px 5px;
+      border-radius: 9px;
       border: 1px solid rgba(148, 163, 184, 0.25);
       background: rgba(30, 41, 59, 0.72);
       color: #e2e8f0;
       text-align: center;
       cursor: pointer;
     }
-    .pick-btn strong { display: block; font-size: 10.5px; color: #f8fafc; }
-    .pick-btn span { display: block; font-size: 9px; color: #93c5fd; margin-top: 2px; }
+    .pick-btn strong { display: block; font-size: 10px; color: #f8fafc; }
+    .pick-btn span { display: block; font-size: 8.5px; color: #93c5fd; margin-top: 2px; }
     .pick-btn.selected {
       border-color: #38bdf8;
       background: linear-gradient(180deg, rgba(14, 116, 144, 0.45), rgba(15, 23, 42, 0.92));
       box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.5);
     }
 
-    /* 3. Panel Kokpit Terbang (Stik Analog Kiri + Tombol Aksi Kanan) */
+    /* 3. Panel Kokpit Terbang — Default Landscape Gamepad (Stik Kiri + Tombol Aksi Kanan) */
     #panel-flight {
       flex-direction: row;
-      gap: 10px;
+      gap: 12px;
       align-items: stretch;
       justify-content: space-between;
-    }
-
-    @media (orientation: portrait) {
-      #panel-flight {
-        flex-direction: column;
-      }
-      .stick-zone {
-        flex: 1.25;
-      }
-      .act-zone {
-        flex: 0.9;
-        flex-direction: row !important;
-      }
-      .act-zone .big-btn {
-        height: 100%;
-        min-height: 76px;
-      }
     }
 
     .stick-zone {
       flex: 1.25;
       position: relative;
       border-radius: 18px;
-      background: radial-gradient(circle at center, rgba(14, 165, 233, 0.14), rgba(15, 23, 42, 0.72));
-      border: 1.5px solid rgba(125, 211, 252, 0.3);
+      background: radial-gradient(circle at center, rgba(14, 165, 233, 0.15), rgba(15, 23, 42, 0.72));
+      border: 1.5px solid rgba(125, 211, 252, 0.32);
       overflow: hidden;
       display: flex;
       align-items: center;
@@ -326,32 +365,32 @@
 
     .stick-hint {
       position: absolute;
-      bottom: 10px;
-      font-size: 10px;
+      bottom: 8px;
+      font-size: 9.5px;
       font-weight: 800;
       letter-spacing: 0.08em;
-      color: rgba(148, 163, 184, 0.8);
+      color: rgba(148, 163, 184, 0.85);
       pointer-events: none;
     }
 
     #stick-base {
-      width: 136px;
-      height: 136px;
+      width: 148px;
+      height: 148px;
       border-radius: 50%;
-      border: 2px solid rgba(125, 211, 252, 0.45);
+      border: 2px solid rgba(125, 211, 252, 0.48);
       background: rgba(15, 23, 42, 0.55);
       position: relative;
       pointer-events: none;
-      box-shadow: inset 0 0 24px rgba(56, 189, 248, 0.18);
+      box-shadow: inset 0 0 26px rgba(56, 189, 248, 0.2);
     }
 
     #stick-knob {
-      width: 56px;
-      height: 56px;
+      width: 60px;
+      height: 60px;
       border-radius: 50%;
       background: radial-gradient(circle at 35% 35%, #7dd3fc, #0284c7);
       border: 2px solid #e0f2fe;
-      box-shadow: 0 0 20px rgba(56, 189, 248, 0.75);
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.78);
       position: absolute;
       top: 50%;
       left: 50%;
@@ -359,19 +398,18 @@
     }
 
     .act-zone {
-      flex: 0.85;
-      display: flex;
-      flex-direction: column;
+      flex: 0.95;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
       gap: 10px;
-      justify-content: center;
     }
 
     .big-btn {
       appearance: none;
-      flex: 1;
       border-radius: 16px;
       border: 1.5px solid rgba(255, 255, 255, 0.24);
-      background: rgba(15, 23, 42, 0.82);
+      background: rgba(15, 23, 42, 0.84);
       color: #f8fafc;
       font-size: 12px;
       font-weight: 900;
@@ -387,12 +425,12 @@
 
     .big-btn .ico { font-size: 22px; line-height: 1; }
 
-    #c-btn-mega { border-color: rgba(249, 115, 22, 0.55); color: #fed7aa; }
+    #c-btn-mega { grid-column: 1 / -1; border-color: rgba(249, 115, 22, 0.55); color: #fed7aa; }
     #c-btn-mega.ready {
-      background: linear-gradient(135deg, rgba(234, 88, 12, 0.9), rgba(217, 119, 6, 0.9));
+      background: linear-gradient(135deg, rgba(234, 88, 12, 0.92), rgba(217, 119, 6, 0.92));
       border-color: #fde047;
       color: #fff;
-      box-shadow: 0 0 20px rgba(251, 146, 60, 0.75);
+      box-shadow: 0 0 22px rgba(251, 146, 60, 0.78);
     }
     #c-btn-mega.empty { opacity: 0.42; }
 
@@ -413,6 +451,12 @@
     }
     #c-btn-flare.empty { opacity: 0.42; }
 
+    @media (orientation: portrait) {
+      #panel-flight { flex-direction: column; }
+      .stick-zone { flex: 1.3; }
+      .act-zone { flex: 0.85; }
+    }
+
     /* Overlay Game Over di HP */
     #go-banner {
       position: absolute;
@@ -420,10 +464,10 @@
       display: none;
       align-items: center;
       justify-content: center;
-      background: rgba(9, 14, 24, 0.82);
+      background: rgba(9, 14, 24, 0.84);
       backdrop-filter: blur(6px);
       z-index: 20;
-      padding: 16px;
+      padding: 12px;
     }
     #go-banner.visible { display: flex; }
   </style>
@@ -435,7 +479,25 @@
         <span id="conn-dot" class="dot"></span>
         <span id="conn-text">SIAP HUBUNG</span>
       </div>
+
+      <div class="tel-inline">
+        <div class="tel-chip">
+          <small>ARMOR</small>
+          <span id="tel-armor-num">100</span>
+          <div class="bar-track"><div id="tel-armor-fill"></div></div>
+        </div>
+        <div class="tel-chip">
+          <small id="tel-lv">LV1</small>
+          <span id="tel-score">0</span>
+        </div>
+        <div class="tel-chip">
+          <span id="tel-coins">🪙 0</span>
+          <small id="tel-wlv" style="color:#7dd3fc">W1</small>
+        </div>
+      </div>
+
       <div class="util-btns">
+        <button id="c-btn-fs" class="u-btn" type="button" title="Fullscreen Landscape">⛶</button>
         <button id="c-btn-gyro" class="u-btn" type="button" title="Miringkan HP untuk belok">📱 GIRO</button>
         <button id="c-btn-pause" class="u-btn" type="button" title="Jeda">⏸</button>
         <button id="c-btn-mute" class="u-btn" type="button" title="Suara">🔊</button>
@@ -443,19 +505,9 @@
       </div>
     </div>
 
-    <div class="telemetry">
-      <div class="tel-box">
-        <div class="tel-label"><span>ARMOR</span><span id="tel-armor-num">100</span></div>
-        <div class="bar-track"><div id="tel-armor-fill"></div></div>
-      </div>
-      <div class="tel-box">
-        <div class="tel-label"><span>SKOR</span><span id="tel-lv">LV1</span></div>
-        <div id="tel-score" class="tel-val">0</div>
-      </div>
-      <div class="tel-box">
-        <div class="tel-label"><span>KOIN</span><span id="tel-wlv">W1</span></div>
-        <div id="tel-coins" class="tel-val">🪙 0</div>
-      </div>
+    <div id="landscape-tip">
+      <span>📱 Putar HP ke <b>Landscape</b> biar seperti gamepad!</span>
+      <button id="c-btn-lock-land" class="u-btn on" type="button">⛶ Kunci Landscape</button>
     </div>
 
     <div class="main-area">
@@ -463,21 +515,21 @@
       <div id="panel-join" class="panel visible">
         <div class="card">
           <h1>REMOTE JET TEMPUR 3D</h1>
-          <p>Masukkan <b>Kode 4 Huruf</b> yang tampil di layar TV kamu untuk menghubungkan HP sebagai stik kendali.</p>
+          <p>Masukkan <b>Kode 4 Huruf</b> yang tampil di layar TV. Akan otomatis masuk <b>Fullscreen Landscape</b> &amp; terkunci dari tutup tak sengaja.</p>
           <input id="room-input" class="room-input" type="text" maxlength="6" placeholder="K7M2" autocomplete="off" spellcheck="false" />
-          <button id="btn-join" class="primary-btn" type="button">HUBUNGKAN KE TV</button>
+          <button id="btn-join" class="primary-btn" type="button">⛶ HUBUNGKAN &amp; FULLSCREEN</button>
         </div>
       </div>
 
       <!-- 2. Hangar Remote -->
       <div id="panel-hangar" class="panel">
         <div class="hangar-card">
-          <div>
+          <div class="hangar-full">
             <div class="sec-label">Nama User / Callsign</div>
             <input id="c-name-input" class="name-input" type="text" maxlength="16" value="GARUDA-01" autocomplete="off" spellcheck="false" />
           </div>
           <div>
-            <div class="sec-label">Pilih Jet Tempur (Langsung Tampil di TV)</div>
+            <div class="sec-label">Pilih Jet Tempur (Tampil di TV)</div>
             <div id="c-jet-row" class="pick-row">
               <button type="button" class="pick-btn selected" data-jet="falcon"><strong>F-22 FALCON</strong><span>Seimbang</span></button>
               <button type="button" class="pick-btn" data-jet="phantom"><strong>X-02 PHANTOM</strong><span>Cepat &amp; Lincah</span></button>
@@ -492,20 +544,22 @@
               <button type="button" class="pick-btn" data-pilot="bima"><strong>Mayor Bima</strong><span>Armor +20</span></button>
             </div>
           </div>
-          <button id="c-btn-start" class="primary-btn" type="button">🚀 MULAI TERBANG DI TV</button>
+          <div class="hangar-full">
+            <button id="c-btn-start" class="primary-btn" type="button">🚀 MULAI TERBANG DI TV (FULLSCREEN LANDSCAPE)</button>
+          </div>
         </div>
       </div>
 
-      <!-- 3. Kokpit Terbang -->
+      <!-- 3. Kokpit Terbang (Landscape Gamepad) -->
       <div id="panel-flight" class="panel">
         <div id="stick-zone" class="stick-zone">
           <div id="stick-base"><div id="stick-knob"></div></div>
-          <div id="stick-hint" class="stick-hint">GESER STIK UNTUK BELOK &amp; NAIK/TUKIK</div>
+          <div id="stick-hint" class="stick-hint">GESER STIK KIRI UNTUK BELOK &amp; NAIK/TUKIK</div>
         </div>
         <div class="act-zone">
           <button id="c-btn-mega" class="big-btn empty" type="button">
             <span class="ico">🚀</span>
-            <span id="c-mega-lbl">ROKET (0)</span>
+            <span id="c-mega-lbl">ROKET BESAR (0)</span>
           </button>
           <button id="c-btn-turbo" class="big-btn" type="button">
             <span class="ico">⚡</span>
@@ -524,11 +578,13 @@
           <h1 style="color:#fb7185">PESAWAT HANCUR</h1>
           <p id="c-go-summary">Skor: 0 • Level 1</p>
           <button id="c-btn-again" class="primary-btn" type="button">MAIN LAGI DI TV</button>
-          <button id="c-btn-go-hangar" class="u-btn" style="height:42px;width:100%" type="button">Ganti Jet / Pilot</button>
+          <button id="c-btn-go-hangar" class="u-btn" style="height:40px;width:100%" type="button">Ganti Jet / Pilot</button>
         </div>
       </div>
     </div>
   </div>
+
+  <div id="lock-toast">🔒 Mode Gamepad Terkunci — tekan ⛶ untuk keluar Fullscreen</div>
 
   <script>
     (() => {
@@ -543,6 +599,7 @@
       const panelFlight = document.getElementById("panel-flight");
       const goBanner = document.getElementById("go-banner");
       const goSummary = document.getElementById("c-go-summary");
+      const lockToast = document.getElementById("lock-toast");
 
       const roomInput = document.getElementById("room-input");
       const btnJoin = document.getElementById("btn-join");
@@ -553,6 +610,8 @@
       const btnAgain = document.getElementById("c-btn-again");
       const btnGoHangar = document.getElementById("c-btn-go-hangar");
 
+      const btnFs = document.getElementById("c-btn-fs");
+      const btnLockLand = document.getElementById("c-btn-lock-land");
       const btnGyro = document.getElementById("c-btn-gyro");
       const btnPause = document.getElementById("c-btn-pause");
       const btnMute = document.getElementById("c-btn-mute");
@@ -579,6 +638,8 @@
       let tvConnected = false;
       let selectedJet = "falcon";
       let selectedPilot = "raka";
+      let wakeLockSentinel = null;
+      let toastTimer = null;
 
       let ctrlX = 0;
       let ctrlY = 0;
@@ -587,11 +648,99 @@
       let gyroZeroBeta = null;
       let gyroZeroGamma = null;
 
+      function showToast(msg) {
+        lockToast.textContent = msg;
+        lockToast.classList.add("visible");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => lockToast.classList.remove("visible"), 2200);
+      }
+
       function vibrate(pattern) {
+        try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (err) {}
+      }
+
+      // Kunci Layar Fullscreen + Landscape + Wake Lock (agar layar tidak mati & browser tidak mudah ketutup)
+      async function requestWakeLock() {
         try {
-          if (navigator.vibrate) navigator.vibrate(pattern);
+          if ("wakeLock" in navigator && !wakeLockSentinel) {
+            wakeLockSentinel = await navigator.wakeLock.request("screen");
+            wakeLockSentinel.addEventListener("release", () => { wakeLockSentinel = null; });
+          }
         } catch (err) {}
       }
+
+      async function enterFullscreenLandscape() {
+        const el = document.documentElement;
+        try {
+          if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+            if (el.requestFullscreen) await el.requestFullscreen({ navigationUI: "hide" });
+            else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+          }
+        } catch (err) {}
+        try {
+          if (screen.orientation && screen.orientation.lock) {
+            await screen.orientation.lock("landscape");
+          }
+        } catch (err) {}
+        requestWakeLock();
+        updateFsButton();
+      }
+
+      async function toggleFullscreen() {
+        if (document.fullscreenElement || document.webkitFullscreenElement) {
+          try {
+            if (document.exitFullscreen) await document.exitFullscreen();
+            else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+          } catch (err) {}
+        } else {
+          await enterFullscreenLandscape();
+        }
+        updateFsButton();
+      }
+
+      function updateFsButton() {
+        const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+        btnFs.classList.toggle("on", isFs);
+        btnFs.textContent = isFs ? "✕FS" : "⛶";
+      }
+
+      document.addEventListener("fullscreenchange", updateFsButton);
+      document.addEventListener("webkitfullscreenchange", updateFsButton);
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && tvConnected) requestWakeLock();
+      });
+
+      // Proteksi tombol Back / geser tepi layar agar tidak sengaja keluar dari remote
+      function armBackGuard() {
+        try {
+          history.pushState({ jetControllerLock: true }, "", location.href);
+        } catch (err) {}
+      }
+      armBackGuard();
+      window.addEventListener("popstate", () => {
+        armBackGuard();
+        showToast("🔒 Remote terkunci agar tidak sengaja keluar!");
+      });
+      window.addEventListener("beforeunload", (e) => {
+        if (tvConnected) {
+          e.preventDefault();
+          e.returnValue = "";
+        }
+      });
+      document.addEventListener("contextmenu", (e) => e.preventDefault());
+      document.addEventListener("gesturestart", (e) => e.preventDefault());
+
+      // Otomatis coba masuk Fullscreen Landscape pada sentuhan pertama (di luar input teks)
+      let autoFsTried = false;
+      document.addEventListener("pointerdown", (e) => {
+        if (autoFsTried) return;
+        if (e.target && (e.target.tagName === "INPUT" || e.target.closest("#c-btn-fs"))) return;
+        autoFsTried = true;
+        enterFullscreenLandscape();
+      }, { passive: true });
+
+      btnFs.addEventListener("click", () => toggleFullscreen());
+      btnLockLand.addEventListener("click", () => enterFullscreenLandscape());
 
       function showPanel(which) {
         panelJoin.classList.toggle("visible", which === "join");
@@ -645,21 +794,21 @@
 
           if (msg.type === "welcome") {
             tvConnected = Boolean(msg.peerConnected);
-            updateConnBadge(tvConnected ? "ok" : "wait", tvConnected ? "TERHUBUNG TV • " + roomCode : "MENUNGGU TV (" + roomCode + ")");
+            updateConnBadge(tvConnected ? "ok" : "wait", tvConnected ? "TV • " + roomCode : "MENUNGGU TV (" + roomCode + ")");
             if (tvConnected) {
               vibrate([25, 40, 25]);
               sendLoadout();
             }
           } else if (msg.type === "peer" && msg.role === "tv") {
             tvConnected = Boolean(msg.connected);
-            updateConnBadge(tvConnected ? "ok" : "wait", tvConnected ? "TERHUBUNG TV • " + roomCode : "TV TERPUTUS (" + roomCode + ")");
+            updateConnBadge(tvConnected ? "ok" : "wait", tvConnected ? "TV • " + roomCode : "TV TERPUTUS (" + roomCode + ")");
             if (tvConnected) {
               vibrate([25, 40, 25]);
               sendLoadout();
             }
           } else if (msg.type === "state") {
             tvConnected = true;
-            updateConnBadge("ok", "TERHUBUNG TV • " + roomCode);
+            updateConnBadge("ok", "TV • " + roomCode);
             const armorPct = Math.max(0, Math.min(100, Math.round((msg.armor / Math.max(1, msg.maxArmor || 100)) * 100)));
             telArmorNum.textContent = String(Math.max(0, Math.round(msg.armor || 0)));
             telArmorFill.style.width = armorPct + "%";
@@ -670,7 +819,7 @@
             telCoins.textContent = "🪙 " + (msg.coins || 0);
 
             const mega = msg.megaRockets || 0;
-            megaLbl.textContent = "ROKET (" + mega + ")";
+            megaLbl.textContent = "ROKET BESAR (" + mega + ")";
             btnMega.classList.toggle("ready", mega > 0);
             btnMega.classList.toggle("empty", mega <= 0);
 
@@ -695,7 +844,7 @@
 
         ws.addEventListener("close", () => {
           tvConnected = false;
-          updateConnBadge("err", "TERPUTUS • RECONNECT...");
+          updateConnBadge("err", "RECONNECT...");
           reconnectTimer = setTimeout(() => connectRoom(roomCode), 2000);
         });
       }
@@ -720,7 +869,7 @@
       let stickPointerId = null;
       let stickCenterX = 0;
       let stickCenterY = 0;
-      const MAX_R = 54;
+      const MAX_R = 58;
 
       function resetStick() {
         stickPointerId = null;
@@ -808,7 +957,7 @@
           ctrlX = 0;
           ctrlY = 0;
           stickKnob.style.transform = "translate(-50%, -50%)";
-          stickHint.textContent = "GESER STIK UNTUK BELOK & NAIK/TUKIK";
+          stickHint.textContent = "GESER STIK KIRI UNTUK BELOK & NAIK/TUKIK";
         }
       });
 
@@ -846,11 +995,13 @@
       });
 
       btnStart.addEventListener("click", () => {
+        enterFullscreenLandscape();
         sendLoadout();
         sendAction("start");
         showPanel("flight");
       });
       btnAgain.addEventListener("click", () => {
+        enterFullscreenLandscape();
         goBanner.classList.remove("visible");
         sendAction("restart");
         showPanel("flight");
@@ -881,9 +1032,15 @@
 
       nameInput.addEventListener("input", () => sendLoadout());
 
-      btnJoin.addEventListener("click", () => connectRoom(roomInput.value));
+      btnJoin.addEventListener("click", () => {
+        enterFullscreenLandscape();
+        connectRoom(roomInput.value);
+      });
       roomInput.addEventListener("keydown", (e) => {
-        if (e.code === "Enter") connectRoom(roomInput.value);
+        if (e.code === "Enter") {
+          enterFullscreenLandscape();
+          connectRoom(roomInput.value);
+        }
       });
 
       if (roomCode.length >= 3) {
