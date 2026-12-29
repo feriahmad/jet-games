@@ -3,36 +3,72 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#080d1a" />
+  <meta name="theme-color" content="#38bdf8" />
   <title>Portal Games — Game Interaktif TV + HP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      --bg: #080d1a;
-      --card: rgba(15, 23, 42, 0.88);
-      --border: rgba(148, 163, 184, 0.22);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent-1: #fbbf24;
-      --accent-2: #38bdf8;
+      --ink: #1e1b4b;
+      --muted: #475569;
+      --pink: #ff3b9a;
+      --pink-dark: #c81970;
+      --cyan: #00c2ff;
+      --cyan-dark: #0082b8;
+      --yellow: #ffd43b;
+      --yellow-dark: #d99300;
+      --purple: #8b5cf6;
+      --purple-dark: #5b21b6;
     }
 
     html, body {
       min-height: 100vh;
       background:
-        radial-gradient(circle at 15% 15%, rgba(251, 191, 36, 0.16) 0%, transparent 45%),
-        radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.18) 0%, transparent 48%),
-        radial-gradient(circle at 50% 90%, rgba(236, 72, 153, 0.14) 0%, transparent 50%),
-        #080d1a;
-      color: var(--text);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        radial-gradient(circle at 12% 14%, rgba(255, 255, 255, 0.55) 0%, transparent 32%),
+        radial-gradient(circle at 86% 18%, rgba(255, 212, 59, 0.35) 0%, transparent 34%),
+        radial-gradient(circle at 80% 88%, rgba(255, 59, 154, 0.42) 0%, transparent 45%),
+        linear-gradient(155deg, #22d3ee 0%, #38bdf8 38%, #c084fc 76%, #f472b6 100%);
+      color: var(--ink);
+      font-family: "Fredoka", ui-rounded, "Nunito", system-ui, -apple-system, sans-serif;
       overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Decorative floating candy clouds & confetti dots */
+    .bg-deco {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.42);
+      border-radius: 999px;
+      filter: blur(1px);
+    }
+    .cloud.c1 { width: 220px; height: 64px; top: 6%; left: 4%; }
+    .cloud.c2 { width: 170px; height: 52px; top: 14%; right: 7%; }
+    .cloud.c3 { width: 260px; height: 74px; bottom: 8%; left: 22%; opacity: 0.32; }
+
+    .dot-pattern {
+      position: absolute;
+      inset: 0;
+      opacity: 0.14;
+      background-image: radial-gradient(#ffffff 2.5px, transparent 2.5px);
+      background-size: 30px 30px;
     }
 
     .wrap {
-      max-width: 1200px;
+      position: relative;
+      z-index: 2;
+      max-width: 1240px;
       margin: 0 auto;
-      padding: clamp(18px, 3vw, 34px) clamp(16px, 3vw, 32px) 36px;
+      padding: clamp(18px, 3vw, 32px) clamp(16px, 3vw, 30px) 36px;
       display: flex;
       flex-direction: column;
       min-height: 100vh;
@@ -55,59 +91,67 @@
     }
 
     .brand-logo {
-      width: 54px;
-      height: 54px;
-      border-radius: 16px;
-      background: linear-gradient(135deg, #f59e0b, #ec4899 55%, #38bdf8);
+      width: 62px;
+      height: 62px;
+      border-radius: 22px;
+      background: linear-gradient(145deg, #ffd43b, #ff6b9d);
+      border: 4px solid #ffffff;
+      box-shadow: 0 7px 0 #c81970, 0 12px 24px rgba(30, 27, 75, 0.25);
       display: grid;
       place-items: center;
-      font-size: 28px;
-      box-shadow: 0 10px 30px rgba(236, 72, 153, 0.35);
       flex-shrink: 0;
+      transform: rotate(-4deg);
     }
 
     .brand h1 {
-      font-size: clamp(24px, 3vw, 34px);
-      font-weight: 950;
+      font-size: clamp(30px, 4vw, 44px);
+      font-weight: 700;
+      line-height: 1;
       letter-spacing: 0.02em;
-      line-height: 1.1;
+      color: #ffffff;
+      text-shadow:
+        0 4px 0 #c81970,
+        0 7px 18px rgba(30, 27, 75, 0.32);
     }
 
     .brand p {
-      font-size: 13.5px;
-      color: var(--muted);
-      margin-top: 3px;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: #ffffff;
+      margin-top: 5px;
+      text-shadow: 0 2px 6px rgba(30, 27, 75, 0.25);
     }
 
     .tv-hint {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 8px 14px;
+      padding: 10px 16px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.78);
-      border: 1px solid rgba(148, 163, 184, 0.28);
-      font-size: 12.5px;
-      color: #cbd5e1;
-      font-weight: 600;
+      background: rgba(255, 255, 255, 0.92);
+      border: 3px solid #ffffff;
+      box-shadow: 0 5px 0 rgba(30, 27, 75, 0.16);
+      font-size: 13px;
+      color: var(--ink);
+      font-weight: 700;
     }
 
     .kbd {
       display: inline-block;
-      padding: 2px 7px;
-      border-radius: 6px;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      font-size: 11px;
-      font-weight: 800;
-      color: #fff;
+      padding: 2px 8px;
+      border-radius: 8px;
+      background: #ff3b9a;
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 700;
+      box-shadow: 0 2px 0 #c81970;
     }
 
     /* Grid Game */
     .games-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
-      gap: 22px;
+      gap: 24px;
       flex: 1;
       align-items: stretch;
     }
@@ -116,47 +160,39 @@
       position: relative;
       display: flex;
       flex-direction: column;
-      border-radius: 24px;
-      background: var(--card);
-      border: 2px solid var(--border);
+      border-radius: 30px;
+      background: #ffffff;
+      border: 4px solid #ffffff;
       overflow: hidden;
-      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
+      box-shadow: 0 10px 0 var(--card-lip, #0284c7), 0 18px 34px rgba(30, 27, 75, 0.22);
     }
 
     .game-card:hover,
     .game-card.focused {
-      transform: translateY(-6px);
-      border-color: var(--card-accent, #38bdf8);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 0 4px var(--card-glow, rgba(56, 189, 248, 0.24));
+      transform: translateY(-9px) scale(1.018);
+      box-shadow:
+        0 14px 0 var(--card-lip, #0284c7),
+        0 26px 46px rgba(30, 27, 75, 0.3),
+        0 0 0 5px #ffd43b;
     }
 
-    .game-card.samurai {
-      --card-accent: #22d3ee;
-      --card-glow: rgba(34, 211, 238, 0.3);
-    }
-
-    .game-card.gerak {
-      --card-accent: #fbbf24;
-      --card-glow: rgba(251, 191, 36, 0.28);
-    }
-
-    .game-card.jet {
-      --card-accent: #38bdf8;
-      --card-glow: rgba(56, 189, 248, 0.28);
-    }
+    .game-card.samurai { --card-lip: #0095c8; }
+    .game-card.gerak { --card-lip: #d91c77; }
+    .game-card.jet { --card-lip: #6d28d9; }
 
     /* Artwork Thumbnail Banner */
     .card-banner {
       position: relative;
       aspect-ratio: 16 / 9;
-      min-height: 220px;
-      padding: 16px 20px 18px;
+      min-height: 210px;
+      padding: 14px 16px 16px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       overflow: hidden;
-      background: #0f172a;
+      border-radius: 24px 24px 0 0;
+      background: #38bdf8;
     }
 
     .banner-img {
@@ -166,13 +202,13 @@
       height: 100%;
       object-fit: cover;
       object-position: center;
-      transition: transform 0.4s ease;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
       z-index: 0;
     }
 
     .game-card:hover .banner-img,
     .game-card.focused .banner-img {
-      transform: scale(1.05);
+      transform: scale(1.06);
     }
 
     .banner-scrim {
@@ -181,9 +217,9 @@
       z-index: 1;
       background: linear-gradient(
         180deg,
-        rgba(8, 13, 26, 0.55) 0%,
-        rgba(8, 13, 26, 0.1) 42%,
-        rgba(8, 13, 26, 0.88) 100%
+        rgba(30, 27, 75, 0.2) 0%,
+        rgba(30, 27, 75, 0) 45%,
+        rgba(30, 27, 75, 0.78) 100%
       );
       pointer-events: none;
     }
@@ -193,26 +229,25 @@
       z-index: 2;
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 7px;
     }
 
     .badge {
-      padding: 5px 11px;
+      padding: 5px 12px;
       border-radius: 999px;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.06em;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
-      background: rgba(8, 13, 26, 0.7);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      color: #fff;
-      backdrop-filter: blur(8px);
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--ink);
+      box-shadow: 0 3px 0 rgba(30, 27, 75, 0.18);
     }
 
     .badge.new {
-      background: #fef08a;
+      background: #ffd43b;
       color: #7c2d12;
-      border-color: #fde047;
+      box-shadow: 0 3px 0 #d99300;
     }
 
     .banner-title {
@@ -221,51 +256,59 @@
     }
 
     .banner-title h2 {
-      font-size: clamp(26px, 3vw, 34px);
-      font-weight: 950;
+      font-size: clamp(26px, 2.8vw, 32px);
+      font-weight: 700;
+      color: #ffffff;
       letter-spacing: 0.02em;
-      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.75);
+      text-shadow: 0 3px 0 rgba(30, 27, 75, 0.75), 0 6px 14px rgba(0, 0, 0, 0.45);
       line-height: 1.05;
     }
 
     .banner-title span {
       display: inline-block;
-      margin-top: 5px;
+      margin-top: 4px;
       font-size: 13.5px;
-      font-weight: 700;
-      color: rgba(255, 255, 255, 0.92);
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+      font-weight: 600;
+      color: #fef08a;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
     }
 
     /* Card Body */
     .card-body {
-      padding: 22px;
+      padding: 18px 20px 20px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
       flex: 1;
+      background: #ffffff;
     }
 
     .card-desc {
       font-size: 14.5px;
-      line-height: 1.55;
-      color: #cbd5e1;
+      line-height: 1.5;
+      color: var(--muted);
+      font-weight: 500;
     }
+
+    .card-desc strong { color: var(--ink); font-weight: 700; }
 
     .features {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 7px;
     }
 
     .feat {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       font-size: 12px;
       font-weight: 700;
-      color: #e2e8f0;
-      background: rgba(30, 41, 59, 0.85);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      border-radius: 10px;
-      padding: 6px 10px;
+      color: var(--ink);
+      background: #f1f5f9;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 5px 10px;
     }
 
     .actions {
@@ -273,7 +316,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      padding-top: 6px;
+      padding-top: 4px;
     }
 
     .btn {
@@ -281,64 +324,51 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 13px 18px;
-      border-radius: 14px;
-      font-size: 14px;
-      font-weight: 850;
+      padding: 12px 16px;
+      border-radius: 16px;
+      font-size: 14.5px;
+      font-weight: 700;
       text-decoration: none;
       cursor: pointer;
-      border: 1.5px solid transparent;
-      transition: transform 0.14s ease, filter 0.14s ease, background 0.14s ease;
+      border: 2px solid transparent;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
     }
 
-    .btn:active { transform: scale(0.97); }
-    .btn:hover { filter: brightness(1.08); }
+    .btn:hover { filter: brightness(1.06); transform: translateY(-2px); }
+    .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25) !important; }
 
     .btn-primary-samurai {
       flex: 1;
-      min-width: 170px;
-      background: linear-gradient(135deg, #22d3ee, #0284c7);
-      color: #082f49;
-      box-shadow: 0 8px 24px rgba(34, 211, 238, 0.35);
+      min-width: 165px;
+      background: linear-gradient(180deg, #22d3ee 0%, #00b4e6 100%);
+      color: #ffffff;
+      box-shadow: 0 5px 0 #007ea7;
     }
 
     .btn-primary-gerak {
       flex: 1;
-      min-width: 170px;
-      background: linear-gradient(135deg, #fbbf24, #f97316);
-      color: #1c1917;
-      box-shadow: 0 8px 24px rgba(249, 115, 22, 0.35);
+      min-width: 165px;
+      background: linear-gradient(180deg, #ff5eb0 0%, #ff2e93 100%);
+      color: #ffffff;
+      box-shadow: 0 5px 0 #b81566;
     }
 
     .btn-primary-jet {
       flex: 1;
-      min-width: 190px;
-      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      min-width: 165px;
+      background: linear-gradient(180deg, #a78bfa 0%, #7c3aed 100%);
       color: #ffffff;
-      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.35);
+      box-shadow: 0 5px 0 #4c1d95;
     }
 
     .btn-ghost {
-      background: rgba(30, 41, 59, 0.85);
-      border-color: rgba(148, 163, 184, 0.28);
-      color: #e2e8f0;
+      background: #f8fafc;
+      border-color: #cbd5e1;
+      color: var(--ink);
+      box-shadow: 0 4px 0 #cbd5e1;
     }
 
-    /* Footer */
-    footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      padding-top: 12px;
-      border-top: 1px solid rgba(148, 163, 184, 0.16);
-      font-size: 12.5px;
-      color: var(--muted);
-    }
-
-    footer strong { color: #e2e8f0; }
-
+    /* Icons */
     .ic {
       width: 16px;
       height: 16px;
@@ -347,13 +377,27 @@
       object-fit: contain;
       flex-shrink: 0;
     }
-    .ic.lg { width: 28px; height: 28px; }
-    .ic.dark { filter: brightness(0) saturate(100%); }
-    .feat {
-      display: inline-flex;
+    .ic.lg { width: 32px; height: 32px; }
+    .ic.ink { filter: brightness(0) saturate(100%) invert(11%) sepia(36%) saturate(3800%) hue-rotate(234deg) brightness(92%); }
+
+    /* Footer */
+    footer {
+      display: flex;
       align-items: center;
-      gap: 6px;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 18px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 3px solid #ffffff;
+      box-shadow: 0 5px 0 rgba(30, 27, 75, 0.14);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
     }
+
+    footer strong { color: var(--ink); font-weight: 700; }
 
     @media (max-width: 640px) {
       .tv-hint { display: none; }
@@ -361,6 +405,13 @@
   </style>
 </head>
 <body>
+  <div class="bg-deco" aria-hidden="true">
+    <div class="dot-pattern"></div>
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+    <div class="cloud c3"></div>
+  </div>
+
   <div class="wrap">
     <header>
       <div class="brand">
@@ -368,12 +419,12 @@
           <img class="ic lg" src="./assets/ui/ic_input_button-face_01.svg" alt="" />
         </div>
         <div>
-          <h1>Portal Games</h1>
-          <p>Koleksi Game Interaktif TV + HP sebagai Controller &amp; Gyroscope</p>
+          <h1>PORTAL GAMES</h1>
+          <p>Main Bareng di TV Pakai HP sebagai Controller &amp; Gyroscope!</p>
         </div>
       </div>
       <div class="tv-hint">
-        Navigasi TV: <span class="kbd">←</span> <span class="kbd">→</span> pilih &bull; <span class="kbd">Enter</span> mulai
+        Remote TV: <span class="kbd">←</span> <span class="kbd">→</span> pilih &bull; <span class="kbd">Enter</span> main
       </div>
     </header>
 
@@ -381,7 +432,7 @@
       <!-- Game 1: TEBAS SAMURAI! -->
       <article class="game-card samurai focused" data-href="./samurai-slice.html" tabindex="0">
         <div class="card-banner">
-          <img class="banner-img" src="./assets/thumb-samurai-slice.jpg" alt="Thumbnail TEBAS SAMURAI! — HP jadi Pedang Katana" loading="eager" />
+          <img class="banner-img" src="./assets/thumb-samurai-slice.jpg" alt="Thumbnail TEBAS SAMURAI!" loading="eager" />
           <div class="banner-scrim"></div>
           <div class="badges">
             <span class="badge new">BARU</span>
@@ -395,20 +446,20 @@
         </div>
         <div class="card-body">
           <p class="card-desc">
-            Jadikan HP sebagai <strong>pedang katana virtual</strong>! Geser jari 1:1 di layar HP atau ayunkan dengan mode Gyro Halus untuk membelah buah dan bintang emas kombo di layar TV.
+            Jadikan HP sebagai <strong>pedang katana virtual</strong>! Geser jari 1:1 di layar HP atau miringkan dengan mode Gyro untuk membelah buah dan bintang emas kombo di layar TV.
           </p>
           <div class="features">
-            <span class="feat"><img class="ic" src="./assets/ui/ic_item_alarm-clock-twinbell.svg" alt="" /> Klasik &amp; Blitz 60s</span>
-            <span class="feat"><img class="ic" src="./assets/ui/ic_status_katana-sharpen-buff.svg" alt="" /> Buah Vektor + Kombo</span>
-            <span class="feat"><img class="ic" src="./assets/ui/ic_input_mouse-left_01.svg" alt="" /> Demo Mouse</span>
+            <span class="feat"><img class="ic ink" src="./assets/ui/ic_item_alarm-clock-twinbell.svg" alt="" /> Klasik &amp; Blitz 60s</span>
+            <span class="feat"><img class="ic ink" src="./assets/ui/ic_status_katana-sharpen-buff.svg" alt="" /> Kombo Tebasan</span>
+            <span class="feat"><img class="ic ink" src="./assets/ui/ic_input_mouse-left_01.svg" alt="" /> Demo Mouse</span>
           </div>
           <div class="actions">
             <a class="btn btn-primary-samurai" href="./samurai-slice.html">
-              <img class="ic dark" src="./assets/ui/ic_system_computer_01.svg" alt="" />
-              <span>Buka di Layar TV</span>
+              <img class="ic" src="./assets/ui/ic_system_computer_01.svg" alt="" />
+              <span>Main di TV</span>
             </a>
             <a class="btn btn-ghost" href="./samurai-ctrl.html">
-              <img class="ic" src="./assets/ui/ic_status_katana-sharpen-buff.svg" alt="" />
+              <img class="ic ink" src="./assets/ui/ic_status_katana-sharpen-buff.svg" alt="" />
               <span>Katana HP</span>
             </a>
           </div>
@@ -418,11 +469,11 @@
       <!-- Game 2: GERAK KILAT! -->
       <article class="game-card gerak" data-href="./gerak-kilat.html" tabindex="0">
         <div class="card-banner">
-          <img class="banner-img" src="./assets/thumb-gerak-kilat.jpg" alt="Thumbnail GERAK KILAT! — Minigame Cepat Gyroscope" loading="eager" />
+          <img class="banner-img" src="./assets/thumb-gerak-kilat.jpg" alt="Thumbnail GERAK KILAT!" loading="eager" />
           <div class="banner-scrim"></div>
           <div class="badges">
             <span class="badge">1–6 Pemain</span>
-            <span class="badge">Gyroscope + Gerak</span>
+            <span class="badge">Party Gyroscope</span>
           </div>
           <div class="banner-title">
             <h2>GERAK KILAT!</h2>
@@ -431,20 +482,20 @@
         </div>
         <div class="card-body">
           <p class="card-desc">
-            Kocok soda, tahan patung jangan gerak, jaga nampan, balik HP, sampai tebas buah dalam <strong>5 detik</strong>! Makin lama tempo makin ngebut — seru buat solo atau ramai-ramai di ruang tamu.
+            Kocok soda, tahan patung jangan gerak, jaga nampan, balik HP, sampai tebas buah dalam <strong>5 detik</strong>! Makin lama makin ngebut — super heboh bareng keluarga di ruang tamu!
           </p>
           <div class="features">
-            <span class="feat"><img class="ic" src="./assets/ui/ic_achievement_chain-combo_01.svg" alt="" /> 7 Microgame Gyro</span>
-            <span class="feat"><img class="ic" src="./assets/ui/ic_item_smartphone-notch-front.svg" alt="" /> Join QR Code</span>
-            <span class="feat"><img class="ic" src="./assets/ui/ic_system_nav-keycap_01.svg" alt="" /> Demo Keyboard</span>
+            <span class="feat"><img class="ic ink" src="./assets/ui/ic_achievement_chain-combo_01.svg" alt="" /> 7 Microgame Gyro</span>
+            <span class="feat"><img class="ic ink" src="./assets/ui/ic_item_smartphone-notch-front.svg" alt="" /> Join QR Code</span>
+            <span class="feat"><img class="ic ink" src="./assets/ui/ic_system_nav-keycap_01.svg" alt="" /> Demo Keyboard</span>
           </div>
           <div class="actions">
             <a class="btn btn-primary-gerak" href="./gerak-kilat.html">
-              <img class="ic dark" src="./assets/ui/ic_system_computer_01.svg" alt="" />
-              <span>Buka di Layar TV</span>
+              <img class="ic" src="./assets/ui/ic_system_computer_01.svg" alt="" />
+              <span>Main di TV</span>
             </a>
             <a class="btn btn-ghost" href="./gerak-ctrl.html">
-              <img class="ic" src="./assets/ui/ic_item_smartphone-notch-front.svg" alt="" />
+              <img class="ic ink" src="./assets/ui/ic_item_smartphone-notch-front.svg" alt="" />
               <span>Controller HP</span>
             </a>
           </div>
@@ -454,11 +505,10 @@
       <!-- Game 3: JET TEMPUR 3D -->
       <article class="game-card jet" data-href="./jet-tempur-3d-playable.html?mode=tv" tabindex="0">
         <div class="card-banner">
-          <img class="banner-img" src="./assets/thumb-jet-tempur.jpg" alt="Thumbnail JET TEMPUR 3D — Dogfight Ngarai &amp; Bos Udara" loading="eager" />
+          <img class="banner-img" src="./assets/thumb-jet-tempur.jpg" alt="Thumbnail JET TEMPUR 3D" loading="eager" />
           <div class="banner-scrim"></div>
           <div class="badges">
             <span class="badge">3D Three.js</span>
-            <span class="badge">1 Pemain</span>
             <span class="badge">TV + Remote HP</span>
           </div>
           <div class="banner-title">
@@ -468,20 +518,19 @@
         </div>
         <div class="card-body">
           <p class="card-desc">
-            Terbangkan jet tempur 3D menyusuri ngarai sungai, hindari rudal SAM, lepas flare, dan kalahkan gelombang musuh. Bisa dimainkan langsung di browser atau di TV dengan HP sebagai flight stick &amp; gyroscope.
+            Terbangkan jet tempur 3D menyusuri ngarai sungai, hindari rudal SAM, lepas flare, dan kalahkan bos udara. Main langsung di browser atau di TV pakai HP sebagai flight stick &amp; gyro!
           </p>
           <div class="features">
-            <span class="feat"><img class="ic" src="./assets/ui/ic_input_button-face_01.svg" alt="" /> Flight Stick &amp; Gyro</span>
-            <span class="feat"><img class="ic" src="./assets/ui/ic_media_volume-step-plus.svg" alt="" /> Audio Prosedural</span>
-            <span class="feat"><img class="ic" src="./assets/ui/ic_achievement_first-orbit-rocket-ring.svg" alt="" /> Upgrade Senjata</span>
+            <span class="feat"><img class="ic ink" src="./assets/ui/ic_input_button-face_01.svg" alt="" /> Flight Stick &amp; Gyro</span>
+            <span class="feat"><img class="ic ink" src="./assets/ui/ic_media_volume-step-plus.svg" alt="" /> Audio Prosedural</span>
+            <span class="feat"><img class="ic ink" src="./assets/ui/ic_achievement_first-orbit-rocket-ring.svg" alt="" /> Upgrade Senjata</span>
           </div>
           <div class="actions">
             <a class="btn btn-primary-jet" href="./jet-tempur-3d-playable.html?mode=tv">
               <img class="ic" src="./assets/ui/ic_system_computer_01.svg" alt="" />
-              <span>Main Mode TV + HP</span>
+              <span>Main TV + HP</span>
             </a>
             <a class="btn btn-ghost" href="./jet-tempur-3d-playable.html">Mode 9:16</a>
-            <a class="btn btn-ghost" href="./jet-tempur-3d.html">Demo</a>
             <a class="btn btn-ghost" href="./controller.html">Remote</a>
           </div>
         </div>
@@ -489,7 +538,7 @@
     </main>
 
     <footer>
-      <div><strong>Cara Main di TV:</strong> Buka halaman ini di browser TV, pilih game, lalu scan QR Code pakai kamera HP.</div>
+      <div><strong>Cara Main di TV:</strong> Pilih game pakai remote TV, lalu scan QR Code pakai kamera HP!</div>
       <div>UI Icons: <strong>freegameui.net (CC0)</strong> &bull; Relay: <strong>relay.kangdeploy.web.id</strong></div>
     </footer>
   </div>
